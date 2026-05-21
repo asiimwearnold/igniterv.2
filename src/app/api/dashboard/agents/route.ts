@@ -1,0 +1,59 @@
+import { NextResponse } from "next/server";
+import { createAgent, deactivateAgent, getAgents } from "@/lib/agents";
+import { requireAdmin } from "@/lib/auth";
+import { agentCreateSchema } from "@/lib/validation";
+
+export async function GET() {
+  try {
+    await requireAdmin();
+    const agents = await getAgents();
+    return NextResponse.json(
+      agents.map(({ passwordHash: _, ...a }) => a),
+    );
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "Error";
+    const status = msg === "Unauthorized" ? 401 : msg === "Forbidden" ? 403 : 500;
+    return NextResponse.json({ error: msg }, { status });
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    await requireAdmin();
+    const body = await request.json();
+    const parsed = agentCreateSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ error: "Invalid data" }, { status: 400 });
+    }
+    const agent = await createAgent(parsed.data);
+    const { passwordHash: _, ...safe } = agent;
+    return NextResponse.json(safe, { status: 201 });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "Error";
+    const status =
+      msg === "Email already exists"
+        ? 409
+        : msg === "Unauthorized"
+          ? 401
+          : msg === "Forbidden"
+            ? 403
+            : 500;
+    return NextResponse.json({ error: msg }, { status });
+  }
+}
+
+export async function DELETE(request: Request) {
+  try {
+    await requireAdmin();
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id");
+    if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
+    const agent = await deactivateAgent(id);
+    if (!agent) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return NextResponse.json({ success: true });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "Error";
+    const status = msg === "Unauthorized" ? 401 : msg === "Forbidden" ? 403 : 500;
+    return NextResponse.json({ error: msg }, { status });
+  }
+}

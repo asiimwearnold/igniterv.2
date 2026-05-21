@@ -1,0 +1,50 @@
+import { cookies } from "next/headers";
+import {
+  createSessionToken,
+  getAgentIdFromToken,
+  verifySessionToken,
+} from "./session-token";
+import { getAgentById } from "./agents";
+import type { Agent } from "./types";
+
+const COOKIE_NAME = "igniterv_session";
+const MAX_AGE = 60 * 60 * 24 * 7;
+
+export { verifySessionToken, getAgentIdFromToken };
+
+export async function setSessionCookie(agentId: string) {
+  const cookieStore = await cookies();
+  cookieStore.set(COOKIE_NAME, await createSessionToken(agentId), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: MAX_AGE,
+    path: "/",
+  });
+}
+
+export async function clearSessionCookie() {
+  const cookieStore = await cookies();
+  cookieStore.delete(COOKIE_NAME);
+}
+
+export async function getSessionAgent(): Promise<Agent | null> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(COOKIE_NAME)?.value;
+  if (!(await verifySessionToken(token))) return null;
+  const agentId = getAgentIdFromToken(token);
+  if (!agentId) return null;
+  return getAgentById(agentId);
+}
+
+export async function requireAgent(): Promise<Agent> {
+  const agent = await getSessionAgent();
+  if (!agent) throw new Error("Unauthorized");
+  return agent;
+}
+
+export async function requireAdmin(): Promise<Agent> {
+  const agent = await requireAgent();
+  if (agent.role !== "admin") throw new Error("Forbidden");
+  return agent;
+}

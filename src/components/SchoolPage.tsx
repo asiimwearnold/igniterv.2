@@ -1,0 +1,144 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+import { drivingPackages } from "@/data/packages";
+import FormToast from "./FormToast";
+import { useSubmitForm } from "@/hooks/useSubmitForm";
+import FadeIn from "./FadeIn";
+import {
+  IconCertificate,
+  IconClock,
+  IconMapPin,
+  IconUsers,
+} from "@tabler/icons-react";
+
+const features = [
+  { icon: IconCertificate, text: "UNEB-accredited instructors" },
+  { icon: IconUsers, text: "500+ drivers trained" },
+  { icon: IconClock, text: "Morning, evening & weekend classes" },
+  { icon: IconMapPin, text: "Nakawa Industrial Road, Kampala" },
+];
+
+export default function SchoolPage() {
+  const { submit, loading, toast, dismissToast } = useSubmitForm();
+  const [selectedPkg, setSelectedPkg] = useState(
+    drivingPackages.find((p) => p.featured)?.name ?? drivingPackages[0].name,
+  );
+
+  async function handleEnroll(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const ok = await submit({
+      type: "enrollment",
+      name: String(data.get("name")),
+      phone: String(data.get("phone")),
+      message: String(data.get("notes") || "") || undefined,
+      metadata: { package: selectedPkg },
+    });
+    if (ok) form.reset();
+  }
+
+  return (
+    <div className="inner-page">
+      {/* Hero */}
+      <div className="inner-page__hero inner-page__hero--school">
+        <div className="inner-page__hero-inner">
+          <FadeIn>
+            <div className="section-label">Driving School</div>
+            <h1 className="inner-page__title">
+              Learn With <em>Confidence</em>
+            </h1>
+            <p className="inner-page__sub">
+              Our UNEB-accredited instructors have trained over 500 drivers on
+              Kampala&apos;s roads. Pick a package and enroll in minutes.
+            </p>
+            <div className="school-features">
+              {features.map((f) => (
+                <div key={f.text} className="school-feature">
+                  <f.icon size={16} stroke={1.75} aria-hidden />
+                  <span>{f.text}</span>
+                </div>
+              ))}
+            </div>
+          </FadeIn>
+        </div>
+      </div>
+
+      <div className="inner-page__body">
+        <div className="school-layout">
+          {/* Packages */}
+          <div>
+            <h2 className="school-section-title">Choose a Package</h2>
+            <div className="packages">
+              {drivingPackages.map((pkg) => (
+                <button
+                  key={pkg.name}
+                  type="button"
+                  className={`pkg pkg-btn${pkg.featured ? " featured" : ""}${selectedPkg === pkg.name ? " pkg--selected" : ""}`}
+                  onClick={() => setSelectedPkg(pkg.name)}
+                  aria-pressed={selectedPkg === pkg.name}
+                >
+                  <div>
+                    <div className="pkg-name">
+                      {pkg.name}
+                      {selectedPkg === pkg.name && (
+                        <span className="pkg-selected-badge" aria-hidden>✓ Selected</span>
+                      )}
+                    </div>
+                    <div className="pkg-desc">{pkg.description}</div>
+                  </div>
+                  <div className="pkg-price">{pkg.price}</div>
+                </button>
+              ))}
+            </div>
+
+            {/* What's included */}
+            <div className="school-included">
+              <h3>What&apos;s included in every package</h3>
+              <ul>
+                {[
+                  "Certified UNEB instructor",
+                  "Theory class materials",
+                  "Practical sessions on Kampala roads",
+                  "Test preparation guidance",
+                  "Flexible scheduling",
+                ].map((item) => (
+                  <li key={item}>
+                    <span className="car-modal__check" aria-hidden>✓</span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Enrollment form */}
+          <div className="school-form-col">
+            <div className="school-form-card">
+              <h2 className="school-form-title">Enroll in {selectedPkg}</h2>
+              <p className="school-form-subtitle">
+                We&apos;ll confirm your slot within 24 hours.
+              </p>
+              {toast && (
+                <FormToast type={toast.type} message={toast.message} onDismiss={dismissToast} />
+              )}
+              <form className="enroll-form" onSubmit={handleEnroll}>
+                <input type="text" name="name" placeholder="Full name" required />
+                <input type="tel" name="phone" placeholder="Phone number" required />
+                <input type="email" name="email" placeholder="Email (optional)" />
+                <textarea
+                  name="notes"
+                  placeholder="Preferred schedule — e.g. weekday mornings (optional)"
+                />
+                <button type="submit" className="btn-primary" disabled={loading}>
+                  {loading ? "Submitting…" : `Enroll in ${selectedPkg} ↗`}
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,136 @@
+{
+  "cars": [
+    {
+      "id": "rav4",
+      "name": "Toyota RAV4",
+      "subtitle": "2024 · Petrol · Automatic",
+      "price": "UGX 85,000,000",
+      "priceValue": 85000000,
+      "year": 2024,
+      "color": "Pearl White",
+      "mileage": "0 km (Brand New)",
+      "specs": ["2.5L", "5 Seats", "AWD", "Auto", "Petrol"],
+      "highlights": [
+        "Brand new, direct import — full manufacturer warranty",
+        "All-wheel drive for Kampala's varied terrain",
+        "Apple CarPlay & Android Auto",
+        "Rear-view camera with parking sensors",
+        "Dual-zone climate control",
+        "Keyless entry & push-start ignition"
+      ],
+      "description": "The 2024 Toyota RAV4 is the benchmark family SUV — combining everyday practicality with genuine off-road capability. This direct import arrives in Pearl White with a full manufacturer warranty, making it the safest new-car purchase on the market. The 2.5L Dynamic Force engine delivers smooth power while keeping fuel costs manageable on Kampala's roads.",
+      "condition": "new",
+      "category": "suv",
+      "imageUrl": "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=900&q=85&auto=format&fit=crop",
+      "images": [
+        "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=900&q=85&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=900&q=85&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=900&q=85&auto=format&fit=crop"
+      ],
+      "videoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+      "featured": true,
+      "available": true,
+      "createdAt": "2026-05-17T14:12:18.090Z",
+      "updatedAt": "2026-05-17T14:12:18.096Z"
+    },
+    {
+      "id": "premio",
+      "name": "Toyota Premio",
+      "subtitle": "2019 · Petrol · Automatic",
+      "price": "UGX 28,500,000",
+      "priceValue": 28500000,
+      "year": 2019,
+      "color": "Silver Metallic",
+      "mileage": "62,000 km",
+      "specs": ["1.8L", "5 Seats", "2WD", "Auto", "Petrol"],
+      "highlights": [
+        "Low mileage — 62,000 km, single owner",
+        "Full service history available",
+        "Leather interior in excellent condition",
+        "Fuel-efficient — ideal for city and highway",
+        "Reverse camera fitted",
+        "Financing available from UGX 5M deposit"
+      ],
+      "description": "The Toyota Premio is Kampala's most trusted family sedan — reliable, fuel-efficient, and easy to maintain. This 2019 model comes with a verified 62,000 km service history from a single owner. The 1.8L engine is known for its longevity and low running costs, making it one of the best value-for-money purchases in our inventory.",
+      "condition": "used",
+      "category": "sedan",
+      "imageUrl": "https://images.unsplash.com/photo-1621007947412-b84aacddff6d?w=900&q=85&auto=format&fit=crop",
+      "images": [
+        "https://images.unsplash.com/photo-1621007947412-b84aacddff6d?w=900&q=85&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1502877338535-766e1452684a?w=900&q=85&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=900&q=85&auto=format&fit=crop"
+      ],
+      "videoUrl": "",
+      "featured": true,
+      "available": true,
+      "createdAt": "2026-05-17T14:12:18.096Z",
+      "updatedAt": "2026-05-17T14:12:18.096Z"
+    },
+    {
+      "id": "hilux",
+      "name": "Toyota Hilux",
+      "subtitle": "2023 · Diesel · Manual",
+      "price": "UGX 110,000,000",
+      "priceValue": 110000000,
+      "year": 2023,
+      "color": "Graphite Grey",
+      "mileage": "0 km (Brand New)",
+      "specs": ["2.8L", "5 Seats", "4WD", "Manual", "Diesel"],
+      "highlights": [
+        "Brand new — full Toyota warranty included",
+        "4WD with diff-lock for serious off-road use",
+        "2.8L GD-6 diesel — best-in-class torque",
+        "1-tonne payload capacity",
+        "Ideal for fleet, construction, and NGO use",
+        "Bulk fleet pricing available for 3+ units"
+      ],
+      "description": "The 2023 Toyota Hilux GD-6 is the definitive workhorse for Uganda's roads and terrain. Whether you're running a business fleet, heading upcountry, or need a vehicle that handles everything Kampala throws at it — the Hilux delivers. This brand-new unit comes in Graphite Grey with a full Toyota warranty and is eligible for our fleet pricing programme.",
+      "condition": "new",
+      "category": "truck",
+      "imageUrl": "https://images.unsplash.com/photo-1533478716837-73109c1f7ddf?w=900&q=85&auto=format&fit=crop",
+      "images": [
+        "https://images.unsplash.com/photo-1533478716837-73109c1f7ddf?w=900&q=85&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=900&q=85&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=900&q=85&auto=format&fit=crop"
+      ],
+      "videoUrl": "",
+      "featured": true,
+      "available": true,
+      "createdAt": "2026-05-17T14:12:18.096Z",
+      "updatedAt": "2026-05-17T14:12:18.096Z"
+    },
+    {
+      "id": "forester",
+      "name": "Subaru Forester",
+      "subtitle": "2020 · Petrol · Auto CVT",
+      "price": "UGX 42,000,000",
+      "priceValue": 42000000,
+      "year": 2020,
+      "color": "Crystal Black",
+      "mileage": "48,000 km",
+      "specs": ["2.0L", "5 Seats", "AWD", "CVT", "Petrol"],
+      "highlights": [
+        "Symmetrical AWD — exceptional wet-road grip",
+        "EyeSight driver assist system",
+        "Panoramic sunroof",
+        "48,000 km — well within service life",
+        "Spacious boot — 509L cargo capacity",
+        "Financing available"
+      ],
+      "description": "The 2020 Subaru Forester is the enthusiast's choice for a family SUV — Subaru's legendary Symmetrical AWD system gives it handling confidence that Toyota SUVs simply can't match. This Crystal Black example has covered 48,000 km and comes with the EyeSight driver assistance suite, panoramic sunroof, and a spacious interior that makes it equally at home on school runs and weekend getaways.",
+      "condition": "used",
+      "category": "suv",
+      "imageUrl": "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=900&q=85&auto=format&fit=crop",
+      "images": [
+        "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=900&q=85&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=900&q=85&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900&q=85&auto=format&fit=crop"
+      ],
+      "videoUrl": "",
+      "featured": true,
+      "available": true,
+      "createdAt": "2026-05-17T14:12:18.096Z",
+      "updatedAt": "2026-05-17T14:12:18.097Z"
+    }
+  ]
+}

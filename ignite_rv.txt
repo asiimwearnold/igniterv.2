@@ -1,0 +1,784 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --fire: #E8440A;
+    --fire-dark: #B5330A;
+    --black: #0E0E0E;
+    --off-white: #F5F2ED;
+    --mid: #888;
+    --card-bg: #161616;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--black);
+    color: var(--off-white);
+    overflow-x: hidden;
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 2.5rem;
+    border-bottom: 1px solid #222;
+    position: sticky;
+    top: 0;
+    background: rgba(14,14,14,0.95);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 0.04em;
+    color: var(--off-white);
+  }
+
+  .logo span { color: var(--fire); }
+
+  nav ul {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  nav ul li a {
+    color: var(--mid);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  nav ul li a:hover { color: var(--off-white); }
+
+  .nav-cta {
+    background: var(--fire);
+    color: var(--off-white) !important;
+    padding: 0.5rem 1.2rem;
+    border-radius: 4px;
+  }
+
+  .nav-cta:hover { background: var(--fire-dark); color: var(--off-white) !important; }
+
+  /* HERO */
+  .hero {
+    min-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4rem 2.5rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -52%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(120px, 20vw, 240px);
+    color: rgba(232, 68, 10, 0.04);
+    white-space: nowrap;
+    pointer-events: none;
+    letter-spacing: 0.02em;
+    user-select: none;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fire);
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-tag::before {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 1px;
+    background: var(--fire);
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(56px, 9vw, 110px);
+    line-height: 0.93;
+    letter-spacing: 0.02em;
+    max-width: 820px;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--fire);
+  }
+
+  .hero p {
+    font-size: 1rem;
+    color: var(--mid);
+    max-width: 420px;
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--fire);
+    color: var(--off-white);
+    border: none;
+    padding: 0.85rem 2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .btn-primary:hover { background: var(--fire-dark); }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--off-white);
+    border: 1px solid #333;
+    padding: 0.85rem 2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .btn-outline:hover { border-color: #666; background: #1a1a1a; }
+
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    margin-top: 4rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid #1e1e1e;
+  }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.4rem;
+    color: var(--fire);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-size: 0.78rem;
+    color: var(--mid);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* SECTION DIVIDER */
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fire);
+    margin-bottom: 1rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #1e1e1e;
+  }
+
+  /* SERVICES */
+  .services {
+    padding: 5rem 2.5rem;
+    border-top: 1px solid #181818;
+  }
+
+  .services-header {
+    margin-bottom: 3rem;
+  }
+
+  .services-header h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(38px, 5vw, 64px);
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1px;
+    border: 1px solid #1e1e1e;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .service-card {
+    background: var(--card-bg);
+    padding: 2.5rem;
+    transition: background 0.2s;
+    cursor: default;
+  }
+
+  .service-card:hover { background: #1c1c1c; }
+
+  .service-icon {
+    width: 48px;
+    height: 48px;
+    background: rgba(232, 68, 10, 0.1);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    font-size: 22px;
+    color: var(--fire);
+  }
+
+  .service-card h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.75rem;
+    line-height: 1.1;
+  }
+
+  .service-card p {
+    font-size: 0.9rem;
+    color: var(--mid);
+    line-height: 1.7;
+  }
+
+  .service-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 1.5rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--fire);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .service-link:hover { color: #ff6633; }
+
+  /* CARS LISTING */
+  .cars-section {
+    padding: 5rem 2.5rem;
+    border-top: 1px solid #181818;
+  }
+
+  .cars-section h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(38px, 5vw, 64px);
+    letter-spacing: 0.02em;
+    margin-bottom: 2rem;
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+  }
+
+  .filter-btn {
+    background: transparent;
+    border: 1px solid #2a2a2a;
+    color: var(--mid);
+    padding: 0.45rem 1.1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .filter-btn:hover { border-color: #444; color: var(--off-white); }
+  .filter-btn.active { background: var(--fire); border-color: var(--fire); color: white; }
+
+  .cars-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .car-card {
+    background: var(--card-bg);
+    border: 1px solid #1e1e1e;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: pointer;
+  }
+
+  .car-card:hover { border-color: #333; transform: translateY(-2px); }
+
+  .car-img {
+    height: 160px;
+    background: #1a1a1a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 56px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .car-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: var(--fire);
+    color: white;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 3px;
+  }
+
+  .car-badge.used { background: #444; }
+
+  .car-info {
+    padding: 1.25rem;
+  }
+
+  .car-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.35rem;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+
+  .car-sub {
+    font-size: 0.8rem;
+    color: var(--mid);
+    margin-bottom: 1rem;
+  }
+
+  .car-price {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--fire);
+    margin-bottom: 0.6rem;
+  }
+
+  .car-specs {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.75rem;
+    color: var(--mid);
+  }
+
+  /* DRIVING SCHOOL */
+  .school-section {
+    padding: 5rem 2.5rem;
+    border-top: 1px solid #181818;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  @media (max-width: 700px) {
+    .school-section { grid-template-columns: 1fr; }
+  }
+
+  .school-section h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(38px, 5vw, 64px);
+    letter-spacing: 0.02em;
+    line-height: 1;
+    margin-bottom: 1.25rem;
+  }
+
+  .school-section p {
+    font-size: 0.95rem;
+    color: var(--mid);
+    line-height: 1.75;
+    margin-bottom: 2rem;
+  }
+
+  .packages {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .pkg {
+    background: var(--card-bg);
+    border: 1px solid #222;
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: border-color 0.2s;
+  }
+
+  .pkg:hover { border-color: var(--fire); }
+  .pkg.featured { border-color: var(--fire); background: rgba(232, 68, 10, 0.06); }
+
+  .pkg-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 2px;
+  }
+
+  .pkg-desc {
+    font-size: 0.8rem;
+    color: var(--mid);
+  }
+
+  .pkg-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    color: var(--fire);
+    letter-spacing: 0.04em;
+  }
+
+  /* CONTACT */
+  .contact-section {
+    padding: 5rem 2.5rem;
+    border-top: 1px solid #181818;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+  }
+
+  @media (max-width: 700px) {
+    .contact-section { grid-template-columns: 1fr; }
+  }
+
+  .contact-section h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(38px, 5vw, 64px);
+    letter-spacing: 0.02em;
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+
+  .contact-section p {
+    font-size: 0.9rem;
+    color: var(--mid);
+    line-height: 1.7;
+    margin-bottom: 2rem;
+  }
+
+  .contact-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .contact-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.9rem;
+    color: var(--mid);
+  }
+
+  .contact-row i { color: var(--fire); font-size: 18px; }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  input, select, textarea {
+    background: #161616;
+    border: 1px solid #2a2a2a;
+    color: var(--off-white);
+    padding: 0.75rem 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    border-radius: 4px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  input::placeholder, textarea::placeholder { color: #555; }
+  input:focus, select:focus, textarea:focus { border-color: var(--fire); }
+
+  select option { background: #161616; }
+  textarea { resize: vertical; min-height: 100px; }
+
+  /* FOOTER */
+  footer {
+    padding: 2rem 2.5rem;
+    border-top: 1px solid #181818;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    color: var(--off-white);
+  }
+
+  .footer-logo span { color: var(--fire); }
+
+  footer p { font-size: 0.8rem; color: #444; }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+
+<h2 class="sr-only" style="position:absolute;left:-9999px">Ignite RV — Car Sales and Driving School</h2>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">IGNITE <span>RV</span></div>
+  <ul>
+    <li><a href="#">Cars</a></li>
+    <li><a href="#">Driving School</a></li>
+    <li><a href="#">About</a></li>
+    <li><a href="#" class="nav-cta">Book Now</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-text">IGNITE</div>
+  <div class="hero-tag">Kampala's Premier Auto Destination</div>
+  <h1>Drive Your <em>Next</em><br>Chapter</h1>
+  <p>Quality cars for every road, and professional driving lessons for every skill level. One place. Total confidence.</p>
+  <div class="hero-btns">
+    <button class="btn-primary" onclick="sendPrompt('Tell me about the cars available at Ignite RV')">Browse Inventory ↗</button>
+    <button class="btn-outline" onclick="sendPrompt('Tell me about Ignite RV driving school packages')">Driving School</button>
+  </div>
+  <div class="hero-stats">
+    <div>
+      <div class="stat-num">120+</div>
+      <div class="stat-label">Cars in stock</div>
+    </div>
+    <div>
+      <div class="stat-num">500+</div>
+      <div class="stat-label">Licensed drivers</div>
+    </div>
+    <div>
+      <div class="stat-num">8 yrs</div>
+      <div class="stat-label">In business</div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services">
+  <div class="services-header">
+    <div class="section-label">What We Do</div>
+    <h2>Two Services,<br>One Destination</h2>
+  </div>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-icon"><i class="ti ti-car" aria-hidden="true"></i></div>
+      <h3>Car Sales</h3>
+      <p>New and pre-owned vehicles hand-picked for reliability. Financing options available, with transparent pricing and no hidden costs.</p>
+      <div class="service-link">View inventory <i class="ti ti-arrow-right" aria-hidden="true"></i></div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon"><i class="ti ti-steering-wheel" aria-hidden="true"></i></div>
+      <h3>Driving School</h3>
+      <p>Beginner to advanced courses taught by certified instructors. Flexible scheduling, both theory and practical on real Kampala roads.</p>
+      <div class="service-link">See packages <i class="ti ti-arrow-right" aria-hidden="true"></i></div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon"><i class="ti ti-tool" aria-hidden="true"></i></div>
+      <h3>After-Sales Support</h3>
+      <p>Our relationship doesn't end at purchase. We connect you with trusted service partners and assist with registration and insurance.</p>
+      <div class="service-link">Learn more <i class="ti ti-arrow-right" aria-hidden="true"></i></div>
+    </div>
+  </div>
+</section>
+
+<!-- CARS LISTING -->
+<section class="cars-section">
+  <div class="section-label">Our Inventory</div>
+  <h2>Featured Cars</h2>
+  <div class="filter-bar">
+    <button class="filter-btn active">All</button>
+    <button class="filter-btn">SUVs</button>
+    <button class="filter-btn">Sedans</button>
+    <button class="filter-btn">Trucks</button>
+    <button class="filter-btn">Under UGX 30M</button>
+  </div>
+  <div class="cars-grid">
+    <div class="car-card">
+      <div class="car-img">🚙<div class="car-badge">New</div></div>
+      <div class="car-info">
+        <div class="car-name">Toyota RAV4</div>
+        <div class="car-sub">2024 · Petrol · Automatic</div>
+        <div class="car-price">UGX 85,000,000</div>
+        <div class="car-specs"><span>2.5L</span><span>5 Seats</span><span>AWD</span></div>
+      </div>
+    </div>
+    <div class="car-card">
+      <div class="car-img">🚗<div class="car-badge used">Used</div></div>
+      <div class="car-info">
+        <div class="car-name">Toyota Premio</div>
+        <div class="car-sub">2019 · Petrol · Automatic</div>
+        <div class="car-price">UGX 28,500,000</div>
+        <div class="car-specs"><span>1.8L</span><span>5 Seats</span><span>2WD</span></div>
+      </div>
+    </div>
+    <div class="car-card">
+      <div class="car-img">🛻<div class="car-badge">New</div></div>
+      <div class="car-info">
+        <div class="car-name">Toyota Hilux</div>
+        <div class="car-sub">2023 · Diesel · Manual</div>
+        <div class="car-price">UGX 110,000,000</div>
+        <div class="car-specs"><span>2.8L</span><span>5 Seats</span><span>4WD</span></div>
+      </div>
+    </div>
+    <div class="car-card">
+      <div class="car-img">🚙<div class="car-badge used">Used</div></div>
+      <div class="car-info">
+        <div class="car-name">Subaru Forester</div>
+        <div class="car-sub">2020 · Petrol · Auto CVT</div>
+        <div class="car-price">UGX 42,000,000</div>
+        <div class="car-specs"><span>2.0L</span><span>5 Seats</span><span>AWD</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DRIVING SCHOOL -->
+<section class="school-section">
+  <div>
+    <div class="section-label">Driving School</div>
+    <h2>Learn With<br><em style="font-style:normal;color:var(--fire)">Confidence</em></h2>
+    <p>Our UNEB-accredited instructors have trained over 500 drivers on Kampala's roads. We offer morning, evening and weekend classes to fit your schedule.</p>
+    <button class="btn-primary" onclick="sendPrompt('I want to enroll in Ignite RV driving school, what do I need?')">Enroll Today ↗</button>
+  </div>
+  <div class="packages">
+    <div class="pkg">
+      <div>
+        <div class="pkg-name">Starter Package</div>
+        <div class="pkg-desc">Theory + 8 practical lessons</div>
+      </div>
+      <div class="pkg-price">UGX 250K</div>
+    </div>
+    <div class="pkg featured">
+      <div>
+        <div class="pkg-name">Standard Package ★</div>
+        <div class="pkg-desc">Theory + 16 lessons + test prep</div>
+      </div>
+      <div class="pkg-price">UGX 420K</div>
+    </div>
+    <div class="pkg">
+      <div>
+        <div class="pkg-name">Premium Package</div>
+        <div class="pkg-desc">All-inclusive + highway + night driving</div>
+      </div>
+      <div class="pkg-price">UGX 650K</div>
+    </div>
+    <div class="pkg">
+      <div>
+        <div class="pkg-name">Refresher Course</div>
+        <div class="pkg-desc">4 practical sessions for licensed drivers</div>
+      </div>
+      <div class="pkg-price">UGX 180K</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-section">
+  <div>
+    <div class="section-label">Get In Touch</div>
+    <h2>Visit or<br>Call Us</h2>
+    <p>Drop by our showroom or book a test drive online. Our team is here Monday–Saturday, 8am to 6pm.</p>
+    <div class="contact-info">
+      <div class="contact-row"><i class="ti ti-map-pin" aria-hidden="true"></i> Plot 14, Nakawa Industrial Area, Kampala</div>
+      <div class="contact-row"><i class="ti ti-phone" aria-hidden="true"></i> +256 700 123 456</div>
+      <div class="contact-row"><i class="ti ti-mail" aria-hidden="true"></i> hello@igniterv.co.ug</div>
+      <div class="contact-row"><i class="ti ti-clock" aria-hidden="true"></i> Mon – Sat, 8:00am – 6:00pm</div>
+    </div>
+  </div>
+  <div>
+    <div class="form-group">
+      <div class="form-row">
+        <input type="text" placeholder="Your name" />
+        <input type="tel" placeholder="Phone number" />
+      </div>
+      <select>
+        <option value="" disabled selected>I'm interested in...</option>
+        <option>Buying a car</option>
+        <option>Driving lessons</option>
+        <option>Test drive</option>
+        <option>General enquiry</option>
+      </select>
+      <textarea placeholder="Your message..."></textarea>
+      <button class="btn-primary" style="align-self:flex-start" onclick="sendPrompt('I submitted the Ignite RV contact form, what happens next?')">Send Message ↗</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">IGNITE <span>RV</span></div>
+  <p>© 2025 Ignite RV. All rights reserved. Kampala, Uganda.</p>
+  <div style="display:flex;gap:1rem;">
+    <i class="ti ti-brand-instagram" style="color:#555;font-size:20px;cursor:pointer" aria-hidden="true"></i>
+    <i class="ti ti-brand-whatsapp" style="color:#555;font-size:20px;cursor:pointer" aria-hidden="true"></i>
+    <i class="ti ti-brand-facebook" style="color:#555;font-size:20px;cursor:pointer" aria-hidden="true"></i>
+  </div>
+</footer>
+
+<script>
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+</script>

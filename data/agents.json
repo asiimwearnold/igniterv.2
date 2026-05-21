@@ -1,0 +1,14 @@
+{
+  "agents": [
+    {
+      "id": "cf2e3158-8f8f-40a5-9d93-219d40147731",
+      "name": "Admin",
+      "email": "admin@igniterv.co.ug",
+      "passwordHash": "$2b$10$qvxtZyiT9AkmniEOkulGXerVEYjifSJuM9bHpuzIcDqKpZ5WeG.U2",
+      "role": "admin",
+      "phone": "+256772436362",
+      "active": true,
+      "createdAt": "2026-05-17T14:20:59.245Z"
+    }
+  ]
+}
