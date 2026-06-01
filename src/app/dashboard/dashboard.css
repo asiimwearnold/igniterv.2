@@ -766,3 +766,183 @@ tr.row--mine td {
   color: #fff;
   background: rgba(255, 80, 80, 0.1);
 }
+
+/* ═══════════════════════════════════════════════════════
+   DASHBOARD CSS IMPROVEMENTS
+   Append these to dashboard.css
+═══════════════════════════════════════════════════════ */
+
+/* ── Dashboard shell refinement ── */
+.dashboard-root {
+  background: #080808;
+}
+
+.dashboard-sidebar {
+  background: #0d0d0d;
+  border-right: 1px solid #1a1a1a;
+}
+
+/* ── Stat cards gradient value ── */
+.stat-card .stat-value {
+  background: linear-gradient(135deg, #e8440a 0%, #ff7a45 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.stat-card {
+  border-left: 3px solid rgba(232, 68, 10, 0.35);
+  transition: transform 0.15s, border-left-color 0.2s;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  border-left-color: var(--fire);
+}
+
+/* ── Nav links improved ── */
+.dashboard-nav a {
+  border-radius: 6px;
+  border-left: 2px solid transparent;
+  padding-left: 0.65rem;
+  transition: background 0.15s, color 0.15s, border-left-color 0.15s;
+  letter-spacing: 0.01em;
+}
+
+.dashboard-nav a:hover {
+  border-left-color: rgba(232, 68, 10, 0.4);
+}
+
+.dashboard-nav a.active {
+  background: rgba(232, 68, 10, 0.1) !important;
+  border-left-color: var(--fire) !important;
+  color: #f5f2ed !important;
+}
+
+/* ── Table row hover ── */
+.dashboard-table tr:hover td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* ── Status select improved ── */
+.status-select {
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.status-select:focus {
+  border-color: var(--fire);
+  box-shadow: 0 0 0 2px rgba(232, 68, 10, 0.12);
+  outline: none;
+}
+
+/* ── Dashboard main subtle border ── */
+.dashboard-main {
+  background: #0a0a0a;
+}
+
+/* ── Dashboard header fixed visual ── */
+.dashboard-header {
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #181818;
+  margin-bottom: 0;
+}
+
+/* ── Page title margin fix ── */
+.dashboard-page-title {
+  margin-top: 1.5rem;
+}
+
+/* ── Agents panel ── */
+.agent-create-form input:focus,
+.agent-create-form select:focus {
+  border-color: var(--fire);
+  box-shadow: 0 0 0 2px rgba(232, 68, 10, 0.1);
+  outline: none;
+}
+
+/* ── Filter buttons improved ── */
+.filter-btn {
+  transition: all 0.15s ease;
+}
+
+.filter-btn.active {
+  box-shadow: 0 2px 8px rgba(232, 68, 10, 0.25);
+}
+
+/* ── Cars admin grid ── */
+.cars-admin-card {
+  transition: border-color 0.2s, transform 0.15s;
+}
+
+.cars-admin-card:hover {
+  border-color: #333;
+  transform: translateY(-2px);
+}
+
+/* ── Upload btn ── */
+.upload-btn {
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+/* ── Login card ── */
+.dashboard-login-card {
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.6);
+}
+
+/* ── Sidebar scrollable if needed ── */
+.dashboard-sidebar {
+  overflow-y: auto;
+}
+
+/* ── License pipeline ── */
+.license-admin-pipeline span {
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.license-admin-pipeline span:hover {
+  background: #1e1e1e;
+  border-color: rgba(232, 68, 10, 0.3);
+  color: var(--fire);
+}
+
+/* ── Settings card ── */
+.settings-card {
+  transition: border-color 0.2s;
+}
+
+.settings-card:hover {
+  border-color: #2a2a2a;
+}
+
+/* ── Responsive table ── */
+@media (max-width: 900px) {
+  .dashboard-main {
+    padding: 1.25rem 1rem;
+  }
+}
+
+/* ── Badges improved ── */
+.badge--new {
+  background: rgba(232, 68, 10, 0.12);
+  color: #e8440a;
+  border: 1px solid rgba(232, 68, 10, 0.2);
+}
+
+.badge--contacted {
+  background: rgba(100, 149, 237, 0.12);
+  color: #6495ed;
+  border: 1px solid rgba(100, 149, 237, 0.2);
+}
+
+.badge--qualified {
+  background: rgba(50, 205, 50, 0.1);
+  color: #5cdb5c;
+  border: 1px solid rgba(50, 205, 50, 0.2);
+}
+
+.badge--closed {
+  background: #1c1c1c;
+  color: #666;
+  border: 1px solid #2a2a2a;
+}

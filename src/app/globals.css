@@ -79,14 +79,19 @@ nav ul li a:hover {
 }
 
 .nav-cta {
-  background: var(--fire);
+  background: linear-gradient(135deg, var(--fire) 0%, #ff5d22 100%);
   color: var(--off-white) !important;
-  padding: 0.5rem 1.2rem;
-  border-radius: 4px;
+  padding: 0.6rem 1.4rem;
+  border-radius: 8px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(232, 68, 10, 0.2);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, filter 0.2s ease;
 }
 
 .nav-cta:hover {
-  background: var(--fire-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(232, 68, 10, 0.4), 0 0 0 1px rgba(255, 93, 34, 0.2);
+  filter: brightness(1.05);
   color: var(--off-white) !important;
 }
 
@@ -117,19 +122,19 @@ nav ul li a:hover {
 .hero-tag {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
+  gap: 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: var(--fire);
+  color: #ff6633;
   margin-bottom: 1.5rem;
 }
 
 .hero-tag::before {
   content: "";
   display: block;
-  width: 24px;
+  width: 32px;
   height: 1px;
   background: var(--fire);
 }
@@ -145,69 +150,80 @@ nav ul li a:hover {
 
 .hero h1 em {
   font-style: normal;
-  color: var(--fire);
+  background: linear-gradient(135deg, #ff8c00 0%, var(--fire) 50%, #b5330a 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .hero p {
-  font-size: 1rem;
-  color: var(--mid);
+  font-size: 1.05rem;
+  color: #a0a0a0;
   max-width: 420px;
-  line-height: 1.7;
+  line-height: 1.75;
   margin-bottom: 2.5rem;
 }
 
 .hero-btns {
   display: flex;
-  gap: 1rem;
+  gap: 1.2rem;
   flex-wrap: wrap;
 }
 
 a.btn-primary,
 a.btn-outline {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   text-decoration: none;
 }
 
 .btn-primary {
-  background: var(--fire);
+  background: linear-gradient(135deg, var(--fire) 0%, #ff5d22 100%);
   color: var(--off-white);
   border: none;
-  padding: 0.85rem 2rem;
+  padding: 0.9rem 2.25rem;
   font-family: var(--font-dm), "DM Sans", sans-serif;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   letter-spacing: 0.04em;
   cursor: pointer;
-  border-radius: 6px;
-  transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(232, 68, 10, 0.25);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, filter 0.2s ease;
 }
 
 .btn-primary:hover {
-  background: var(--fire-dark);
-  box-shadow: 0 4px 20px rgba(232, 68, 10, 0.35);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(232, 68, 10, 0.45), 0 0 0 1px rgba(255, 93, 34, 0.2);
+  filter: brightness(1.05);
 }
 
 .btn-primary:active {
-  transform: scale(0.98);
+  transform: translateY(0) scale(0.98);
 }
 
 .btn-outline {
-  background: transparent;
+  background: rgba(255, 255, 255, 0.02);
   color: var(--off-white);
-  border: 1px solid #333;
-  padding: 0.85rem 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.9rem 2.25rem;
   font-family: var(--font-dm), "DM Sans", sans-serif;
   font-weight: 500;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   cursor: pointer;
-  border-radius: 6px;
-  transition: border-color 0.2s, background 0.2s, color 0.2s;
+  border-radius: 8px;
+  transition: border-color 0.2s, background 0.2s, color 0.2s, transform 0.2s;
 }
 
 .btn-outline:hover {
   border-color: var(--fire);
-  background: rgba(232, 68, 10, 0.06);
-  color: var(--fire);
+  background: rgba(232, 68, 10, 0.05);
+  color: #ff6633;
+  transform: translateY(-2px);
+}
+
+.btn-outline:active {
+  transform: translateY(0);
 }
 
 .hero-stats {
@@ -922,4 +938,558 @@ footer p {
     flex-wrap: wrap;
     gap: 2rem;
   }
+}
+
+/* ═══════════════════════════════════════════════════════
+   GLOBAL ADDITIONS — UI/UX improvements
+═══════════════════════════════════════════════════════ */
+
+/* ── Missing btn-ghost (used in HomeHero) ── */
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: transparent;
+  color: var(--off-white);
+  border: 1px solid rgba(245, 242, 237, 0.18);
+  padding: 0.85rem 1.75rem;
+  font-family: var(--font-dm), "DM Sans", sans-serif;
+  font-weight: 500;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+
+.btn-ghost:hover {
+  border-color: rgba(245, 242, 237, 0.45);
+  background: rgba(245, 242, 237, 0.06);
+}
+
+/* ── Home search CTA (used in HomeHero, missing styles) ── */
+.home-search-cta {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.home-search-cta__btn {
+  padding: 0.9rem 2rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
+
+.home-search-cta__whatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(37, 211, 102, 0.12);
+  color: #25d366;
+  border: 1px solid rgba(37, 211, 102, 0.28);
+  padding: 0.9rem 1.75rem;
+  font-family: var(--font-dm), "DM Sans", sans-serif;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.home-search-cta__whatsapp:hover {
+  background: rgba(37, 211, 102, 0.2);
+  border-color: rgba(37, 211, 102, 0.5);
+  color: #25d366;
+}
+
+/* ── Improved nav active link ── */
+nav ul li a.nav-link--active,
+.nav-link--active {
+  color: var(--fire) !important;
+  position: relative;
+}
+
+/* ── Improved hero tag ── */
+.hero-tag {
+  border: 1px solid rgba(232, 68, 10, 0.3);
+  background: rgba(232, 68, 10, 0.06);
+  padding: 0.3rem 0.85rem 0.3rem 0;
+  border-radius: 20px;
+  display: inline-flex;
+  width: fit-content;
+}
+
+/* ── Smooth input transitions ── */
+input, select, textarea {
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+/* ── Car grid refinement on large screens ── */
+@media (min-width: 1200px) {
+  .cars-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ── WhatsApp pulse improvement ── */
+.whatsapp-float {
+  border-radius: 50px;
+}
+
+/* ── Focus visible improvement ── */
+:focus-visible {
+  outline: 2px solid var(--fire);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ── Improved section label spacing ── */
+.section-label {
+  margin-bottom: 0.75rem;
+}
+
+/* ── Homepage hero bottom border improvement ── */
+.home-hero__bottom {
+  margin-top: 2.5rem;
+}
+
+/* ── Pkg hover animation ── */
+.pkg {
+  transition: border-color 0.2s, background 0.2s, transform 0.15s;
+}
+
+.pkg:hover {
+  transform: translateY(-1px);
+}
+
+/* ── Trust bar item hover ── */
+.trust-bar__item {
+  transition: color 0.2s;
+}
+
+.trust-bar__item:hover {
+  color: var(--off-white);
+}
+
+/* ── Footer premium grid mobile fix ── */
+@media (max-width: 960px) {
+  .footer-premium__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .footer-premium__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── School section responsive ── */
+@media (max-width: 860px) {
+  .school-layout {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
+/* ── Service card link cursor ── */
+.service-card {
+  cursor: default;
+}
+
+/* ── Inventory search clear transition ── */
+.inv-clear-btn {
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+/* ── Better car card focus ── */
+.car-card:focus-visible {
+  outline: 2px solid var(--fire);
+  outline-offset: 2px;
+}
+
+/* ── Improved stat card ── */
+.stat-num {
+  background: linear-gradient(135deg, #e8440a, #ff6b35);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Page hero mobile ── */
+@media (max-width: 600px) {
+  .inner-page__hero {
+    padding: 2.5rem 1.25rem 2rem;
+  }
+
+  .inner-page__title {
+    font-size: clamp(38px, 8vw, 64px);
+  }
+}
+
+/* ── Form labels ── */
+.form-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--mid);
+  margin-bottom: 0.35rem;
+}
+
+/* ── Car modal mobile ── */
+@media (max-width: 560px) {
+  .car-modal {
+    border-radius: 12px 12px 0 0;
+    max-height: 96vh;
+  }
+
+  .car-modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .car-modal__name {
+    font-size: 1.6rem;
+  }
+}
+
+/* ── Scroll reveal timing ── */
+.fade-in {
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+/* ── Better mobile hero stats ── */
+@media (max-width: 480px) {
+  .home-hero__stats {
+    gap: 1.25rem;
+  }
+
+  .home-hero__stat-val {
+    font-size: 1.6rem;
+  }
+}
+
+/* ── Section label separator ── */
+.section-label::after {
+  opacity: 0.5;
+}
+
+/* ── Inventory toolbar fix for mobile ── */
+@media (max-width: 768px) {
+  .inventory-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .inventory-toolbar__left {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  .inventory-toolbar__right {
+    min-width: unset;
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .inventory-search-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+/* ── Smooth page transitions ── */
+main {
+  animation: page-in 0.3s ease;
+}
+
+@keyframes page-in {
+  from { opacity: 0.7; }
+  to   { opacity: 1; }
+}
+
+/* ── Input placeholder improvements ── */
+input::placeholder,
+textarea::placeholder {
+  color: #4a4a4a;
+  font-style: normal;
+}
+
+/* ── School card box-shadow improvement ── */
+.school-form-card {
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(232, 68, 10, 0.08);
+}
+
+/* ── Hero btns responsive ── */
+@media (max-width: 480px) {
+  .home-search-cta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .home-search-cta__btn,
+  .home-search-cta__whatsapp {
+    text-align: center;
+    justify-content: center;
+  }
+
+  .btn-ghost {
+    text-align: center;
+    justify-content: center;
+  }
+}
+
+/* ── Inventory section sticky toolbar scroll shadow ── */
+.inventory-toolbar {
+  box-shadow: none;
+  transition: box-shadow 0.2s;
+}
+
+/* ── hss-card hover improvement ── */
+.hss-card {
+  transition: border-color 0.2s, transform 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+/* ── Nav CTA pulse on mobile ── */
+@media (max-width: 768px) {
+  .nav-cta {
+    animation: nav-cta-pulse 3s ease-in-out infinite;
+  }
+
+  @keyframes nav-cta-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(232, 68, 10, 0); }
+    50% { box-shadow: 0 0 0 4px rgba(232, 68, 10, 0.18); }
+  }
+}
+
+/* ── Badge animation on new items ── */
+.car-badge:not(.used):not(.car-badge--sold-overlay) {
+  animation: badge-glow 2.5s ease-in-out infinite;
+}
+
+@keyframes badge-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(232, 68, 10, 0); }
+  50% { box-shadow: 0 0 8px rgba(232, 68, 10, 0.4); }
+}
+
+/* ── Dashboard improvements ── */
+.dashboard-table td a {
+  color: var(--fire);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.dashboard-table td a:hover {
+  text-decoration: underline;
+}
+
+.stat-card {
+  transition: border-color 0.2s, transform 0.2s;
+  border-left: 3px solid rgba(232, 68, 10, 0.4);
+}
+
+.stat-card:hover {
+  border-color: #1e1e1e;
+  border-left-color: var(--fire);
+  transform: translateY(-1px);
+}
+
+.stat-card .stat-value {
+  background: linear-gradient(135deg, #e8440a, #ff7a45);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Improved filter buttons ── */
+.filter-btn {
+  letter-spacing: 0.02em;
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+
+.filter-btn.active {
+  box-shadow: 0 2px 8px rgba(232, 68, 10, 0.3);
+}
+
+/* ── Submission badge improvements ── */
+.badge {
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+/* ── Contact page card hover ── */
+.contact-channel-card {
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.contact-channel-card:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+/* ── Services cta band ── */
+.services-cta-band {
+  background: linear-gradient(135deg, #161616 0%, #1a1212 100%);
+  border-color: rgba(232, 68, 10, 0.2);
+}
+
+/* ── Trust bar dividers ── */
+@media (min-width: 768px) {
+  .trust-bar__item:not(:last-child) {
+    padding-right: 2.5rem;
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .trust-bar {
+    gap: 0;
+  }
+}
+
+/* ── Improved car modal thumbnails ── */
+.car-modal__thumb:hover {
+  border-color: rgba(232, 68, 10, 0.5);
+  transform: scale(1.03);
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+/* ── Loading skeleton improvement ── */
+.skeleton-card {
+  border-radius: 12px;
+}
+
+/* ── Dashboard login card improvement ── */
+.dashboard-login-card {
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.5);
+  border-color: #252525;
+}
+
+.dashboard-login-card input:focus {
+  border-color: #e8440a;
+  box-shadow: 0 0 0 3px rgba(232, 68, 10, 0.12);
+}
+
+/* ── License pipeline card animation ── */
+.license-pipeline-card {
+  transition: border-color 0.2s, transform 0.15s;
+}
+
+.license-pipeline-card:hover {
+  transform: translateX(4px);
+}
+
+/* ── FAQ transition ── */
+.license-faq__a {
+  animation: faq-reveal 0.2s ease;
+}
+
+@keyframes faq-reveal {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Testimonial card hover ── */
+.testimonial-card {
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.testimonial-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+}
+
+/* ── Process card animation ── */
+.process-card {
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.process-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--fire), transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.process-card:hover::before {
+  opacity: 1;
+}
+
+/* ── Mobile nav panel animation ── */
+.nav-mobile-panel {
+  animation: slide-down 0.2s ease;
+}
+
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Dashboard sidebar link active state ── */
+.dashboard-nav a.active {
+  background: rgba(232, 68, 10, 0.1);
+  border-left-color: var(--fire);
+  color: var(--off-white);
+}
+
+/* ── Cars grid improvement ── */
+.cars-grid {
+  gap: 1.25rem;
+}
+
+/* ── Hero bottom stats border improvement ── */
+.hero-stats {
+  border-top: 1px solid #222;
+}
+
+/* ── Pkg price text ── */
+.pkg-price {
+  color: var(--fire);
+  font-family: var(--font-bebas), "Bebas Neue", sans-serif;
+}
+
+/* ── Inventory empty state improvement ── */
+.cars-empty {
+  background: #161616;
+  border: 1px solid #1e1e1e;
+  border-radius: 12px;
+  padding: 4rem 2rem;
+  color: var(--mid);
+  margin: 1rem 0;
+}
+
+.cars-empty p {
+  font-size: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+/* ── Better scrollbar ── */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0a0a0a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2a2a2a;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #e8440a;
 }
