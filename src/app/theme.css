@@ -127,10 +127,6 @@ html {
   color: var(--fire);
 }
 
-.btn-primary--lg {
-  padding: 1rem 2.25rem;
-  font-size: 0.95rem;
-}
 
 .btn-whatsapp {
   display: inline-flex;

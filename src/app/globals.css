@@ -7,6 +7,7 @@
   --card-bg: #161616;
   --font-bebas: var(--font-bebas-neue);
   --font-dm: var(--font-dm-sans);
+  --nav-height: 64px; /* updated dynamically by Nav.tsx */
 }
 
 * {
@@ -167,63 +168,6 @@ nav ul li a:hover {
   display: flex;
   gap: 1.2rem;
   flex-wrap: wrap;
-}
-
-a.btn-primary,
-a.btn-outline {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-}
-
-.btn-primary {
-  background: linear-gradient(135deg, var(--fire) 0%, #ff5d22 100%);
-  color: var(--off-white);
-  border: none;
-  padding: 0.9rem 2.25rem;
-  font-family: var(--font-dm), "DM Sans", sans-serif;
-  font-weight: 600;
-  font-size: 0.92rem;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  border-radius: 8px;
-  box-shadow: 0 4px 14px rgba(232, 68, 10, 0.25);
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, filter 0.2s ease;
-}
-
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(232, 68, 10, 0.45), 0 0 0 1px rgba(255, 93, 34, 0.2);
-  filter: brightness(1.05);
-}
-
-.btn-primary:active {
-  transform: translateY(0) scale(0.98);
-}
-
-.btn-outline {
-  background: rgba(255, 255, 255, 0.02);
-  color: var(--off-white);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 0.9rem 2.25rem;
-  font-family: var(--font-dm), "DM Sans", sans-serif;
-  font-weight: 500;
-  font-size: 0.92rem;
-  cursor: pointer;
-  border-radius: 8px;
-  transition: border-color 0.2s, background 0.2s, color 0.2s, transform 0.2s;
-}
-
-.btn-outline:hover {
-  border-color: var(--fire);
-  background: rgba(232, 68, 10, 0.05);
-  color: #ff6633;
-  transform: translateY(-2px);
-}
-
-.btn-outline:active {
-  transform: translateY(0);
 }
 
 .hero-stats {
@@ -884,11 +828,6 @@ footer p {
   line-height: 1;
 }
 
-.btn-primary:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 @media (max-width: 768px) {
   .nav-desktop {
     display: none;
@@ -944,65 +883,6 @@ footer p {
    GLOBAL ADDITIONS — UI/UX improvements
 ═══════════════════════════════════════════════════════ */
 
-/* ── Missing btn-ghost (used in HomeHero) ── */
-.btn-ghost {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: transparent;
-  color: var(--off-white);
-  border: 1px solid rgba(245, 242, 237, 0.18);
-  padding: 0.85rem 1.75rem;
-  font-family: var(--font-dm), "DM Sans", sans-serif;
-  font-weight: 500;
-  font-size: 0.9rem;
-  cursor: pointer;
-  border-radius: 6px;
-  text-decoration: none;
-  transition: border-color 0.2s, background 0.2s, color 0.2s;
-}
-
-.btn-ghost:hover {
-  border-color: rgba(245, 242, 237, 0.45);
-  background: rgba(245, 242, 237, 0.06);
-}
-
-/* ── Home search CTA (used in HomeHero, missing styles) ── */
-.home-search-cta {
-  display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.home-search-cta__btn {
-  padding: 0.9rem 2rem;
-  font-size: 0.95rem;
-  letter-spacing: 0.02em;
-}
-
-.home-search-cta__whatsapp {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: rgba(37, 211, 102, 0.12);
-  color: #25d366;
-  border: 1px solid rgba(37, 211, 102, 0.28);
-  padding: 0.9rem 1.75rem;
-  font-family: var(--font-dm), "DM Sans", sans-serif;
-  font-weight: 600;
-  font-size: 0.9rem;
-  cursor: pointer;
-  border-radius: 6px;
-  text-decoration: none;
-  transition: background 0.2s, border-color 0.2s;
-}
-
-.home-search-cta__whatsapp:hover {
-  background: rgba(37, 211, 102, 0.2);
-  border-color: rgba(37, 211, 102, 0.5);
-  color: #25d366;
-}
 
 /* ── Improved nav active link ── */
 nav ul li a.nav-link--active,
@@ -1227,24 +1107,6 @@ textarea::placeholder {
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(232, 68, 10, 0.08);
 }
 
-/* ── Hero btns responsive ── */
-@media (max-width: 480px) {
-  .home-search-cta {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .home-search-cta__btn,
-  .home-search-cta__whatsapp {
-    text-align: center;
-    justify-content: center;
-  }
-
-  .btn-ghost {
-    text-align: center;
-    justify-content: center;
-  }
-}
 
 /* ── Inventory section sticky toolbar scroll shadow ── */
 .inventory-toolbar {

@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-
-type Agent = { id: string; name: string; email: string; role: string };
+import { AgentProvider, useAgent } from "@/context/AgentContext";
 
 const nav = [
   { href: "/dashboard", label: "Leads", icon: "📋" },
@@ -19,17 +18,22 @@ export default function DashboardShell({
 }: {
   children: React.ReactNode;
 }) {
+  return (
+    <AgentProvider>
+      <DashboardShellContent>{children}</DashboardShellContent>
+    </AgentProvider>
+  );
+}
+
+function DashboardShellContent({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
   const router = useRouter();
-  const [agent, setAgent] = useState<Agent | null>(null);
+  const agent = useAgent();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  useEffect(() => {
-    fetch("/api/auth/me")
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then(setAgent)
-      .catch(() => router.push("/dashboard/login"));
-  }, [router]);
 
   // Close sidebar on route change (mobile)
   useEffect(() => {

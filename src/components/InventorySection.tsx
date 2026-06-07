@@ -327,7 +327,12 @@ function InventoryCard({ car, onClick }: { car: CarRecord; onClick: () => void }
     <article
       className="car-card car-card--premium car-card--clickable"
       onClick={onClick}
-      onKeyDown={(e) => e.key === "Enter" && onClick()}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick();
+        }
+      }}
       tabIndex={0}
       role="button"
       aria-label={`View details for ${car.name} — ${car.price}`}
@@ -379,6 +384,7 @@ function InventoryCard({ car, onClick }: { car: CarRecord; onClick: () => void }
           <button
             type="button"
             className="btn-primary car-action-primary"
+            aria-haspopup="dialog"
             onClick={(e) => { e.stopPropagation(); onClick(); }}
           >
             Inquire Now
@@ -386,6 +392,7 @@ function InventoryCard({ car, onClick }: { car: CarRecord; onClick: () => void }
           <button
             type="button"
             className="car-inquire-btn"
+            aria-haspopup="dialog"
             onClick={(e) => { e.stopPropagation(); onClick(); }}
           >
             Test Drive

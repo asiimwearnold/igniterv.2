@@ -266,7 +266,7 @@ nav ul li a.nav-link--active::after {
 /* Inventory toolbar sticky + elevated when scrolled */
 .inventory-toolbar {
   position: sticky;
-  top: 72px; /* leave space for nav */
+  top: var(--nav-height);
   z-index: 40;
   background: linear-gradient(180deg, rgba(14,14,14,0.92), rgba(14,14,14,0.86));
   padding: 0.75rem 0 1rem;
@@ -369,15 +369,6 @@ nav ul li a.nav-link--active::after {
   flex-shrink: 0;
 }
 
-.home-search-cta {
-  display: flex;
-  gap: 1.2rem;
-  flex-wrap: wrap;
-  align-items: center;
-  margin-top: 1.5rem;
-  margin-bottom: 0.5rem;
-}
-
 .btn-arrow {
   transition: transform 0.2s ease;
   margin-left: 8px;
@@ -392,34 +383,6 @@ nav ul li a.nav-link--active::after {
   color: #25d366;
 }
 
-.btn-ghost {
-  background: rgba(255, 255, 255, 0.01);
-  color: var(--off-white);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 0.9rem 2.25rem;
-  font-family: var(--font-dm), "DM Sans", sans-serif;
-  font-weight: 500;
-  font-size: 0.92rem;
-  cursor: pointer;
-  border-radius: 8px;
-  transition: all 0.22s ease;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-}
-
-.btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.18);
-  color: #ff6633;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
-}
-
-.btn-ghost:active {
-  transform: translateY(0);
-}
 
 .landing-highlights {
   padding: 3rem 2.5rem;

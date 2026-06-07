@@ -89,10 +89,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 const links = [
-  { href: "/", label: "Inventory" },
+  { href: "/", label: "Cars" },
   { href: "/services", label: "Services" },
   { href: "/school", label: "Driving School" },
   { href: "/licenses", label: "Licenses" },
@@ -103,6 +103,7 @@ export default function Nav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     function onScroll() {
@@ -110,6 +111,17 @@ export default function Nav() {
     }
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    function updateNavHeight() {
+      const height = navRef.current?.offsetHeight ?? 64;
+      document.documentElement.style.setProperty("--nav-height", `${height}px`);
+    }
+
+    updateNavHeight();
+    window.addEventListener("resize", updateNavHeight);
+    return () => window.removeEventListener("resize", updateNavHeight);
   }, []);
 
   // Close on route change
@@ -122,7 +134,10 @@ export default function Nav() {
 
   return (
     <>
-      <nav style={{ boxShadow: scrolled ? "0 1px 0 rgba(255,255,255,0.04), 0 4px 24px rgba(0,0,0,0.3)" : "none" }}>
+      <nav
+        ref={navRef}
+        style={{ boxShadow: scrolled ? "0 1px 0 rgba(255,255,255,0.04), 0 4px 24px rgba(0,0,0,0.3)" : "none" }}
+      >
         <Link href="/" className="logo" onClick={() => setOpen(false)}>
           IGNITE <span>RV</span>
         </Link>

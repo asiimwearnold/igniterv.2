@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Bebas_Neue, DM_Sans } from "next/font/google";
 import "./globals.css";
-import "./theme.css";
-import "./pages.css";
+import "./components.css";
 
 const bebasNeue = Bebas_Neue({
   weight: "400",

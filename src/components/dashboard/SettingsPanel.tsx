@@ -1,21 +1,16 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
+import { useAgent } from "@/context/AgentContext";
 
 type Agent = { id: string; name: string; email: string; role: string };
 
 export default function SettingsPanel() {
+  const agent = useAgent();
   const [notifyResult, setNotifyResult] = useState<string>("");
   const [pwMsg, setPwMsg] = useState<string>("");
   const [pwMsgType, setPwMsgType] = useState<"ok" | "err">("ok");
   const [pwLoading, setPwLoading] = useState(false);
-  const [me, setMe] = useState<Agent | null>(null);
-
-  useEffect(() => {
-    fetch("/api/auth/me")
-      .then((r) => (r.ok ? r.json() : null))
-      .then(setMe);
-  }, []);
 
   async function testNotifications() {
     setNotifyResult("Sending…");
@@ -72,22 +67,22 @@ export default function SettingsPanel() {
       </div>
 
       {/* Account info */}
-      {me && (
+      {agent && (
         <div className="settings-card" style={{ marginBottom: "1.5rem" }}>
           <h3>Your account</h3>
           <div style={{ display: "grid", gap: "0.5rem", fontSize: "0.9rem" }}>
             <div>
               <span style={{ color: "#888" }}>Name: </span>
-              <strong>{me.name}</strong>
+              <strong>{agent.name}</strong>
             </div>
             <div>
               <span style={{ color: "#888" }}>Email: </span>
-              {me.email}
+              {agent.email}
             </div>
             <div>
               <span style={{ color: "#888" }}>Role: </span>
-              <span className={`badge ${me.role === "admin" ? "badge--qualified" : "badge--contacted"}`}>
-                {me.role === "admin" ? "Administrator" : "Sales Agent"}
+              <span className={`badge ${agent.role === "admin" ? "badge--qualified" : "badge--contacted"}`}>
+                {agent.role === "admin" ? "Administrator" : "Sales Agent"}
               </span>
             </div>
           </div>
@@ -157,7 +152,7 @@ export default function SettingsPanel() {
       </div>
 
       {/* Notifications — admin only */}
-      {me?.role === "admin" && (
+      {agent?.role === "admin" && (
         <div className="settings-card">
           <h3>Notification configuration</h3>
           <p style={{ color: "#888", fontSize: "0.85rem", marginBottom: "1rem" }}>

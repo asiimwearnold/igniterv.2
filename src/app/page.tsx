@@ -1,10 +1,11 @@
 import SiteLayout from "@/components/SiteLayout";
 import HomeHero from "@/components/HomeHero";
-import InventorySection from "@/components/InventorySection";
 import TrustBar from "@/components/TrustBar";
-import Testimonials from "@/components/Testimonials";
+import InventorySection from "@/components/InventorySection";
 import HomeServiceStrip from "@/components/HomeServiceStrip";
-import LandingHighlights from "@/components/LandingHighlights";
+import ProcessSection from "@/components/ProcessSection";
+import Testimonials from "@/components/Testimonials";
+import ContactSection from "@/components/ContactSection";
 
 export const metadata = {
   title: "Ignite RV — Kampala Car Sales, Financing & Driving School",
@@ -17,10 +18,11 @@ export default function HomePage() {
     <SiteLayout>
       <HomeHero />
       <TrustBar />
-      <LandingHighlights />
       <InventorySection />
       <HomeServiceStrip />
+      <ProcessSection />
       <Testimonials />
+      <ContactSection />
     </SiteLayout>
   );
 }
