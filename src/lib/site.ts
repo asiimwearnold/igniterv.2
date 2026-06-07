@@ -10,6 +10,12 @@ export const SITE = {
   hours: "Mon – Sat, 8:00am – 6:00pm",
 } as const;
 
+export const SITE_STATS = [
+  { value: "120+", label: "Cars in stock" },
+  { value: "500+", label: "Drivers trained" },
+  { value: "8 yrs", label: "In Kampala" },
+] as const;
+
 export function whatsappMessage(text: string) {
   return `${SITE.whatsappUrl}?text=${encodeURIComponent(text)}`;
 }

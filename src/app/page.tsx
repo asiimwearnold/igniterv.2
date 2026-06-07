@@ -1,14 +1,16 @@
 import SiteLayout from "@/components/SiteLayout";
 import HomeHero from "@/components/HomeHero";
-import InventorySection from "@/components/InventorySection";
 import TrustBar from "@/components/TrustBar";
-import Testimonials from "@/components/Testimonials";
+import InventorySection from "@/components/InventorySection";
 import HomeServiceStrip from "@/components/HomeServiceStrip";
+import ProcessSection from "@/components/ProcessSection";
+import Testimonials from "@/components/Testimonials";
+import ContactSection from "@/components/ContactSection";
 
 export const metadata = {
-  title: "Ignite RV — Car Inventory | Kampala",
+  title: "Ignite RV — Kampala Car Sales, Financing & Driving School",
   description:
-    "Browse 120+ new and used vehicles in Kampala. Filter by type, budget, and condition. Book a test drive instantly at Ignite RV, Nakawa Industrial Road.",
+    "Discover 120+ inspected cars in Kampala with transparent pricing, flexible financing, and fast test drives at Ignite RV on Nakawa Industrial Road.",
 };
 
 export default function HomePage() {
@@ -18,7 +20,9 @@ export default function HomePage() {
       <TrustBar />
       <InventorySection />
       <HomeServiceStrip />
+      <ProcessSection />
       <Testimonials />
+      <ContactSection />
     </SiteLayout>
   );
 }

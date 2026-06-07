@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Submission, SubmissionStatus } from "@/lib/types";
 import { roleLabels, submissionTypeLabels } from "@/lib/types";
+import { useAgent } from "@/context/AgentContext";
 
 type Stats = {
   total: number;
@@ -19,28 +20,24 @@ type AgentOption = { id: string; name: string };
 type ViewFilter = "all" | "students" | "sales" | "fleet" | "new";
 
 export default function LeadsPanel() {
+  const agent = useAgent();
   const [stats, setStats] = useState<Stats | null>(null);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [view, setView] = useState<ViewFilter>("all");
   const [typeFilter, setTypeFilter] = useState("");
   const [agents, setAgents] = useState<AgentOption[]>([]);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [myId, setMyId] = useState<string>("");
   const [assigning, setAssigning] = useState<string | null>(null);
 
+  const isAdmin = agent?.role === "admin";
+  const myId = agent?.id ?? "";
+
   const load = useCallback(async () => {
-    const [statsRes, subsRes, meRes] = await Promise.all([
+    const [statsRes, subsRes] = await Promise.all([
       fetch("/api/dashboard/stats"),
       fetch("/api/dashboard/submissions"),
-      fetch("/api/auth/me"),
     ]);
     if (statsRes.ok) setStats(await statsRes.json());
     if (subsRes.ok) setSubmissions(await subsRes.json());
-    if (meRes.ok) {
-      const me = await meRes.json();
-      setIsAdmin(me.role === "admin");
-      setMyId(me.id);
-    }
   }, []);
 
   // Admins load agent list for assignment dropdown
