@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Front car grille">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a1a"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="78%" r="62%"><stop offset="0" stop-color="#e8440a" stop-opacity=".2"/><stop offset="1" stop-color="#e8440a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#595959"/><stop offset=".5" stop-color="#2a2a2a"/><stop offset="1" stop-color="#151515"/></linearGradient>
+    <linearGradient id="slat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e6e6e"/><stop offset="1" stop-color="#1c1c1c"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect width="800" height="600" fill="url(#glow)"/>
+  <ellipse cx="400" cy="500" rx="270" ry="22" fill="#000" opacity=".45"/>
+  <path d="M152 188 L648 188 C662 188 672 198 670 212 L610 420 C604 440 588 452 566 452 L234 452 C212 452 196 440 190 420 L130 212 C128 198 138 188 152 188 Z" fill="url(#metal)" stroke="#d4d4d4" stroke-width="5"/>
+  <path d="M178 216 L622 216 L574 402 C570 416 556 424 540 424 L260 424 C244 424 230 416 226 402 Z" fill="#0e0e0e" stroke="#5c5c5c" stroke-width="3"/>
+  <g fill="url(#slat)" stroke="#0a0a0a" stroke-width="2">
+    <rect x="208" y="244" width="384" height="18" rx="8"/>
+    <rect x="213" y="278" width="374" height="18" rx="8"/>
+    <rect x="218" y="312" width="364" height="18" rx="8"/>
+    <rect x="223" y="346" width="354" height="18" rx="8"/>
+    <rect x="228" y="380" width="344" height="18" rx="8"/>
+  </g>
+  <circle cx="400" cy="264" r="42" fill="#141414" stroke="#c9c9c9" stroke-width="5"/>
+  <circle cx="400" cy="264" r="24" fill="none" stroke="#e8440a" stroke-width="5"/>
+  <path d="M400 244 L412 264 L400 284 L388 264 Z" fill="#e8440a"/>
+  <path d="M152 188 L122 172 L136 150 L164 168 Z" fill="#2b2b2b" stroke="#9a9a9a" stroke-width="3"/>
+  <path d="M648 188 L678 172 L664 150 L636 168 Z" fill="#2b2b2b" stroke="#9a9a9a" stroke-width="3"/>
+</svg>

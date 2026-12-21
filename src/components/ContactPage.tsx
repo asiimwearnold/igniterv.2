@@ -9,6 +9,7 @@ import {
 } from "@tabler/icons-react";
 import { FormEvent, useEffect, useState } from "react";
 import FormToast from "./FormToast";
+import PageSidebarLayout from "./PageSidebarLayout";
 import { useSubmitForm } from "@/hooks/useSubmitForm";
 import type { SubmissionType } from "@/lib/types";
 import { SITE, whatsappMessage } from "@/lib/site";
@@ -75,8 +76,10 @@ export default function ContactPage() {
       insurance: "insurance", license_help: "license",
       corporate_training: "corporate", lead: "general",
     };
-    if (service && reverse[service]) setPreset(reverse[service]);
-    if (vehicle) setVehicleNote(vehicle);
+    Promise.resolve().then(() => {
+      if (service && reverse[service]) setPreset(reverse[service]);
+      if (vehicle) setVehicleNote(vehicle);
+    });
   }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -119,8 +122,16 @@ export default function ContactPage() {
       </div>
 
       <div className="inner-page__body">
+        <PageSidebarLayout
+          active="contact"
+          sections={[
+            { href: "#contact-channels", label: "Contact channels" },
+            { href: "#contact-form", label: "Send a message" },
+            { href: "#contact-visit", label: "Visit us" },
+          ]}
+        >
         {/* Channel cards */}
-        <div className="contact-channels">
+        <div className="contact-channels" id="contact-channels">
           {CONTACT_CHANNELS.map((ch) => (
             <a
               key={ch.label}
@@ -144,7 +155,7 @@ export default function ContactPage() {
         {/* Form + hours */}
         <div className="contact-layout">
           {/* Left: form */}
-          <div className="school-form-card">
+          <div className="school-form-card" id="contact-form">
             <h2 className="school-form-title">Send a Message</h2>
             <p className="school-form-subtitle">
               Fill in the form and an agent will call you back within the hour.
@@ -215,7 +226,7 @@ export default function ContactPage() {
                 Open in Google Maps ↗
               </a>
             </div>
-            <div className="contact-info-block">
+            <div className="contact-info-block" id="contact-visit">
               <h3>Quick actions</h3>
               <div className="contact-quick-links">
                 <a href={`tel:${SITE.phoneTel}`} className="contact-quick-link">
@@ -233,6 +244,7 @@ export default function ContactPage() {
             </div>
           </div>
         </div>
+        </PageSidebarLayout>
       </div>
     </div>
   );

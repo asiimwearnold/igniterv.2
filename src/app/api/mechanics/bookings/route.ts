@@ -1,0 +1,94 @@
+import { NextResponse } from "next/server";
+import {
+  addMechanicBooking,
+  getMechanicById,
+  getMechanics,
+} from "@/lib/mechanics-store";
+import { addSubmission } from "@/lib/store";
+import { getSessionCustomer } from "@/lib/customer-auth";
+import { serviceLocationLabels } from "@/lib/types";
+import { formatUGX } from "@/lib/pricing";
+import { mechanicBookingSchema } from "@/lib/validation";
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+    const parsed = mechanicBookingSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message ?? "Invalid booking request" },
+        { status: 400 },
+      );
+    }
+
+    const d = parsed.data;
+
+    if (d.preferredDate < new Date().toISOString().slice(0, 10)) {
+      return NextResponse.json(
+        { error: "Preferred date cannot be in the past." },
+        { status: 400 },
+      );
+    }
+
+    let mechanic = null;
+    if (d.mechanicId) {
+      mechanic = await getMechanicById(d.mechanicId);
+      if (!mechanic) {
+        return NextResponse.json({ error: "Mechanic not found." }, { status: 404 });
+      }
+      if (mechanic.available === false) {
+        return NextResponse.json(
+          { error: "That mechanic is not accepting bookings right now." },
+          { status: 409 },
+        );
+      }
+    } else {
+      const all = await getMechanics();
+      const eligible = all.find(
+        (m) => m.available !== false && m.services.includes(d.serviceType),
+      );
+      mechanic = eligible ?? all.find((m) => m.available !== false) ?? null;
+    }
+
+    const sessionCustomer = await getSessionCustomer().catch(() => null);
+
+    const booking = await addMechanicBooking({
+      mechanicId: mechanic?.id,
+      mechanicName: mechanic ? `${mechanic.name} (${mechanic.garage})` : undefined,
+      customerId: sessionCustomer?.id,
+      customerName: d.customerName,
+      phone: d.phone,
+      email: d.email || undefined,
+      vehicle: d.vehicle,
+      serviceType: d.serviceType,
+      preferredDate: d.preferredDate,
+      preferredTime: d.preferredTime,
+      serviceLocation: d.serviceLocation,
+      notes: d.notes || undefined,
+    });
+
+    await addSubmission({
+      type: "mechanic_booking",
+      role: "customer",
+      name: d.customerName,
+      phone: d.phone,
+      email: d.email || undefined,
+      message: `Mechanic booking: ${d.serviceType} for ${d.vehicle} — ${d.preferredDate} (${d.preferredTime}), ${serviceLocationLabels[d.serviceLocation]}.${
+        mechanic ? ` Assigned to ${mechanic.name} — ${mechanic.garage}, from ${formatUGX(mechanic.priceFrom)}.` : ""
+      }`,
+      metadata: {
+        mechanicBookingId: booking.id,
+        service: d.serviceType,
+        vehicle: d.vehicle,
+        date: `${d.preferredDate} ${d.preferredTime}`,
+        mechanic: mechanic ? mechanic.garage : "Any available",
+      },
+      source: "website",
+    });
+
+    return NextResponse.json({ booking }, { status: 201 });
+  } catch (err) {
+    console.error("[mechanics] Failed to create booking:", err);
+    return NextResponse.json({ error: "Server error" }, { status: 500 });
+  }
+}

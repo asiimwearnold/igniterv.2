@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Electric side mirror assembly">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a1a"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="78%" r="62%"><stop offset="0" stop-color="#e8440a" stop-opacity=".2"/><stop offset="1" stop-color="#e8440a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5c5c5c"/><stop offset=".5" stop-color="#2a2a2a"/><stop offset="1" stop-color="#151515"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fb4c6"/><stop offset=".55" stop-color="#4e6272"/><stop offset="1" stop-color="#1e2830"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect width="800" height="600" fill="url(#glow)"/>
+  <ellipse cx="400" cy="510" rx="230" ry="20" fill="#000" opacity=".45"/>
+  <rect x="300" y="408" width="96" height="86" rx="18" fill="#242424" stroke="#b3b3b3" stroke-width="4" transform="rotate(-8 348 450)"/>
+  <ellipse cx="340" cy="486" rx="86" ry="24" fill="#1c1c1c" stroke="#a6a6a6" stroke-width="4"/>
+  <path d="M172 292 C172 228 224 192 300 188 L570 198 C612 202 634 230 628 268 L610 362 C602 404 568 426 524 430 L244 434 C206 432 182 402 178 362 Z" fill="url(#metal)" stroke="#d0d0d0" stroke-width="5"/>
+  <path d="M204 296 C204 248 244 220 302 216 L558 226 C592 230 608 250 604 280 L590 354 C584 386 558 404 522 406 L254 410 C224 408 208 386 204 354 Z" fill="url(#glass)" stroke="#7f95a6" stroke-width="3"/>
+  <path d="M236 372 L420 234" stroke="#ffffff" stroke-width="14" stroke-linecap="round" opacity=".18"/>
+  <path d="M300 388 L486 250" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".14"/>
+  <path d="M196 262 C240 220 320 200 420 202 L560 210" fill="none" stroke="#e8440a" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+  <path d="M560 402 L604 388" stroke="#2a2a2a" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="336" cy="450" r="10" fill="#0c0c0c" stroke="#bdbdbd" stroke-width="3"/>
+</svg>

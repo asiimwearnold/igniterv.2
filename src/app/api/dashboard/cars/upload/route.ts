@@ -3,6 +3,7 @@ import { promises as fs } from "fs";
 import path from "path";
 import { requireAgent } from "@/lib/auth";
 import { updateCarImage } from "@/lib/cars-store";
+import { revalidateListingCaches } from "@/lib/revalidate";
 
 export async function POST(request: Request) {
   try {
@@ -38,6 +39,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Car not found" }, { status: 404 });
     }
 
+    revalidateListingCaches();
     return NextResponse.json({ imageUrl, car });
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Error";

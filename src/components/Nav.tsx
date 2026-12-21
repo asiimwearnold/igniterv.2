@@ -1,109 +1,90 @@
-// "use client";
-
-// import Link from "next/link";
-// import { usePathname } from "next/navigation";
-// import { useState } from "react";
-// import { IconMenu2, IconX } from "@tabler/icons-react";
-
-// const links = [
-//   { href: "/", label: "Inventory" },
-//   { href: "/services", label: "Services" },
-//   { href: "/school", label: "Driving School" },
-//   { href: "/licenses", label: "Licenses" },
-//   { href: "/contact", label: "Contact" },
-// ];
-
-// export default function Nav() {
-//   const pathname = usePathname();
-//   const [open, setOpen] = useState(false);
-
-//   function isActive(href: string) {
-//     if (href === "/") return pathname === "/";
-//     return pathname.startsWith(href);
-//   }
-
-//   return (
-//     <nav>
-//       <Link href="/" className="logo" onClick={() => setOpen(false)}>
-//         IGNITE <span>RV</span>
-//       </Link>
-
-//       {/* Desktop */}
-//       <ul className="nav-desktop">
-//         {links.map((link) => (
-//           <li key={link.href}>
-//             <Link
-//               href={link.href}
-//               className={isActive(link.href) ? "nav-link--active" : ""}
-//             >
-//               {link.label}
-//             </Link>
-//           </li>
-//         ))}
-//         <li>
-//           <Link href="/contact" className="nav-cta">
-//             Book Now
-//           </Link>
-//         </li>
-//       </ul>
-
-//       {/* Mobile toggle */}
-//       <button
-//         type="button"
-//         className="nav-toggle"
-//         onClick={() => setOpen(!open)}
-//         aria-expanded={open}
-//         aria-label={open ? "Close menu" : "Open menu"}
-//       >
-//         {open ? <IconX size={24} /> : <IconMenu2 size={24} />}
-//       </button>
-
-//       {/* Mobile panel */}
-//       {open && (
-//         <div className="nav-mobile-panel">
-//           <ul>
-//             {links.map((link) => (
-//               <li key={link.href}>
-//                 <Link
-//                   href={link.href}
-//                   className={isActive(link.href) ? "nav-link--active" : ""}
-//                   onClick={() => setOpen(false)}
-//                 >
-//                   {link.label}
-//                 </Link>
-//               </li>
-//             ))}
-//             <li>
-//               <Link href="/contact" className="nav-cta" onClick={() => setOpen(false)}>
-//                 Book Now
-//               </Link>
-//             </li>
-//           </ul>
-//         </div>
-//       )}
-//     </nav>
-//   );
-// }
-
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import {
+  IconBrandWhatsapp,
+  IconCoin,
+  IconDownload,
+  IconEngine,
+  IconId,
+  IconKey,
+  IconLayoutGrid,
+  IconPhone,
+  IconSchool,
+  IconShoppingCart,
+  IconTag,
+  IconTool,
+  IconUser,
+  IconUsers,
+  IconX,
+} from "@tabler/icons-react";
+import { useCart } from "@/context/CartContext";
+import { fetchJsonCachedOptional } from "@/lib/client-cache";
+import { SITE, whatsappMessage } from "@/lib/site";
 
 const links = [
-  { href: "/", label: "Cars" },
+  { href: "/marketplace", label: "Marketplace" },
+  { href: "/rent", label: "Rent" },
+  { href: "/equipment", label: "Parts" },
+  { href: "/mechanics", label: "Mechanics" },
+  { href: "/sell", label: "Sell" },
   { href: "/services", label: "Services" },
-  { href: "/school", label: "Driving School" },
-  { href: "/licenses", label: "Licenses" },
+  { href: "/school", label: "School" },
   { href: "/contact", label: "Contact" },
+];
+
+const drawerGroups = [
+  {
+    title: "Shop",
+    items: [
+      { href: "/marketplace", label: "Marketplace", icon: IconLayoutGrid },
+      { href: "/rent", label: "Rent a car", icon: IconKey },
+      { href: "/equipment", label: "Parts & accessories", icon: IconTool },
+      { href: "/mechanics", label: "Mechanics", icon: IconEngine },
+    ],
+  },
+  {
+    title: "Sell & earn",
+    items: [
+      { href: "/sell", label: "Sell your car or parts", icon: IconTag },
+      { href: "/hosts", label: "Rent out your car", icon: IconCoin },
+      { href: "/partners", label: "Become a partner", icon: IconUsers },
+    ],
+  },
+  {
+    title: "More",
+    items: [
+      { href: "/services", label: "Services", icon: IconLayoutGrid },
+      { href: "/school", label: "Driving school", icon: IconSchool },
+      { href: "/licenses", label: "License processing", icon: IconId },
+      { href: "/contact", label: "Contact us", icon: IconPhone },
+    ],
+  },
 ];
 
 export default function Nav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [customerName, setCustomerName] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
+  const { count: cartCount } = useCart();
+
+  useEffect(() => {
+    let active = true;
+    fetchJsonCachedOptional<{ customer: { name: string } | null }>(
+      "/api/auth/customer/me",
+      { customer: null },
+      3000,
+    ).then((json) => {
+      if (active) setCustomerName(json.customer?.name ?? null);
+    });
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
 
   useEffect(() => {
     function onScroll() {
@@ -124,8 +105,20 @@ export default function Nav() {
     return () => window.removeEventListener("resize", updateNavHeight);
   }, []);
 
-  // Close on route change
-  useEffect(() => { setOpen(false); }, [pathname]);
+  // While the drawer is open: lock page scroll + close on Escape.
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   function isActive(href: string) {
     if (href === "/") return pathname === "/";
@@ -136,7 +129,11 @@ export default function Nav() {
     <>
       <nav
         ref={navRef}
-        style={{ boxShadow: scrolled ? "0 1px 0 rgba(255,255,255,0.04), 0 4px 24px rgba(0,0,0,0.3)" : "none" }}
+        style={{
+          boxShadow: scrolled
+            ? "0 1px 0 rgba(255,255,255,0.04), 0 4px 24px rgba(0,0,0,0.3)"
+            : "none",
+        }}
       >
         <Link href="/" className="logo" onClick={() => setOpen(false)}>
           IGNITE <span>RV</span>
@@ -155,75 +152,154 @@ export default function Nav() {
             </li>
           ))}
           <li>
-            <Link href="/contact" className="nav-cta">
-              Book Now
+            <Link
+              href={customerName ? "/account" : "/login"}
+              className="nav-icon-link"
+              aria-label={customerName ? "My Account" : "Sign in"}
+              title={customerName ? `My Account — ${customerName}` : "Sign in"}
+            >
+              <IconUser size={17} stroke={1.9} aria-hidden />
+              <span className="nav-icon-link__label">
+                {customerName ? customerName.split(" ")[0] : "Sign in"}
+              </span>
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/cart"
+              className="nav-cta nav-cart"
+              aria-label={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}`}
+            >
+              <IconShoppingCart size={15} stroke={2} aria-hidden />
+              Cart
+              {cartCount > 0 && <span className="nav-cart__count">{cartCount}</span>}
             </Link>
           </li>
         </ul>
 
-        {/* Mobile toggle */}
-        <button
-          type="button"
-          className="nav-toggle"
-          onClick={() => setOpen(!open)}
-          aria-expanded={open}
-          aria-controls="mobile-nav-panel"
-          aria-label={open ? "Close menu" : "Open menu"}
-        >
-          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-            {open ? (
-              <>
-                <line x1="4" y1="4" x2="18" y2="18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
-                <line x1="18" y1="4" x2="4" y2="18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
-              </>
-            ) : (
-              <>
-                <line x1="3" y1="6.5" x2="19" y2="6.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
-                <line x1="3" y1="11" x2="19" y2="11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
-                <line x1="3" y1="15.5" x2="14" y2="15.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
-              </>
+        {/* Mobile app-bar actions (shown under 768px via mobile.css) */}
+        <div className="nav-mobile-actions">
+          <Link
+            href="/cart"
+            className="nav-mobile-icon"
+            aria-label={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}`}
+          >
+            <IconShoppingCart size={21} stroke={1.8} aria-hidden />
+            {cartCount > 0 && (
+              <span className="nav-mobile-icon__badge">{cartCount}</span>
             )}
-          </svg>
-        </button>
-
-        {/* Mobile panel */}
-        {open && (
-          <div className="nav-mobile-panel" id="mobile-nav-panel">
-            <ul>
-              {links.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className={isActive(link.href) ? "nav-link--active" : ""}
-                    onClick={() => setOpen(false)}
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-              <li style={{ marginTop: "0.5rem" }}>
-                <Link href="/contact" className="nav-cta" onClick={() => setOpen(false)}
-                  style={{ display: "inline-block" }}>
-                  Book Now
-                </Link>
-              </li>
-            </ul>
-          </div>
-        )}
+          </Link>
+          <button
+            type="button"
+            className="nav-toggle"
+            onClick={() => setOpen(true)}
+            aria-expanded={open}
+            aria-controls="nav-drawer"
+            aria-label="Open menu"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <line x1="3" y1="7" x2="21" y2="7" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+              <line x1="3" y1="12" x2="21" y2="12" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+              <line x1="3" y1="17" x2="15" y2="17" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
       </nav>
 
-      {/* Overlay to close mobile nav on outside click */}
+      {/* Mobile slide-in drawer */}
       {open && (
-        <div
-          onClick={() => setOpen(false)}
-          aria-hidden="true"
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 99,
-            background: "transparent",
-          }}
-        />
+        <>
+          <div
+            className="nav-drawer-backdrop"
+            onClick={() => setOpen(false)}
+            aria-hidden="true"
+          />
+          <aside
+            id="nav-drawer"
+            className="nav-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+          >
+            <div className="nav-drawer__head">
+              <span className="logo">
+                IGNITE <span>RV</span>
+              </span>
+              <button
+                type="button"
+                className="nav-drawer__close"
+                onClick={() => setOpen(false)}
+                aria-label="Close menu"
+              >
+                <IconX size={20} aria-hidden />
+              </button>
+            </div>
+
+            <div className="nav-drawer__account">
+              <Link
+                href={customerName ? "/account" : "/login"}
+                className="nav-drawer__account-link"
+                onClick={() => setOpen(false)}
+              >
+                <IconUser size={18} aria-hidden />
+                {customerName ? `My Account — ${customerName.split(" ")[0]}` : "Sign in"}
+              </Link>
+              <Link
+                href="/cart"
+                className="nav-drawer__account-link"
+                onClick={() => setOpen(false)}
+              >
+                <IconShoppingCart size={18} aria-hidden /> Cart
+                {cartCount > 0 ? ` (${cartCount})` : ""}
+              </Link>
+            </div>
+
+            <div className="nav-drawer__nav" role="navigation" aria-label="Mobile navigation">
+              {drawerGroups.map((group) => (
+                <div key={group.title} className="nav-drawer__group">
+                  <span className="nav-drawer__title">{group.title}</span>
+                  {group.items.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`nav-drawer__link${isActive(item.href) ? " is-active" : ""}`}
+                      onClick={() => setOpen(false)}
+                    >
+                      <item.icon size={18} stroke={1.8} aria-hidden />
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              ))}
+            </div>
+
+            <div className="nav-drawer__foot">
+              <div className="nav-drawer__contact-row">
+                <a href={`tel:${SITE.phoneTel}`} className="nav-drawer__contact">
+                  <IconPhone size={16} aria-hidden /> Call us
+                </a>
+                <a
+                  href={whatsappMessage("Hi Ignite RV, I'd like to enquire.")}
+                  className="nav-drawer__contact nav-drawer__contact--wa"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <IconBrandWhatsapp size={16} aria-hidden /> WhatsApp
+                </a>
+              </div>
+              <button
+                type="button"
+                className="nav-drawer__install pwa-install-btn"
+                onClick={() => {
+                  setOpen(false);
+                  window.dispatchEvent(new Event("igniterv:install"));
+                }}
+              >
+                <IconDownload size={16} aria-hidden /> Install the app
+              </button>
+            </div>
+          </aside>
+        </>
       )}
     </>
   );

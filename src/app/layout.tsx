@@ -1,25 +1,71 @@
-import type { Metadata } from "next";
-import { Bebas_Neue, DM_Sans } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 import "./components.css";
+import "./marketplace.css";
+import "./mobile.css";
+import { CartProvider } from "@/context/CartContext";
+import { CompareProvider } from "@/context/CompareContext";
+import CompareBar from "@/components/CompareBar";
+import PwaManager from "@/components/PwaManager";
 
-const bebasNeue = Bebas_Neue({
+// Self-hosted fonts (latin subsets): builds and page loads no longer depend on
+// fetching Google Fonts — the build failed repeatedly when that request flaked.
+const bebasNeue = localFont({
+  src: "./fonts/BebasNeue-Regular.woff2",
   weight: "400",
-  subsets: ["latin"],
+  style: "normal",
+  display: "swap",
   variable: "--font-bebas-neue",
+  fallback: ["sans-serif"],
 });
 
-const dmSans = DM_Sans({
-  weight: ["300", "400", "500", "600"],
-  subsets: ["latin"],
+const dmSans = localFont({
+  src: "./fonts/DMSans-Variable.woff2",
+  weight: "300 600",
+  style: "normal",
+  display: "swap",
   variable: "--font-dm-sans",
+  fallback: ["sans-serif"],
 });
 
 export const metadata: Metadata = {
-  title: "Ignite RV — Car Sales & Driving School | Kampala",
+  title: "Ignite RV — Buy, Rent & Sell Cars, Parts & Accessories | Kampala",
   description:
-    "Quality cars for every road and professional driving lessons in Kampala. Browse inventory, enroll in driving school, and book a test drive at Ignite RV.",
+    "Kampala's car marketplace. Buy or rent cars, shop parts and accessories by make, model and year, sell your car free, and join the driving school at Ignite RV.",
+  manifest: "/manifest.webmanifest",
+  applicationName: "Ignite RV",
+  appleWebApp: {
+    capable: true,
+    title: "Ignite RV",
+    statusBarStyle: "black-translucent",
+  },
+  other: {
+    "apple-mobile-web-app-capable": "yes",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
+    shortcut: "/icons/icon-192.png",
+  },
 };
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0e0e0e",
+  colorScheme: "dark",
+};
+
+/**
+ * Marks installed / standalone launches before first paint so CSS can hide
+ * install prompts and pad for the status bar without a flash.
+ */
+const standaloneBootstrap = `try{if(window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true){document.documentElement.classList.add("is-standalone");}}catch(e){}`;
 
 export default function RootLayout({
   children,
@@ -28,8 +74,17 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: standaloneBootstrap }} />
+      </head>
       <body className={`${bebasNeue.variable} ${dmSans.variable}`}>
-        {children}
+        <CartProvider>
+          <CompareProvider>
+            {children}
+            <CompareBar />
+            <PwaManager />
+          </CompareProvider>
+        </CartProvider>
       </body>
     </html>
   );

@@ -7,6 +7,7 @@ import {
   IconPhone,
 } from "@tabler/icons-react";
 import Link from "next/link";
+import InstallAppButton from "@/components/InstallAppButton";
 import { SITE, whatsappMessage } from "@/lib/site";
 
 export default function Footer() {
@@ -41,12 +42,18 @@ export default function Footer() {
             <IconMapPin size={16} aria-hidden /> {SITE.address}
           </span>
         </div>
-        <div>
+        <div className="footer-premium__col footer-premium__col--links">
           <h4>Quick links</h4>
-          <Link href="/">Inventory</Link>
+          <Link href="/marketplace">Marketplace</Link>
+          <Link href="/rent">Rent a Car</Link>
+          <Link href="/hosts">Rent Out Your Car</Link>
+          <Link href="/equipment">Car Parts &amp; Accessories</Link>
+          <Link href="/mechanics">Mechanics</Link>
+          <Link href="/sell">Sell Your Car</Link>
           <Link href="/services">Services</Link>
           <Link href="/school">Driving School</Link>
           <Link href="/licenses">License Processing</Link>
+          <Link href="/partners">Become a Partner</Link>
           <Link href="/contact">Contact</Link>
         </div>
         <div>
@@ -66,7 +73,11 @@ export default function Footer() {
       </div>
       <div className="footer-premium__bottom">
         <p>© {new Date().getFullYear()} Ignite RV. All rights reserved. Kampala, Uganda.</p>
-        <Link href="/dashboard/login">Staff login</Link>
+        <span style={{ display: "inline-flex", gap: "1rem", alignItems: "center" }}>
+          <InstallAppButton />
+          <Link href="/partner/login">Partner login</Link>
+          <Link href="/dashboard/login">Staff login</Link>
+        </span>
       </div>
     </footer>
   );

@@ -5,7 +5,8 @@ import { requireAgent } from "@/lib/auth";
 export async function GET() {
   try {
     const agent = await requireAgent();
-    if (agent.role === "admin") {
+    if (agent.role !== "sales_agent") {
+      // Admins and operations agents see the full picture.
       const stats = await getDashboardStats();
       return NextResponse.json(stats);
     }

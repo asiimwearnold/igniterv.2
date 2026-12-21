@@ -34,7 +34,10 @@ export async function getSessionAgent(): Promise<Agent | null> {
   if (!(await verifySessionToken(token))) return null;
   const agentId = getAgentIdFromToken(token);
   if (!agentId) return null;
-  return getAgentById(agentId);
+  const agent = await getAgentById(agentId);
+  // A deactivated agent's existing cookie must stop working immediately.
+  if (!agent || !agent.active) return null;
+  return agent;
 }
 
 export async function requireAgent(): Promise<Agent> {
@@ -46,5 +49,23 @@ export async function requireAgent(): Promise<Agent> {
 export async function requireAdmin(): Promise<Agent> {
   const agent = await requireAgent();
   if (agent.role !== "admin") throw new Error("Forbidden");
+  return agent;
+}
+
+/** Admin or Operations agent — inspections, approvals, fulfilment, dispatch. */
+export async function requireOps(): Promise<Agent> {
+  const agent = await requireAgent();
+  if (agent.role !== "admin" && agent.role !== "ops_agent") {
+    throw new Error("Forbidden");
+  }
+  return agent;
+}
+
+/** Admin or Sales agent — customer lead tickets. */
+export async function requireSales(): Promise<Agent> {
+  const agent = await requireAgent();
+  if (agent.role !== "admin" && agent.role !== "sales_agent") {
+    throw new Error("Forbidden");
+  }
   return agent;
 }

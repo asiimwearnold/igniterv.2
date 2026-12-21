@@ -60,9 +60,14 @@ function applyFilters(
   return result;
 }
 
-export default function InventorySection() {
-  const [cars, setCars] = useState<CarRecord[]>([]);
-  const [loading, setLoading] = useState(true);
+export default function InventorySection({
+  initialCars,
+}: {
+  /** Server-rendered cars so the grid paints immediately (no loading flash). */
+  initialCars?: CarRecord[];
+}) {
+  const [cars, setCars] = useState<CarRecord[]>(initialCars ?? []);
+  const [loading, setLoading] = useState(!initialCars);
   const [selected, setSelected] = useState<CarRecord | null>(null);
   const [search, setSearch] = useState<SearchState>({ q: "", type: "all", budget: "all" });
   const [condition, setCondition] = useState<ConditionFilter>("all");
@@ -74,11 +79,12 @@ export default function InventorySection() {
   const PAGE_SIZE = 9;
 
   useEffect(() => {
+    if (initialCars) return;
     fetch("/api/cars")
       .then((r) => r.json())
       .then((data) => { setCars(data); setLoading(false); })
       .catch(() => setLoading(false));
-  }, []);
+  }, [initialCars]);
 
   // Helper: update history and broadcast search state
   function emitSearchState(s: SearchState) {
@@ -109,8 +115,10 @@ export default function InventorySection() {
     const type = (params.get("type") || "all") as CategoryFilter;
     const budget = params.get("budget") || "all";
     if (q || type !== "all" || budget !== "all") {
-      setSearch({ q, type, budget });
-      if (searchRef.current) searchRef.current.value = q;
+      Promise.resolve().then(() => {
+        setSearch({ q, type, budget });
+        if (searchRef.current) searchRef.current.value = q;
+      });
     }
   }, []);
 

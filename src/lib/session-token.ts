@@ -52,3 +52,33 @@ export function getAgentIdFromToken(token: string | undefined): string | null {
   if (parts[0] !== "agent" || !parts[1]) return null;
   return parts[1];
 }
+
+export async function createCustomerSessionToken(customerId: string) {
+  const payload = `customer|${customerId}|${Date.now()}`;
+  const sig = await hmacHex(payload);
+  return `${payload}.${sig}`;
+}
+
+export function getCustomerIdFromToken(token: string | undefined): string | null {
+  if (!token) return null;
+  const dot = token.lastIndexOf(".");
+  if (dot === -1) return null;
+  const parts = token.slice(0, dot).split("|");
+  if (parts[0] !== "customer" || !parts[1]) return null;
+  return parts[1];
+}
+
+export async function createProviderSessionToken(providerId: string) {
+  const payload = `provider|${providerId}|${Date.now()}`;
+  const sig = await hmacHex(payload);
+  return `${payload}.${sig}`;
+}
+
+export function getProviderIdFromToken(token: string | undefined): string | null {
+  if (!token) return null;
+  const dot = token.lastIndexOf(".");
+  if (dot === -1) return null;
+  const parts = token.slice(0, dot).split("|");
+  if (parts[0] !== "provider" || !parts[1]) return null;
+  return parts[1];
+}

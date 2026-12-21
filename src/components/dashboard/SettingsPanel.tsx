@@ -3,8 +3,6 @@
 import { FormEvent, useState } from "react";
 import { useAgent } from "@/context/AgentContext";
 
-type Agent = { id: string; name: string; email: string; role: string };
-
 export default function SettingsPanel() {
   const agent = useAgent();
   const [notifyResult, setNotifyResult] = useState<string>("");

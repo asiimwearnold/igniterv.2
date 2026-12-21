@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Car care kit with bottles and cloths">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a1a"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="78%" r="62%"><stop offset="0" stop-color="#e8440a" stop-opacity=".2"/><stop offset="1" stop-color="#e8440a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="light" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a9a9a"/><stop offset=".4" stop-color="#e6e6e6"/><stop offset="1" stop-color="#8a8a8a"/></linearGradient>
+    <linearGradient id="dark" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a1a1a"/><stop offset=".4" stop-color="#464646"/><stop offset="1" stop-color="#161616"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect width="800" height="600" fill="url(#glow)"/>
+  <ellipse cx="400" cy="512" rx="280" ry="22" fill="#000" opacity=".45"/>
+  <rect x="180" y="474" width="300" height="30" rx="14" fill="#242424" stroke="#9c9c9c" stroke-width="4"/>
+  <rect x="196" y="452" width="268" height="26" rx="12" fill="#303030" stroke="#8f8f8f" stroke-width="3"/>
+  <rect x="214" y="304" width="92" height="152" rx="16" fill="url(#light)" stroke="#dcdcdc" stroke-width="4"/>
+  <rect x="232" y="266" width="56" height="40" rx="8" fill="#d4d4d4" stroke="#bdbdbd" stroke-width="3"/>
+  <path d="M224 266 L312 236 L330 246 L252 288 Z" fill="#e8440a" stroke="#a8360b" stroke-width="3"/>
+  <rect x="226" y="344" width="68" height="72" rx="8" fill="#e8440a"/>
+  <path d="M240 364 L280 364 M240 382 L280 382 M240 400 L266 400" stroke="#ffe2d3" stroke-width="5" stroke-linecap="round"/>
+  <rect x="348" y="240" width="106" height="216" rx="20" fill="url(#dark)" stroke="#cccccc" stroke-width="4"/>
+  <rect x="378" y="204" width="46" height="40" rx="8" fill="#e8440a" stroke="#a8360b" stroke-width="3"/>
+  <rect x="364" y="308" width="74" height="104" rx="10" fill="#e8440a" opacity=".9"/>
+  <path d="M380 332 L422 332 M380 352 L422 352 M380 372 L410 372" stroke="#ffe2d3" stroke-width="5" stroke-linecap="round"/>
+  <rect x="490" y="352" width="132" height="126" rx="18" fill="url(#dark)" stroke="#cccccc" stroke-width="4"/>
+  <rect x="480" y="326" width="152" height="38" rx="14" fill="#e8440a" stroke="#a8360b" stroke-width="3"/>
+  <ellipse cx="556" cy="345" rx="46" ry="8" fill="#ffe2d3" opacity=".6"/>
+  <path d="M510 400 L600 400 M510 426 L586 426" stroke="#6c6c6c" stroke-width="5" stroke-linecap="round"/>
+  <g fill="none" stroke="#bdbdbd" stroke-width="3" opacity=".5">
+    <circle cx="616" cy="228" r="14"/>
+    <circle cx="652" cy="188" r="9"/>
+    <circle cx="606" cy="176" r="7"/>
+  </g>
+</svg>

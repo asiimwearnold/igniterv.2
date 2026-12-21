@@ -2,16 +2,43 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AgentProvider, useAgent } from "@/context/AgentContext";
+import type { AgentRole } from "@/lib/types";
+import NotificationBell from "./NotificationBell";
 
-const nav = [
-  { href: "/dashboard", label: "Leads", icon: "📋" },
-  { href: "/dashboard/cars", label: "Inventory", icon: "🚗" },
-  { href: "/dashboard/licenses", label: "Licenses", icon: "📄" },
-  { href: "/dashboard/agents", label: "Agents", icon: "👥", adminOnly: true },
-  { href: "/dashboard/settings", label: "Settings", icon: "⚙️" },
+type NavItem = { href: string; label: string; icon: string; roles: AgentRole[] };
+
+const ALL_ROLES: AgentRole[] = ["admin", "sales_agent", "ops_agent"];
+const OPS_ROLES: AgentRole[] = ["admin", "ops_agent"];
+const SALES_ROLES: AgentRole[] = ["admin", "sales_agent"];
+
+const nav: NavItem[] = [
+  { href: "/dashboard", label: "Leads", icon: "📋", roles: SALES_ROLES },
+  { href: "/dashboard/bookings", label: "Bookings", icon: "📅", roles: OPS_ROLES },
+  { href: "/dashboard/orders", label: "Orders", icon: "📦", roles: OPS_ROLES },
+  { href: "/dashboard/cars", label: "Inventory", icon: "🚗", roles: ALL_ROLES },
+  { href: "/dashboard/equipment", label: "Equipment", icon: "🧰", roles: ALL_ROLES },
+  { href: "/dashboard/mechanics", label: "Mechanics", icon: "🔧", roles: OPS_ROLES },
+  { href: "/dashboard/hosts", label: "Hosts", icon: "🔑", roles: OPS_ROLES },
+  { href: "/dashboard/providers", label: "Partners", icon: "🤝", roles: OPS_ROLES },
+  { href: "/dashboard/sell-requests", label: "Sell requests", icon: "🏷️", roles: OPS_ROLES },
+  { href: "/dashboard/licenses", label: "Licenses", icon: "📄", roles: ALL_ROLES },
+  { href: "/dashboard/agents", label: "Agents", icon: "👥", roles: ["admin"] },
+  { href: "/dashboard/settings", label: "Settings", icon: "⚙️", roles: ALL_ROLES },
 ];
+
+const ROLE_LABELS: Record<AgentRole, string> = {
+  admin: "Administrator",
+  sales_agent: "Sales Agent",
+  ops_agent: "Operations",
+};
+
+const ROLE_BADGES: Record<AgentRole, string> = {
+  admin: "Admin",
+  sales_agent: "Agent",
+  ops_agent: "Ops",
+};
 
 export default function DashboardShell({
   children,
@@ -33,12 +60,11 @@ function DashboardShellContent({
   const pathname = usePathname();
   const router = useRouter();
   const agent = useAgent();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  // Close sidebar on route change (mobile)
-  useEffect(() => {
-    setSidebarOpen(false);
-  }, [pathname]);
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const sidebarOpen = openPath === pathname;
+  function setSidebarOpen(next: boolean) {
+    setOpenPath(next ? pathname : null);
+  }
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -53,10 +79,10 @@ function DashboardShellContent({
     );
   }
 
-  const roleLabel =
-    agent.role === "admin" ? "Administrator" : "Sales Agent";
-
-  const visibleNav = nav.filter((n) => !n.adminOnly || agent.role === "admin");
+  const role = agent.role as AgentRole;
+  const roleLabel = ROLE_LABELS[role] ?? agent.role;
+  const roleBadge = ROLE_BADGES[role] ?? "Agent";
+  const visibleNav = nav.filter((item) => item.roles.includes(role));
 
   return (
     <div className="dashboard-shell">
@@ -125,11 +151,10 @@ function DashboardShellContent({
             ☰
           </button>
           <div className="dashboard-header-right">
+            <NotificationBell />
             <span className="dashboard-header-user">
               {agent.name}
-              <span className="dashboard-header-role-badge">
-                {agent.role === "admin" ? "Admin" : "Agent"}
-              </span>
+              <span className="dashboard-header-role-badge">{roleBadge}</span>
             </span>
             <button type="button" className="dashboard-logout" onClick={logout}>
               Sign out

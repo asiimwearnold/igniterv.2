@@ -8,7 +8,7 @@ const AGENTS_PATH = path.join(process.cwd(), "data", "agents.json");
 type AgentsFile = { agents: Agent[] };
 
 const DEFAULT_ADMIN_HASH =
-  "$2b$10$qvxtZyiT9AkmniEOkulGXerVEYjifSJuM9bHpuzIcDqKpZ5WeG.U2";
+  "$2b$10$veZ9LkIlY4z.CqzEltIurOamULwq5cVJoBxbzXlFSKE9uWyDqJiz.";
 
 async function ensureAgents(): Promise<AgentsFile> {
   try {

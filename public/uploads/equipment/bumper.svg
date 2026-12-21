@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Front bumper cover">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a1a"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="78%" r="62%"><stop offset="0" stop-color="#e8440a" stop-opacity=".2"/><stop offset="1" stop-color="#e8440a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4c4c4c"/><stop offset=".45" stop-color="#262626"/><stop offset="1" stop-color="#151515"/></linearGradient>
+    <linearGradient id="trim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f1f1f"/><stop offset="1" stop-color="#0d0d0d"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect width="800" height="600" fill="url(#glow)"/>
+  <ellipse cx="400" cy="520" rx="300" ry="22" fill="#000" opacity=".45"/>
+  <path d="M118 300 C150 236 260 204 400 200 C540 204 650 236 682 300 L676 392 C670 440 606 468 520 474 L280 474 C194 468 130 440 124 392 Z" fill="url(#metal)" stroke="#d0d0d0" stroke-width="4"/>
+  <path d="M150 316 C186 268 286 240 400 236 C514 240 614 268 650 316 L644 378 C638 410 582 432 512 436 L288 436 C218 432 162 410 156 378 Z" fill="url(#trim)" stroke="#5a5a5a" stroke-width="3"/>
+  <rect x="176" y="348" width="118" height="58" rx="16" fill="#0b0b0b" stroke="#8c8c8c" stroke-width="4"/>
+  <rect x="506" y="348" width="118" height="58" rx="16" fill="#0b0b0b" stroke="#8c8c8c" stroke-width="4"/>
+  <circle cx="235" cy="377" r="18" fill="#2c2c2c" stroke="#a0a0a0" stroke-width="3"/>
+  <circle cx="565" cy="377" r="18" fill="#2c2c2c" stroke="#a0a0a0" stroke-width="3"/>
+  <path d="M312 250 L488 250" stroke="#e8440a" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+  <path d="M326 268 L474 268" stroke="#6c6c6c" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+  <rect x="330" y="300" width="140" height="26" rx="8" fill="#101010" stroke="#6c6c6c" stroke-width="3"/>
+  <path d="M150 420 L650 420" stroke="#3a3a3a" stroke-width="6" opacity=".7"/>
+  <path d="M128 300 L96 284 L112 262 L146 276 Z" fill="#2b2b2b" stroke="#9a9a9a" stroke-width="3"/>
+  <path d="M672 300 L704 284 L688 262 L654 276 Z" fill="#2b2b2b" stroke="#9a9a9a" stroke-width="3"/>
+</svg>

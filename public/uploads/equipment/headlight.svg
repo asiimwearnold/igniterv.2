@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="LED headlight assembly">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a1a"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="78%" r="62%"><stop offset="0" stop-color="#e8440a" stop-opacity=".2"/><stop offset="1" stop-color="#e8440a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b4b4b"/><stop offset=".5" stop-color="#252525"/><stop offset="1" stop-color="#151515"/></linearGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b97a2"/><stop offset="1" stop-color="#232a30"/></linearGradient>
+    <radialGradient id="beam" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".45" stop-color="#bcd6ee" stop-opacity=".55"/><stop offset="1" stop-color="#6ea8d8" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect width="800" height="600" fill="url(#glow)"/>
+  <ellipse cx="400" cy="505" rx="250" ry="24" fill="#000" opacity=".45"/>
+  <path d="M150 268 C168 196 282 158 420 156 L596 164 C644 168 672 198 668 244 L650 366 C642 412 602 438 548 444 L246 450 C196 448 160 414 152 362 Z" fill="url(#metal)" stroke="#c8c8c8" stroke-width="4"/>
+  <path d="M178 276 C194 218 292 186 418 184 L588 192 C626 196 646 218 642 254 L628 352 C622 388 590 408 544 412 L256 418 C216 416 190 388 182 346 Z" fill="url(#lens)" stroke="#5a646d" stroke-width="3"/>
+  <path d="M196 286 L612 262" stroke="#f4f7fa" stroke-width="12" stroke-linecap="round" opacity=".92"/>
+  <path d="M196 286 L612 262" stroke="#e8440a" stroke-width="4" stroke-linecap="round" opacity=".65"/>
+  <circle cx="318" cy="328" r="62" fill="url(#beam)" stroke="#aeb8c2" stroke-width="5"/>
+  <circle cx="318" cy="328" r="40" fill="#dcebf8" opacity=".85"/>
+  <circle cx="318" cy="328" r="18" fill="#ffffff"/>
+  <circle cx="486" cy="318" r="46" fill="url(#beam)" stroke="#aeb8c2" stroke-width="4"/>
+  <circle cx="486" cy="318" r="24" fill="#dcebf8" opacity=".85"/>
+  <path d="M566 286 C584 292 594 314 590 340 C586 368 562 390 534 396 L516 396 L528 372 C548 366 560 352 562 336 C564 318 560 300 550 288 Z" fill="#e8440a" opacity=".85"/>
+  <path d="M152 276 L118 252 L148 236 L170 254 Z" fill="#2b2b2b" stroke="#9a9a9a" stroke-width="3"/>
+  <path d="M666 300 L700 314 L694 340 L662 330 Z" fill="#2b2b2b" stroke="#9a9a9a" stroke-width="3"/>
+</svg>

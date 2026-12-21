@@ -7,7 +7,13 @@ import type {
   Submission,
   SubmissionStatus,
 } from "./types";
+import { submissionTypeLabels } from "./types";
 import { notifyNewLead } from "./notifications";
+import {
+  audienceForSubmissionType,
+  createStaffNotification,
+  hrefForSubmissionType,
+} from "./notifications-store";
 
 const STORE_PATH = path.join(process.cwd(), "data", "store.json");
 
@@ -56,7 +62,54 @@ export async function addSubmission(
     console.error("[notifications] Failed:", err),
   );
 
+  // In-app notification for the queue that owns this ticket type.
+  try {
+    const meta = entry.metadata ?? {};
+    await createStaffNotification({
+      audience: audienceForSubmissionType(entry.type),
+      title: `New ${submissionTypeLabels[entry.type]}`,
+      body: `${entry.name}${entry.message ? ` — ${entry.message.slice(0, 140)}` : ""}`,
+      href: hrefForSubmissionType(entry.type),
+      entityType: entry.type,
+      entityId:
+        meta.orderId ??
+        meta.sellRequestId ??
+        meta.hostApplicationId ??
+        meta.providerId ??
+        meta.mechanicBookingId ??
+        meta.bookingId ??
+        entry.id,
+    });
+  } catch (err) {
+    console.error("[notifications] Staff notification failed:", err);
+  }
+
   return entry;
+}
+
+/**
+ * Update the ticket tied to an entity (matched through `metadata[key]`).
+ * Used by panel mutations to keep Leads in step with the real entity status.
+ */
+export async function updateSubmissionByMeta(
+  key: string,
+  value: string,
+  patch: { status?: SubmissionStatus; note?: string },
+): Promise<Submission | null> {
+  const store = await ensureStore();
+  const index = store.submissions.findIndex((s) => s.metadata?.[key] === value);
+  if (index === -1) return null;
+  const current = store.submissions[index];
+  const updated: Submission = {
+    ...current,
+    status: patch.status ?? current.status,
+    metadata: patch.note
+      ? { ...(current.metadata ?? {}), lastNote: patch.note }
+      : current.metadata,
+  };
+  store.submissions[index] = updated;
+  await writeStore(store);
+  return updated;
 }
 
 export async function updateSubmissionStatus(

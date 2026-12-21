@@ -1,7 +1,7 @@
 "use client";
 
 import { IconBrandWhatsapp } from "@tabler/icons-react";
-import { SITE, whatsappMessage } from "@/lib/site";
+import { whatsappMessage } from "@/lib/site";
 
 export default function WhatsAppFloat() {
   return (

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getLicenseApplications, updateLicenseStage } from "@/lib/store";
-import { requireAgent } from "@/lib/auth";
+import { requireAgent, requireOps } from "@/lib/auth";
+import { apiError } from "@/lib/api";
+import { logAudit } from "@/lib/audit";
 import { licenseStageSchema } from "@/lib/validation";
 
 export async function GET() {
@@ -8,14 +10,13 @@ export async function GET() {
     await requireAgent();
     return NextResponse.json(await getLicenseApplications());
   } catch (e) {
-    const msg = e instanceof Error ? e.message : "Error";
-    return NextResponse.json({ error: msg }, { status: msg === "Unauthorized" ? 401 : 500 });
+    return apiError(e);
   }
 }
 
 export async function PATCH(request: Request) {
   try {
-    await requireAgent();
+    const agent = await requireOps();
     const body = await request.json();
     const parsed = licenseStageSchema.safeParse(body);
     if (!parsed.success) {
@@ -29,9 +30,9 @@ export async function PATCH(request: Request) {
     if (!updated) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
+    await logAudit(agent, `license.${updated.stage}`, "license", updated.id);
     return NextResponse.json(updated);
   } catch (e) {
-    const msg = e instanceof Error ? e.message : "Error";
-    return NextResponse.json({ error: msg }, { status: msg === "Unauthorized" ? 401 : 500 });
+    return apiError(e);
   }
 }

@@ -1,11 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import type { CarRecord } from "@/lib/types";
 import { useSubmitForm } from "@/hooks/useSubmitForm";
 import FormToast from "./FormToast";
 import { SITE, whatsappMessage } from "@/lib/site";
+import { formatRate } from "@/lib/pricing";
+import { listingHref } from "@/lib/slug";
 
 type Tab = "overview" | "inquire" | "testdrive";
 
@@ -307,6 +310,15 @@ function OverviewTab({
         <button type="button" className="car-modal__cta-btn car-modal__cta-btn--outline" onClick={onTestDrive}>
           Book Test Drive
         </button>
+        {car.dailyRate &&
+        (car.listingMode === "rent" || car.listingMode === "sale_and_rent") ? (
+          <Link
+            href={listingHref(car.name, car.id)}
+            className="car-modal__cta-btn car-modal__cta-btn--outline"
+          >
+            Rent {formatRate(car.dailyRate)}
+          </Link>
+        ) : null}
       </div>
     </div>
   );

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="All-terrain car tyre">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a1a"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="78%" r="62%"><stop offset="0" stop-color="#e8440a" stop-opacity=".2"/><stop offset="1" stop-color="#e8440a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#565656"/><stop offset=".5" stop-color="#2a2a2a"/><stop offset="1" stop-color="#141414"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect width="800" height="600" fill="url(#glow)"/>
+  <ellipse cx="400" cy="520" rx="210" ry="20" fill="#000" opacity=".45"/>
+  <circle cx="400" cy="300" r="196" fill="#121212" stroke="#3a3a3a" stroke-width="22"/>
+  <circle cx="400" cy="300" r="190" fill="none" stroke="#262626" stroke-width="38" stroke-dasharray="30 20"/>
+  <circle cx="400" cy="300" r="170" fill="none" stroke="#0a0a0a" stroke-width="14"/>
+  <circle cx="400" cy="300" r="140" fill="#181818" stroke="#2c2c2c" stroke-width="4"/>
+  <circle cx="400" cy="300" r="142" fill="none" stroke="#e8440a" stroke-width="5" stroke-dasharray="120 60 30 60" opacity=".85"/>
+  <path d="M282 186 A170 170 0 0 1 420 132" fill="none" stroke="#5a5a5a" stroke-width="10" stroke-linecap="round" opacity=".65"/>
+  <circle cx="400" cy="300" r="92" fill="url(#metal)" stroke="#9c9c9c" stroke-width="6"/>
+  <circle cx="400" cy="300" r="52" fill="#1a1a1a" stroke="#8a8a8a" stroke-width="5"/>
+  <circle cx="400" cy="300" r="18" fill="#e8440a"/>
+  <g fill="#0e0e0e" stroke="#7a7a7a" stroke-width="3">
+    <circle cx="400" cy="242" r="9"/>
+    <circle cx="455" cy="340" r="9"/>
+    <circle cx="345" cy="340" r="9"/>
+  </g>
+</svg>

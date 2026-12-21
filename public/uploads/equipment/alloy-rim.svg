@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Five-spoke alloy wheel rim">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a1a"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="78%" r="62%"><stop offset="0" stop-color="#e8440a" stop-opacity=".2"/><stop offset="1" stop-color="#e8440a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b7b7b"/><stop offset=".45" stop-color="#3a3a3a"/><stop offset="1" stop-color="#181818"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect width="800" height="600" fill="url(#glow)"/>
+  <ellipse cx="400" cy="510" rx="215" ry="20" fill="#000" opacity=".45"/>
+  <circle cx="400" cy="300" r="196" fill="#151515" stroke="#c6c6c6" stroke-width="8"/>
+  <circle cx="400" cy="300" r="176" fill="none" stroke="#6c6c6c" stroke-width="8"/>
+  <circle cx="400" cy="300" r="164" fill="#0b0b0b"/>
+  <g fill="url(#metal)" stroke="#9d9d9d" stroke-width="4">
+    <path d="M400 300 L374 136 A168 168 0 0 1 426 136 Z" transform="rotate(0 400 300)"/>
+    <path d="M400 300 L374 136 A168 168 0 0 1 426 136 Z" transform="rotate(72 400 300)"/>
+    <path d="M400 300 L374 136 A168 168 0 0 1 426 136 Z" transform="rotate(144 400 300)"/>
+    <path d="M400 300 L374 136 A168 168 0 0 1 426 136 Z" transform="rotate(216 400 300)"/>
+    <path d="M400 300 L374 136 A168 168 0 0 1 426 136 Z" transform="rotate(288 400 300)"/>
+  </g>
+  <circle cx="400" cy="300" r="58" fill="url(#metal)" stroke="#d4d4d4" stroke-width="6"/>
+  <circle cx="400" cy="300" r="26" fill="#e8440a"/>
+  <g fill="#101010" stroke="#c2c2c2" stroke-width="3">
+    <circle cx="400" cy="344" r="8" transform="rotate(0 400 300)"/>
+    <circle cx="400" cy="344" r="8" transform="rotate(72 400 300)"/>
+    <circle cx="400" cy="344" r="8" transform="rotate(144 400 300)"/>
+    <circle cx="400" cy="344" r="8" transform="rotate(216 400 300)"/>
+    <circle cx="400" cy="344" r="8" transform="rotate(288 400 300)"/>
+  </g>
+  <path d="M234 196 A196 196 0 0 1 350 112" fill="none" stroke="#a0a0a0" stroke-width="9" stroke-linecap="round" opacity=".5"/>
+</svg>

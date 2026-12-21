@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Car part illustration">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a1a"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="78%" r="62%"><stop offset="0" stop-color="#e8440a" stop-opacity=".2"/><stop offset="1" stop-color="#e8440a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#565656"/><stop offset=".5" stop-color="#2a2a2a"/><stop offset="1" stop-color="#151515"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect width="800" height="600" fill="url(#glow)"/>
+  <ellipse cx="400" cy="510" rx="240" ry="22" fill="#000" opacity=".45"/>
+  <rect x="220" y="216" width="360" height="260" rx="22" fill="url(#metal)" stroke="#cfcfcf" stroke-width="5"/>
+  <path d="M220 262 L580 262" stroke="#e8440a" stroke-width="10" opacity=".85"/>
+  <path d="M220 272 L580 272" stroke="#151515" stroke-width="4"/>
+  <g transform="translate(400 366)">
+    <g fill="#e8440a">
+      <rect x="-12" y="-100" width="24" height="34" rx="6"/>
+      <rect x="-12" y="-100" width="24" height="34" rx="6" transform="rotate(45)"/>
+      <rect x="-12" y="-100" width="24" height="34" rx="6" transform="rotate(90)"/>
+      <rect x="-12" y="-100" width="24" height="34" rx="6" transform="rotate(135)"/>
+      <rect x="-12" y="-100" width="24" height="34" rx="6" transform="rotate(180)"/>
+      <rect x="-12" y="-100" width="24" height="34" rx="6" transform="rotate(225)"/>
+      <rect x="-12" y="-100" width="24" height="34" rx="6" transform="rotate(270)"/>
+      <rect x="-12" y="-100" width="24" height="34" rx="6" transform="rotate(315)"/>
+      <circle r="72"/>
+    </g>
+    <circle r="34" fill="#161616" stroke="#cfcfcf" stroke-width="5"/>
+    <circle r="12" fill="#cfcfcf"/>
+  </g>
+  <path d="M250 444 L550 444" stroke="#5c5c5c" stroke-width="5" stroke-linecap="round"/>
+  <path d="M262 232 L262 440" stroke="#ffffff" stroke-width="7" opacity=".1"/>
+</svg>

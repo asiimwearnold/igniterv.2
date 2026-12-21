@@ -3,8 +3,13 @@
 import Image from "next/image";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import type { CarRecord } from "@/lib/types";
+import { formatRate } from "@/lib/pricing";
+import InspectionFields, { buildInspectionFromForm } from "./InspectionFields";
 
 type EditingCar = Partial<CarRecord> & { id: string };
+
+const DEFAULT_CAR_IMAGE =
+  "/uploads/seed/1502877338535-766e1452684a.jpg";
 
 export default function CarsPanel() {
   const [cars, setCars] = useState<CarRecord[]>([]);
@@ -19,7 +24,36 @@ export default function CarsPanel() {
     if (res.ok) setCars(await res.json());
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/dashboard/cars")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: CarRecord[]) => {
+        if (active) setCars(data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  function addNew() {
+    setEditing({
+      id: `car-${Date.now().toString(36)}`,
+      name: "",
+      subtitle: "",
+      price: "",
+      priceValue: 0,
+      specs: [],
+      condition: "new",
+      category: "suv",
+      imageUrl: DEFAULT_CAR_IMAGE,
+      listingMode: "sale",
+      available: true,
+      featured: false,
+    });
+    setMsg("");
+  }
 
   async function handleUpload(carId: string, file: File) {
     setUploading(carId);
@@ -34,30 +68,63 @@ export default function CarsPanel() {
   async function handleSaveEdit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!editing) return;
-    setSaving(true);
     setMsg("");
 
     const data = new FormData(e.currentTarget);
+    const priceValue = Number(data.get("priceValue") || editing.priceValue);
+    const specs = String(data.get("specs") || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const dailyRaw = String(data.get("dailyRate") || "").trim();
+    const weeklyRaw = String(data.get("weeklyRate") || "").trim();
+    const depositRaw = String(data.get("rentalDeposit") || "").trim();
+
+    if (!String(data.get("name") || editing.name || "").trim()) {
+      setMsg("Name is required.");
+      setMsgType("err");
+      return;
+    }
+    if (!Number.isFinite(priceValue) || priceValue <= 0) {
+      setMsg("Price value must be a positive number.");
+      setMsgType("err");
+      return;
+    }
+    if (specs.length === 0 && (editing.specs?.length ?? 0) === 0) {
+      setMsg("Add at least one spec (comma separated) — e.g. 2.5L, 5 Seats, AWD.");
+      setMsgType("err");
+      return;
+    }
 
     const payload = {
       ...editing,
       name: String(data.get("name") || editing.name),
       subtitle: String(data.get("subtitle") || editing.subtitle || ""),
       price: String(data.get("price") || editing.price),
-      priceValue: Number(data.get("priceValue") || editing.priceValue),
+      priceValue,
       year: data.get("year") ? Number(data.get("year")) : editing.year,
       color: String(data.get("color") || editing.color || ""),
       mileage: String(data.get("mileage") || editing.mileage || ""),
+      condition: String(data.get("condition") || editing.condition || "new"),
+      category: String(data.get("category") || editing.category || "suv"),
+      specs: specs.length > 0 ? specs : editing.specs,
+      imageUrl: String(data.get("imageUrl") || editing.imageUrl || DEFAULT_CAR_IMAGE),
       description: String(data.get("description") || editing.description || ""),
       videoUrl: String(data.get("videoUrl") || editing.videoUrl || ""),
       highlights: String(data.get("highlights") || "")
         .split("\n")
         .map((s) => s.trim())
         .filter(Boolean),
+      listingMode: String(data.get("listingMode") || editing.listingMode || "sale"),
+      dailyRate: dailyRaw ? Number(dailyRaw) : undefined,
+      weeklyRate: weeklyRaw ? Number(weeklyRaw) : undefined,
+      rentalDeposit: depositRaw ? Number(depositRaw) : undefined,
+      inspection: buildInspectionFromForm(data),
       available: data.get("available") === "true",
       featured: data.get("featured") === "true",
     };
 
+    setSaving(true);
     const res = await fetch("/api/dashboard/cars", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -71,7 +138,7 @@ export default function CarsPanel() {
       setEditing(null);
       load();
     } else {
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       setMsg(json.error ?? "Save failed.");
       setMsgType("err");
     }
@@ -89,9 +156,22 @@ export default function CarsPanel() {
 
   return (
     <>
-      <div className="dashboard-page-title">
-        <h2>Vehicle Inventory</h2>
-        <p>Manage listings — edit details, upload photos, add video links</p>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "flex-start",
+          gap: "1rem",
+          flexWrap: "wrap",
+        }}
+      >
+        <div className="dashboard-page-title">
+          <h2>Vehicle Inventory</h2>
+          <p>Manage listings — sale &amp; rental pricing, photos, specs and video</p>
+        </div>
+        <button type="button" className="btn-primary" onClick={addNew}>
+          + Add vehicle
+        </button>
       </div>
 
       {msg && (
@@ -104,7 +184,7 @@ export default function CarsPanel() {
       {editing && (
         <div className="cars-edit-drawer">
           <div className="cars-edit-drawer__header">
-            <h3>Editing: {editing.name}</h3>
+            <h3>{editing.name ? `Editing: ${editing.name}` : "New vehicle"}</h3>
             <button type="button" className="dashboard-logout" onClick={() => setEditing(null)}>
               Cancel
             </button>
@@ -120,13 +200,80 @@ export default function CarsPanel() {
                 <input name="subtitle" defaultValue={editing.subtitle} placeholder="e.g. 2024 · Petrol · Automatic" />
               </label>
               <label className="cars-edit-field">
+                <span>Condition</span>
+                <select name="condition" defaultValue={editing.condition ?? "new"}>
+                  <option value="new">New</option>
+                  <option value="used">Used</option>
+                </select>
+              </label>
+              <label className="cars-edit-field">
+                <span>Category</span>
+                <select name="category" defaultValue={editing.category ?? "suv"}>
+                  <option value="suv">SUV</option>
+                  <option value="sedan">Sedan</option>
+                  <option value="truck">Truck</option>
+                </select>
+              </label>
+              <label className="cars-edit-field cars-edit-field--full">
+                <span>Specs (comma separated)</span>
+                <input
+                  name="specs"
+                  defaultValue={(editing.specs ?? []).join(", ")}
+                  placeholder="2.5L, 5 Seats, AWD, Auto, Petrol"
+                />
+              </label>
+              <label className="cars-edit-field">
                 <span>Price (display)</span>
                 <input name="price" defaultValue={editing.price} required placeholder="UGX 85,000,000" />
               </label>
               <label className="cars-edit-field">
                 <span>Price value (number, for filters)</span>
-                <input name="priceValue" type="number" defaultValue={editing.priceValue} required />
+                <input name="priceValue" type="number" defaultValue={editing.priceValue || undefined} required />
               </label>
+              <label className="cars-edit-field">
+                <span>Marketplace listing mode</span>
+                <select name="listingMode" defaultValue={editing.listingMode ?? "sale"}>
+                  <option value="sale">For sale</option>
+                  <option value="rent">For rent</option>
+                  <option value="sale_and_rent">Sale &amp; rent</option>
+                </select>
+              </label>
+              <label className="cars-edit-field">
+                <span>Daily rental rate (UGX)</span>
+                <input
+                  name="dailyRate"
+                  type="number"
+                  defaultValue={editing.dailyRate || undefined}
+                  placeholder="e.g. 250000"
+                />
+              </label>
+              <label className="cars-edit-field">
+                <span>Weekly rental rate (UGX)</span>
+                <input
+                  name="weeklyRate"
+                  type="number"
+                  defaultValue={editing.weeklyRate || undefined}
+                  placeholder="e.g. 1500000"
+                />
+              </label>
+              <label className="cars-edit-field">
+                <span>Rental deposit (UGX)</span>
+                <input
+                  name="rentalDeposit"
+                  type="number"
+                  defaultValue={editing.rentalDeposit || undefined}
+                  placeholder="e.g. 500000"
+                />
+              </label>
+              <label className="cars-edit-field">
+                <span>Main image URL</span>
+                <input
+                  name="imageUrl"
+                  defaultValue={editing.imageUrl ?? DEFAULT_CAR_IMAGE}
+                  placeholder="https://… or /uploads/cars/…"
+                />
+              </label>
+              <InspectionFields key={editing.id} inspection={editing.inspection} />
               <label className="cars-edit-field">
                 <span>Year</span>
                 <input name="year" type="number" defaultValue={editing.year} placeholder="2024" />
@@ -206,6 +353,12 @@ export default function CarsPanel() {
               <h3>{car.name}</h3>
               <p className="cars-admin-price">{car.price}</p>
               {car.mileage && <p className="cars-admin-meta">{car.mileage}</p>}
+              {car.dailyRate &&
+              (car.listingMode === "rent" || car.listingMode === "sale_and_rent") ? (
+                <p className="cars-admin-meta cars-admin-meta--video">
+                  Rent {formatRate(car.dailyRate)}
+                </p>
+              ) : null}
               {car.videoUrl && (
                 <p className="cars-admin-meta cars-admin-meta--video">▶ Video linked</p>
               )}

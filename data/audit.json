@@ -1,0 +1,38 @@
+{
+  "entries": [
+    {
+      "id": "1d2f8f40-b77f-4880-b3a2-7f77c00d7384",
+      "at": "2026-12-20T08:34:02.655Z",
+      "agentId": "cf2e3158-8f8f-40a5-9d93-219d40147731",
+      "agentName": "Admin",
+      "action": "provider.approve",
+      "entity": "provider",
+      "entityId": "8c19af6b-2e32-4065-9128-c06091adf232",
+      "meta": {
+        "kind": "mechanic",
+        "publishedId": "mech-prov-8c19af"
+      }
+    },
+    {
+      "id": "3445cf82-ff02-4c32-a3e8-cf01e0f0b22a",
+      "at": "2026-12-20T08:34:07.673Z",
+      "agentId": "cf2e3158-8f8f-40a5-9d93-219d40147731",
+      "agentName": "Admin",
+      "action": "provider.approve",
+      "entity": "provider",
+      "entityId": "test-prov-instructor",
+      "meta": {
+        "kind": "driving_instructor"
+      }
+    },
+    {
+      "id": "9963008a-9fe9-47b0-9e9f-046820ddb0ac",
+      "at": "2026-12-20T09:29:20.144Z",
+      "agentId": "cf2e3158-8f8f-40a5-9d93-219d40147731",
+      "agentName": "Admin",
+      "action": "order.confirmed",
+      "entity": "order",
+      "entityId": "f92ed2ee-6496-420a-a96f-3339057017ce"
+    }
+  ]
+}
