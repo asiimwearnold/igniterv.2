@@ -48,8 +48,10 @@ export default function ContactSection() {
       corporate_training: "corporate",
       lead: "general",
     };
-    if (service && reverse[service]) setPreset(reverse[service]);
-    if (vehicle) setVehicleNote(vehicle);
+    Promise.resolve().then(() => {
+      if (service && reverse[service]) setPreset(reverse[service]);
+      if (vehicle) setVehicleNote(vehicle);
+    });
   }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {

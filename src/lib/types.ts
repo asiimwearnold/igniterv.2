@@ -8,7 +8,14 @@ export type SubmissionType =
   | "fleet"
   | "insurance"
   | "license_help"
-  | "corporate_training";
+  | "corporate_training"
+  | "rental_booking"
+  | "sell_item"
+  | "equipment_inquiry"
+  | "mechanic_booking"
+  | "host_application"
+  | "provider_application"
+  | "order";
 
 export type UserRole =
   | "visitor"
@@ -16,11 +23,12 @@ export type UserRole =
   | "student"
   | "sales_prospect"
   | "fleet_client"
-  | "corporate";
+  | "corporate"
+  | "partner";
 
 export type SubmissionStatus = "new" | "contacted" | "qualified" | "closed";
 
-export type AgentRole = "admin" | "sales_agent";
+export type AgentRole = "admin" | "sales_agent" | "ops_agent";
 
 export type Agent = {
   id: string;
@@ -34,6 +42,33 @@ export type Agent = {
 };
 
 export type CarCategory = "suv" | "sedan" | "truck";
+
+/** Marketplace modes for a listing. Omitting the field on legacy records means "sale". */
+export type ListingMode = "sale" | "rent" | "sale_and_rent";
+
+export type InspectionItem = {
+  label: string;
+  passed: boolean;
+};
+
+export type InspectionReport = {
+  score: number;          // 0–100
+  inspectedBy: string;
+  inspectedAt: string;    // YYYY-MM-DD
+  items: InspectionItem[];
+  notes?: string;
+};
+
+export const INSPECTION_CHECKLIST = [
+  "Engine & oil",
+  "Transmission",
+  "Brakes & suspension",
+  "Tyres & alignment",
+  "Electrical & battery",
+  "Body & paint",
+  "Interior & AC",
+  "Documents & history",
+] as const;
 
 export type CarRecord = {
   id: string;
@@ -54,6 +89,342 @@ export type CarRecord = {
   color?: string;
   featured?: boolean;
   available?: boolean;        // false = sold / reserved
+  listingMode?: ListingMode;  // sale, rent, or both (defaults to sale)
+  dailyRate?: number;         // UGX per rental day
+  weeklyRate?: number;        // UGX per 7-day rental
+  rentalDeposit?: number;     // refundable security deposit
+  inspection?: InspectionReport;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type EquipmentCategory =
+  | "exterior"
+  | "lighting"
+  | "bumpers"
+  | "tyres"
+  | "wheel-caps"
+  | "engine-parts"
+  | "interior"
+  | "electronics"
+  | "tools"
+  | "car-care";
+
+/**
+ * A car part or accessory sold from the equipment store (sale only — parts are
+ * not rented). Fitment fields describe which vehicle the item fits; import
+ * fields describe the stock batch.
+ */
+export type EquipmentRecord = {
+  id: string;
+  name: string;
+  subtitle: string;
+  category: EquipmentCategory;
+  condition: "new" | "used";
+  /** Part manufacturer, e.g. Denso, Valeo, Bridgestone. */
+  brand?: string;
+  /** Manufacturer part / reference number. */
+  partNumber?: string;
+  /** Vehicle body type: SUV, Sedan, Pickup, Universal. */
+  vehicleType?: string;
+  /** Car make the part fits, e.g. Toyota. */
+  vehicleMake?: string;
+  /** Car model the part fits, e.g. RAV4. */
+  vehicleModel?: string;
+  /** First model year the part fits (inclusive). */
+  yearFrom?: number;
+  /** Last model year the part fits (inclusive). */
+  yearTo?: number;
+  /** Date the stock batch was imported (YYYY-MM-DD). */
+  importDate?: string;
+  /** Country the part was sourced from. */
+  countryOfOrigin?: string;
+  /** Warranty offered on the part, e.g. "6 months". */
+  warranty?: string;
+  /** Extra fitment notes (trims, engines, variations). */
+  fitmentNotes?: string;
+  price: string;
+  priceValue: number;
+  specs: string[];
+  imageUrl: string;
+  images?: string[];
+  description?: string;
+  highlights?: string[];
+  stock?: number;
+  featured?: boolean;
+  available?: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type BookingKind = "car_rental" | "equipment_rental";
+export type BookingStatus =
+  | "pending"
+  | "confirmed"
+  | "active"
+  | "completed"
+  | "cancelled";
+
+export type Booking = {
+  id: string;
+  kind: BookingKind;
+  itemId: string;
+  itemName: string;
+  customerId?: string;
+  customerName: string;
+  phone: string;
+  email?: string;
+  startDate: string;     // YYYY-MM-DD
+  endDate: string;       // YYYY-MM-DD
+  days: number;
+  dailyRate: number;
+  total: number;         // computed server-side
+  deposit: number;
+  pickupLocation?: string;
+  notes?: string;
+  status: BookingStatus;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export const mechanicServiceTypes = [
+  "Full service & oil change",
+  "Diagnostics & inspection",
+  "Brakes & suspension",
+  "Tyres & wheel alignment",
+  "Electrical & battery",
+  "Bodywork & paint",
+  "AC & cooling",
+  "Car wash & detailing",
+] as const;
+
+export type MechanicServiceType = (typeof mechanicServiceTypes)[number];
+
+export type Mechanic = {
+  id: string;
+  name: string;
+  garage: string;
+  specialty: string;
+  services: string[];
+  location: string;
+  rating: number;        // out of 5
+  reviews: number;
+  jobsDone: number;
+  priceFrom: number;     // UGX from-price for a standard service
+  phone?: string;
+  available: boolean;
+  featured?: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type MechanicBookingStatus =
+  | "pending"
+  | "confirmed"
+  | "in_progress"
+  | "completed"
+  | "cancelled";
+
+export type MechanicBooking = {
+  id: string;
+  mechanicId?: string;
+  mechanicName?: string;
+  customerId?: string;
+  customerName: string;
+  phone: string;
+  email?: string;
+  vehicle: string;       // e.g. "Toyota RAV4 · UBA 123A"
+  serviceType: string;
+  preferredDate: string; // YYYY-MM-DD
+  preferredTime: string; // e.g. "8am-10am"
+  serviceLocation: "drop_off" | "pickup";
+  notes?: string;
+  status: MechanicBookingStatus;
+  repairReport?: RepairReport;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** Work done by a mechanic after a booking — must include a post-repair inspection to complete a job. */
+export type RepairReport = {
+  summary: string;          // work carried out
+  parts?: string;           // parts replaced
+  cost?: number;            // UGX labour + parts
+  completedAt: string;      // ISO timestamp of report
+  inspection?: InspectionReport;
+};
+
+/** What a customer uses Ignite RV for — drives which account sections they see. */
+export const PURPOSES = [
+  "buy_parts",
+  "buy_car",
+  "rent",
+  "sell",
+  "host",
+  "driving_school",
+  "license",
+  "mechanic_service",
+] as const;
+
+export type Purpose = (typeof PURPOSES)[number];
+
+export const purposeLabels: Record<Purpose, string> = {
+  buy_parts: "Buy parts & accessories",
+  buy_car: "Buy a car",
+  rent: "Rent a car",
+  sell: "Sell my car or parts",
+  host: "Rent out my car",
+  driving_school: "Driving school",
+  license: "Driving licence",
+  mechanic_service: "Mechanic service",
+};
+
+export type Customer = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  passwordHash: string;
+  /** Optional for legacy accounts; inferred from records when absent. */
+  purposes?: Purpose[];
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type SavedListing = {
+  id: string;
+  customerId: string;
+  listingId: string;
+  kind: "car" | "equipment";
+  createdAt: string;
+};
+
+export type SavedSearch = {
+  id: string;
+  customerId: string;
+  label: string;
+  query: string;
+  filters: Record<string, string>;
+  href: string;
+  createdAt: string;
+};
+
+export type ReviewTargetType = "listing" | "mechanic";
+
+export type Review = {
+  id: string;
+  targetType: ReviewTargetType;
+  targetId: string;
+  customerId: string;
+  customerName: string;
+  rating: number;   // 1–5
+  title?: string;
+  body: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type OrderItem = {
+  listingId: string;
+  kind: "car" | "equipment";
+  name: string;
+  imageUrl: string;
+  unitPrice: number;
+  quantity: number;
+  lineTotal: number;
+};
+
+export type OrderStatus =
+  | "requested"
+  | "confirmed"
+  | "ready"
+  | "completed"
+  | "cancelled";
+
+export type OrderFulfilment = "pickup" | "delivery";
+
+export type Order = {
+  id: string;
+  customerId: string;
+  customerName: string;
+  phone: string;
+  items: OrderItem[];
+  total: number;
+  fulfilment: OrderFulfilment;
+  deliveryAddress?: string;
+  notes?: string;
+  status: OrderStatus;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type HostApplicationStatus = "pending" | "approved" | "rejected";
+
+export type HostApplication = {
+  id: string;
+  customerId?: string;
+  ownerName: string;
+  phone: string;
+  email?: string;
+  planId: string;
+  carName: string;
+  carYear?: number;
+  carCategory: CarCategory;
+  carCondition: "new" | "used";
+  expectedDailyRate: number;
+  hasInsurance?: boolean;
+  notes?: string;
+  status: HostApplicationStatus;
+  publishedListingId?: string;
+  /** Reason recorded when staff reject the application. */
+  reviewNote?: string;
+  /** Inspection recorded at approval — required before a host car can go live. */
+  inspection?: InspectionReport;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type SellRequestKind = "car" | "equipment";
+export type SellRequestStatus =
+  | "pending"
+  | "published"
+  | "unpublished"
+  | "rejected";
+
+export type SellRequest = {
+  id: string;
+  kind: SellRequestKind;
+  name: string;
+  category: string;      // car category or equipment category
+  condition: "new" | "used";
+  year?: number;
+  priceValue: number;
+  price: string;         // formatted UGX
+  openToRent?: boolean;
+  dailyRate?: number;
+  // Equipment fitment & import details (equipment listings only).
+  brand?: string;
+  partNumber?: string;
+  vehicleType?: string;
+  vehicleMake?: string;
+  vehicleModel?: string;
+  yearFrom?: number;
+  yearTo?: number;
+  importDate?: string;
+  countryOfOrigin?: string;
+  warranty?: string;
+  description?: string;
+  imageUrl?: string;
+  sellerName: string;
+  phone: string;
+  email?: string;
+  customerId?: string;
+  status: SellRequestStatus;
+  publishedId?: string;
+  /** Reason recorded when staff reject the request. */
+  reviewNote?: string;
+  /** Inspection recorded at approval — required before a car can be published. */
+  inspection?: InspectionReport;
   createdAt: string;
   updatedAt: string;
 };
@@ -71,6 +442,7 @@ export type LicenseStage =
 
 export type LicenseApplication = {
   id: string;
+  customerId?: string;
   name: string;
   phone: string;
   email?: string;
@@ -93,6 +465,8 @@ export type Submission = {
   id: string;
   type: SubmissionType;
   role: UserRole;
+  /** Customer account that submitted this (stamped when signed in / claimed). */
+  customerId?: string;
   name: string;
   phone: string;
   email?: string;
@@ -120,6 +494,79 @@ export const submissionTypeLabels: Record<SubmissionType, string> = {
   insurance: "Insurance",
   license_help: "License Processing",
   corporate_training: "Corporate Training",
+  rental_booking: "Rental Booking",
+  sell_item: "Sell Listing",
+  equipment_inquiry: "Equipment Inquiry",
+  mechanic_booking: "Mechanic Booking",
+  host_application: "Host Application",
+  provider_application: "Partner Application",
+  order: "Order Request",
+};
+
+export const listingModeLabels: Record<ListingMode, string> = {
+  sale: "For Sale",
+  rent: "For Rent",
+  sale_and_rent: "Sale & Rent",
+};
+
+export const equipmentCategoryLabels: Record<EquipmentCategory, string> = {
+  exterior: "Exterior & Trim",
+  lighting: "Car Lights",
+  bumpers: "Bumpers & Grilles",
+  tyres: "Tyres",
+  "wheel-caps": "Wheel Caps & Rims",
+  "engine-parts": "Engine Parts",
+  interior: "Interior & Comfort",
+  electronics: "Electronics & Audio",
+  tools: "Tools & Recovery",
+  "car-care": "Car Care",
+};
+
+export const bookingStatusLabels: Record<BookingStatus, string> = {
+  pending: "Pending",
+  confirmed: "Confirmed",
+  active: "Active",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+
+export const sellRequestStatusLabels: Record<SellRequestStatus, string> = {
+  pending: "Pending review",
+  published: "Published",
+  unpublished: "Unpublished",
+  rejected: "Rejected",
+};
+
+export const hostApplicationStatusLabels: Record<HostApplicationStatus, string> = {
+  pending: "Pending review",
+  approved: "Approved",
+  rejected: "Rejected",
+};
+
+export const mechanicBookingStatusLabels: Record<MechanicBookingStatus, string> = {
+  pending: "Pending",
+  confirmed: "Confirmed",
+  in_progress: "In progress",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+
+export const serviceLocationLabels: Record<"drop_off" | "pickup", string> = {
+  drop_off: "Drop off at garage",
+  pickup: "Pick up from my location",
+};
+
+export const orderStatusLabels: Record<OrderStatus, string> = {
+  requested: "Requested",
+  confirmed: "Confirmed",
+  ready: "Ready",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+
+export const orderFulfilmentLabels: Record<OrderFulfilment, string> = {
+  pickup: "Pick up at Nakawa",
+  delivery: "Delivery",
 };
 
 export const roleLabels: Record<UserRole, string> = {
@@ -129,6 +576,7 @@ export const roleLabels: Record<UserRole, string> = {
   sales_prospect: "Sales Prospect",
   fleet_client: "Fleet Client",
   corporate: "Corporate",
+  partner: "Partner",
 };
 
 export const licenseStageLabels: Record<LicenseStage, string> = {
@@ -155,6 +603,112 @@ export function roleFromType(type: SubmissionType): UserRole {
     insurance: "customer",
     license_help: "student",
     corporate_training: "corporate",
+    rental_booking: "customer",
+    sell_item: "customer",
+    equipment_inquiry: "customer",
+    mechanic_booking: "customer",
+    host_application: "fleet_client",
+    provider_application: "partner",
+    order: "customer",
   };
   return map[type];
 }
+
+// ── Platform partners (mechanics, equipment resellers, instructors) ──
+
+export type ProviderKind =
+  | "mechanic"
+  | "equipment_reseller"
+  | "driving_instructor";
+
+export type ProviderStatus = "pending" | "approved" | "rejected";
+
+export const providerKinds: ProviderKind[] = [
+  "mechanic",
+  "equipment_reseller",
+  "driving_instructor",
+];
+
+export const providerKindLabels: Record<ProviderKind, string> = {
+  mechanic: "Mechanic / Garage",
+  equipment_reseller: "Equipment Reseller",
+  driving_instructor: "Driving Instructor",
+};
+
+export const providerStatusLabels: Record<ProviderStatus, string> = {
+  pending: "Pending review",
+  approved: "Approved",
+  rejected: "Rejected",
+};
+
+/** Selectable service / speciality tags per partner kind. */
+export const providerServiceOptions: Record<ProviderKind, string[]> = {
+  mechanic: [...mechanicServiceTypes],
+  equipment_reseller: [
+    "Exterior & Trim",
+    "Car Lights",
+    "Bumpers & Grilles",
+    "Tyres",
+    "Wheel Caps & Rims",
+    "Engine Parts",
+    "Interior & Comfort",
+    "Electronics & Audio",
+    "Tools & Recovery",
+    "Car Care",
+  ],
+  driving_instructor: [
+    "Learner lessons",
+    "Refresher lessons",
+    "Defensive driving",
+    "Test preparation",
+    "Corporate fleets",
+  ],
+};
+
+export type ProviderAccount = {
+  id: string;
+  kind: ProviderKind;
+  businessName: string;
+  contactName: string;
+  email: string;
+  phone: string;
+  location: string;
+  description?: string;
+  services: string[];
+  priceFrom?: number;
+  passwordHash: string;
+  status: ProviderStatus;
+  reviewNote?: string;
+  /** Linked directory record (mechanics.json) once an approved mechanic goes live. */
+  publishedId?: string;
+  reviewedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+// ── Staff notifications & audit trail (v1.0 Phase 0) ──
+
+export type NotificationAudience = "admin" | "sales" | "ops";
+
+export type StaffNotification = {
+  id: string;
+  audience: NotificationAudience;
+  title: string;
+  body: string;
+  href?: string;
+  entityType?: string;
+  entityId?: string;
+  readAt?: string;
+  createdAt: string;
+};
+
+export type AuditEntry = {
+  id: string;
+  at: string;
+  agentId: string;
+  agentName: string;
+  action: string;
+  entity: string;
+  entityId: string;
+  meta?: Record<string, string>;
+};

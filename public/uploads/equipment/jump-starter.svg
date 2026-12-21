@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Portable jump starter and power bank">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a1a"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="78%" r="62%"><stop offset="0" stop-color="#e8440a" stop-opacity=".2"/><stop offset="1" stop-color="#e8440a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#343434"/><stop offset=".5" stop-color="#1e1e1e"/><stop offset="1" stop-color="#101010"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect width="800" height="600" fill="url(#glow)"/>
+  <ellipse cx="400" cy="498" rx="250" ry="22" fill="#000" opacity=".45"/>
+  <path d="M528 236 C596 214 610 160 660 150" fill="none" stroke="#b9b9b9" stroke-width="13" stroke-linecap="round"/>
+  <path d="M528 328 C606 350 630 392 672 410" fill="none" stroke="#e8440a" stroke-width="13" stroke-linecap="round"/>
+  <path d="M640 118 C670 106 700 118 706 146 L660 158 C650 142 640 132 626 130 Z" fill="#2b2b2b" stroke="#c8c8c8" stroke-width="4"/>
+  <path d="M654 384 C684 380 712 398 714 428 L672 432 C666 414 656 404 642 400 Z" fill="#2b2b2b" stroke="#c8c8c8" stroke-width="4"/>
+  <rect x="244" y="204" width="300" height="228" rx="34" fill="url(#body)" stroke="#cfcfcf" stroke-width="5"/>
+  <rect x="276" y="234" width="132" height="84" rx="12" fill="#0b0b0b" stroke="#5c5c5c" stroke-width="3"/>
+  <path d="M342 246 L318 282 L340 282 L330 308 L362 268 L338 268 Z" fill="#e8440a"/>
+  <rect x="424" y="238" width="88" height="16" rx="8" fill="#3a3a3a"/>
+  <rect x="424" y="266" width="88" height="16" rx="8" fill="#3a3a3a"/>
+  <rect x="424" y="294" width="56" height="16" rx="8" fill="#e8440a" opacity=".85"/>
+  <g fill="#4a4a4a" stroke="#1a1a1a" stroke-width="2">
+    <rect x="282" y="346" width="52" height="18" rx="8"/>
+    <rect x="348" y="346" width="52" height="18" rx="8"/>
+    <rect x="414" y="346" width="52" height="18" rx="8"/>
+  </g>
+  <circle cx="276" cy="398" r="10" fill="#e8440a"/>
+  <rect x="500" y="378" width="40" height="26" rx="6" fill="#0f0f0f" stroke="#8f8f8f" stroke-width="3"/>
+  <rect x="458" y="212" width="44" height="16" rx="8" fill="#e8440a" opacity=".9"/>
+  <path d="M270 220 C270 320 270 380 276 420" fill="none" stroke="#ffffff" stroke-width="7" opacity=".1"/>
+</svg>

@@ -10,6 +10,8 @@ import {
   IconClock,
 } from "@tabler/icons-react";
 import FadeIn from "./FadeIn";
+import { useCustomer } from "@/hooks/useCustomer";
+import PageSidebarLayout from "./PageSidebarLayout";
 import FormToast from "./FormToast";
 
 const PIPELINE = [
@@ -59,6 +61,7 @@ const FAQS = [
 ];
 
 export default function LicensesPage() {
+  const customer = useCustomer();
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [trackingId, setTrackingId] = useState<string | null>(null);
@@ -118,9 +121,17 @@ export default function LicensesPage() {
       </div>
 
       <div className="inner-page__body">
+        <PageSidebarLayout
+          active="licenses"
+          sections={[
+            { href: "#license-steps", label: "How it works" },
+            { href: "#license-faq", label: "Common questions" },
+            { href: "#license-apply", label: "Start application" },
+          ]}
+        >
         <div className="license-layout">
           {/* Left: pipeline + FAQ */}
-          <div>
+          <div id="license-steps">
             <h2 className="license-section-title">How it works</h2>
             <div className="license-pipeline-cards">
               {PIPELINE.map((step, i) => (
@@ -142,7 +153,7 @@ export default function LicensesPage() {
             <h2 className="license-section-title" style={{ marginTop: "2.5rem" }}>
               Common questions
             </h2>
-            <div className="license-faqs">
+            <div className="license-faqs" id="license-faq">
               {FAQS.map((faq, i) => (
                 <div key={i} className={`license-faq${openFaq === i ? " open" : ""}`}>
                   <button
@@ -163,7 +174,7 @@ export default function LicensesPage() {
           </div>
 
           {/* Right: application form */}
-          <div className="school-form-col">
+          <div className="school-form-col" id="license-apply">
             <div className="school-form-card">
               <h2 className="school-form-title">Start Your Application</h2>
               <p className="school-form-subtitle">
@@ -179,10 +190,10 @@ export default function LicensesPage() {
                   <span>Save this for updates.</span>
                 </div>
               )}
-              <form className="enroll-form" onSubmit={handleSubmit}>
-                <input type="text" name="name" placeholder="Full legal name" required />
-                <input type="tel" name="phone" placeholder="Phone number" required />
-                <input type="email" name="email" placeholder="Email (optional)" />
+              <form className="enroll-form" key={customer?.id ?? "guest"} onSubmit={handleSubmit}>
+                <input type="text" name="name" placeholder="Full legal name" defaultValue={customer?.name ?? ""} required />
+                <input type="tel" name="phone" placeholder="Phone number" defaultValue={customer?.phone ?? ""} required />
+                <input type="email" name="email" placeholder="Email (optional)" defaultValue={customer?.email ?? ""} />
                 <input type="text" name="nationalId" placeholder="National ID / NIN (optional)" />
                 <select name="licenseType" defaultValue="learner" required>
                   <option value="learner">Learner Permit (new driver)</option>
@@ -197,6 +208,7 @@ export default function LicensesPage() {
             </div>
           </div>
         </div>
+        </PageSidebarLayout>
       </div>
     </div>
   );

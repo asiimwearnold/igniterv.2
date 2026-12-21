@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Car seat cover set">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a1a"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="78%" r="62%"><stop offset="0" stop-color="#e8440a" stop-opacity=".2"/><stop offset="1" stop-color="#e8440a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="fabric" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3a3a"/><stop offset=".5" stop-color="#262626"/><stop offset="1" stop-color="#161616"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect width="800" height="600" fill="url(#glow)"/>
+  <ellipse cx="400" cy="520" rx="240" ry="20" fill="#000" opacity=".45"/>
+  <rect x="338" y="112" width="124" height="66" rx="22" fill="url(#fabric)" stroke="#c9c9c9" stroke-width="5"/>
+  <path d="M300 204 C300 182 316 166 338 166 L462 166 C484 166 500 182 500 204 L492 356 C488 386 466 406 438 410 L362 410 C334 406 312 386 308 356 Z" fill="url(#fabric)" stroke="#d2d2d2" stroke-width="5"/>
+  <path d="M322 216 C322 200 334 190 350 190 L450 190 C466 190 478 200 478 216 L470 352 C466 372 452 384 434 386 L366 386 C348 384 334 372 330 352 Z" fill="none" stroke="#e8440a" stroke-width="4" opacity=".75"/>
+  <path d="M400 190 L400 386 M344 240 L456 240 M340 288 L460 288 M338 336 L462 336" stroke="#4a4a4a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M268 420 C276 398 298 386 326 386 L474 386 C502 386 524 398 532 420 L542 476 C544 496 530 508 510 508 L290 508 C270 508 256 496 258 476 Z" fill="url(#fabric)" stroke="#d2d2d2" stroke-width="5"/>
+  <path d="M286 430 C292 414 308 404 330 404 L470 404 C492 404 508 414 514 430 L522 470 C524 484 514 492 500 492 L300 492 C286 492 276 484 278 470 Z" fill="none" stroke="#e8440a" stroke-width="4" opacity=".75"/>
+  <path d="M400 404 L400 492 M316 448 L484 448" stroke="#4a4a4a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M310 206 L310 350 M490 206 L490 350" stroke="#6a6a6a" stroke-width="4" opacity=".6"/>
+</svg>

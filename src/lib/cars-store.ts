@@ -1,6 +1,6 @@
 import { promises as fs } from "fs";
 import path from "path";
-import type { CarCategory, CarRecord } from "./types";
+import type { CarRecord } from "./types";
 
 const CARS_PATH = path.join(process.cwd(), "data", "cars.json");
 
@@ -17,7 +17,11 @@ const DEFAULT_CARS: CarRecord[] = [
     condition: "new",
     category: "suv",
     imageUrl:
-      "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=900&q=85&auto=format&fit=crop",
+      "/uploads/seed/1519641471654-76ce0107ad1b.jpg",
+    listingMode: "sale_and_rent",
+    dailyRate: 250_000,
+    weeklyRate: 1_500_000,
+    rentalDeposit: 500_000,
     featured: true,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -32,7 +36,11 @@ const DEFAULT_CARS: CarRecord[] = [
     condition: "used",
     category: "sedan",
     imageUrl:
-      "https://images.unsplash.com/photo-1621007947412-b84aacddff6d?w=900&q=85&auto=format&fit=crop",
+      "/uploads/seed/1621007947412-b84aacddff6d.jpg",
+    listingMode: "sale_and_rent",
+    dailyRate: 150_000,
+    weeklyRate: 900_000,
+    rentalDeposit: 300_000,
     featured: true,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -47,7 +55,11 @@ const DEFAULT_CARS: CarRecord[] = [
     condition: "new",
     category: "truck",
     imageUrl:
-      "https://images.unsplash.com/photo-1533478716837-73109c1f7ddf?w=900&q=85&auto=format&fit=crop",
+      "/uploads/seed/1533478716837-73109c1f7ddf.jpg",
+    listingMode: "sale_and_rent",
+    dailyRate: 350_000,
+    weeklyRate: 2_100_000,
+    rentalDeposit: 700_000,
     featured: true,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -62,7 +74,11 @@ const DEFAULT_CARS: CarRecord[] = [
     condition: "used",
     category: "suv",
     imageUrl:
-      "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=900&q=85&auto=format&fit=crop",
+      "/uploads/seed/1606664515524-ed2f786a0bd6.jpg",
+    listingMode: "sale_and_rent",
+    dailyRate: 200_000,
+    weeklyRate: 1_200_000,
+    rentalDeposit: 400_000,
     featured: true,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),

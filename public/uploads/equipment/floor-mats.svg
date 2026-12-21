@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="3D car floor mats">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a1a"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="78%" r="62%"><stop offset="0" stop-color="#e8440a" stop-opacity=".2"/><stop offset="1" stop-color="#e8440a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="mat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2e2e2e"/><stop offset=".5" stop-color="#1c1c1c"/><stop offset="1" stop-color="#111111"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect width="800" height="600" fill="url(#glow)"/>
+  <ellipse cx="400" cy="520" rx="280" ry="22" fill="#000" opacity=".45"/>
+  <path d="M268 176 L588 146 L676 366 C682 394 664 416 636 420 L322 452 C294 456 270 436 264 408 Z" fill="#131313" stroke="#6c6c6c" stroke-width="4"/>
+  <path d="M186 250 L536 214 L636 448 C642 476 624 500 596 504 L252 544 C224 548 198 528 192 500 Z" fill="url(#mat)" stroke="#cfcfcf" stroke-width="5"/>
+  <path d="M216 274 L512 242 L598 436 C602 458 588 474 566 478 L268 514 C246 518 226 502 222 480 Z" fill="none" stroke="#4f4f4f" stroke-width="4"/>
+  <g stroke="#333333" stroke-width="3">
+    <path d="M232 300 L527 266"/>
+    <path d="M238 330 L545 294"/>
+    <path d="M244 360 L564 322"/>
+    <path d="M250 390 L582 350"/>
+    <path d="M256 420 L592 378"/>
+    <path d="M262 450 L598 406"/>
+    <path d="M268 480 L590 436"/>
+  </g>
+  <ellipse cx="430" cy="392" rx="108" ry="58" fill="#0d0d0d" stroke="#5a5a5a" stroke-width="4" transform="rotate(-6 430 392)"/>
+  <g stroke="#262626" stroke-width="3">
+    <path d="M356 380 L502 366" transform="rotate(-6 430 392)"/>
+    <path d="M352 400 L506 386" transform="rotate(-6 430 392)"/>
+    <path d="M362 420 L498 406" transform="rotate(-6 430 392)"/>
+  </g>
+  <path d="M206 268 L496 236" stroke="#e8440a" stroke-width="6" stroke-linecap="round" opacity=".85"/>
+  <path d="M286 196 L574 168" stroke="#3d3d3d" stroke-width="4" stroke-linecap="round"/>
+</svg>

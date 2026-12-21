@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { addLicenseApplication } from "@/lib/store";
+import { getSessionCustomer } from "@/lib/customer-auth";
 import { licenseApplicationSchema } from "@/lib/validation";
 
 export async function POST(request: Request) {
@@ -12,11 +13,13 @@ export async function POST(request: Request) {
     }
 
     const { name, phone, email, nationalId, licenseType } = parsed.data;
+    const sessionCustomer = await getSessionCustomer().catch(() => null);
 
     const app = await addLicenseApplication({
+      customerId: sessionCustomer?.id,
       name,
       phone,
-      email: email || undefined,
+      email: email || sessionCustomer?.email || undefined,
       nationalId,
       licenseType,
       documents: {

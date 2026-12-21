@@ -4,9 +4,19 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:https": "next dev --experimental-https",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "pwa:check": "node scripts/check-pwa.mjs",
+    "smoke:sidebar": "node scripts/smoke-sidebar.mjs",
+    "smoke:equipment": "node scripts/smoke-equipment.mjs",
+    "smoke:compare": "node scripts/smoke-compare.mjs",
+    "smoke:pwa": "node scripts/smoke-pwa.mjs",
+    "smoke:mobile": "node scripts/smoke-mobile.mjs",
+    "reset-password": "node --env-file-if-exists=.env.local scripts/reset-password.mjs",
+    "seed:test-accounts": "node --env-file-if-exists=.env.local scripts/seed-test-accounts.mjs"
   },
   "dependencies": {
     "@tabler/icons-react": "^3.44.0",

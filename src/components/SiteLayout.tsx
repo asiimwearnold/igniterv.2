@@ -1,7 +1,7 @@
 import Nav from "./Nav";
 import Footer from "./Footer";
 import WhatsAppFloat from "./WhatsAppFloat";
-import MobileCTABar from "./MobileCTABar";
+import MobileTabBar from "./MobileTabBar";
 
 export default function SiteLayout({
   children,
@@ -11,10 +11,10 @@ export default function SiteLayout({
   return (
     <>
       <Nav />
-      <main>{children}</main>
+      <main className="app-main">{children}</main>
       <Footer />
       <WhatsAppFloat />
-      <MobileCTABar />
+      <MobileTabBar />
     </>
   );
 }

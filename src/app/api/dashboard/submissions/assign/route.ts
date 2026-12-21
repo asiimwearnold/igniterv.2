@@ -1,16 +1,17 @@
 import { NextResponse } from "next/server";
 import { assignSubmission } from "@/lib/store";
 import { requireAdmin } from "@/lib/auth";
+import { logAudit } from "@/lib/audit";
 import { z } from "zod";
 
 const assignSchema = z.object({
-  id: z.string().uuid(),
+  id: z.string().min(1).max(80),
   agentId: z.string().nullable(),
 });
 
 export async function PATCH(request: Request) {
   try {
-    await requireAdmin();
+    const agent = await requireAdmin();
     const body = await request.json();
     const parsed = assignSchema.safeParse(body);
     if (!parsed.success) {
@@ -20,6 +21,9 @@ export async function PATCH(request: Request) {
     if (!updated) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
+    await logAudit(agent, "ticket.assign", "submission", updated.id, {
+      assignee: parsed.data.agentId ?? "unassigned",
+    });
     return NextResponse.json(updated);
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Error";

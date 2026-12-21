@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Aluminium roof rack cross bars">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a1a"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="78%" r="62%"><stop offset="0" stop-color="#e8440a" stop-opacity=".2"/><stop offset="1" stop-color="#e8440a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a8a8a"/><stop offset=".5" stop-color="#4a4a4a"/><stop offset="1" stop-color="#1e1e1e"/></linearGradient>
+    <linearGradient id="dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#303030"/><stop offset="1" stop-color="#111111"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect width="800" height="600" fill="url(#glow)"/>
+  <ellipse cx="400" cy="500" rx="290" ry="20" fill="#000" opacity=".45"/>
+  <path d="M196 172 C196 152 210 140 232 140 L262 140 C284 140 298 152 298 172 L298 420 C298 440 284 452 262 452 L232 452 C210 452 196 440 196 420 Z" fill="url(#dark)" stroke="#9c9c9c" stroke-width="4"/>
+  <path d="M502 172 C502 152 516 140 538 140 L568 140 C590 140 604 152 604 172 L604 420 C604 440 590 452 568 452 L538 452 C516 452 502 440 502 420 Z" fill="url(#dark)" stroke="#9c9c9c" stroke-width="4"/>
+  <rect x="140" y="238" width="520" height="30" rx="15" fill="url(#metal)" stroke="#d2d2d2" stroke-width="4"/>
+  <rect x="140" y="330" width="520" height="30" rx="15" fill="url(#metal)" stroke="#d2d2d2" stroke-width="4"/>
+  <path d="M270 253 L530 253" stroke="#e8440a" stroke-width="6" stroke-linecap="round" opacity=".9"/>
+  <path d="M270 345 L530 345" stroke="#e8440a" stroke-width="6" stroke-linecap="round" opacity=".9"/>
+  <g fill="#141414" stroke="#c2c2c2" stroke-width="3">
+    <circle cx="212" cy="253" r="11"/>
+    <circle cx="588" cy="253" r="11"/>
+    <circle cx="212" cy="345" r="11"/>
+    <circle cx="588" cy="345" r="11"/>
+  </g>
+  <g fill="#2a2a2a" stroke="#8f8f8f" stroke-width="3">
+    <rect x="184" y="436" width="126" height="22" rx="10"/>
+    <rect x="490" y="436" width="126" height="22" rx="10"/>
+  </g>
+  <path d="M180 252 L500 252" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".25"/>
+  <path d="M180 344 L500 344" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".25"/>
+</svg>

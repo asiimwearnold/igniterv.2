@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+        env:
+          AUTH_SECRET: ci-build-secret
+          NEXT_PUBLIC_APP_URL: http://localhost:3000
+      - name: Seed test accounts
+        run: npm run seed:test-accounts
+      - name: Start production server
+        run: |
+          npm run start -- -p 3011 > /tmp/next.log 2>&1 &
+          for i in $(seq 1 40); do
+            curl -sf http://127.0.0.1:3011/api/equipment > /dev/null && break
+            sleep 1
+          done
+        env:
+          AUTH_SECRET: ci-build-secret
+          NEXT_PUBLIC_APP_URL: http://localhost:3000
+      - name: Smoke — sidebar, compare flow, PWA + mobile app shell
+        run: |
+          npm run smoke:sidebar
+          npm run smoke:compare
+          npm run smoke:pwa
+          npm run smoke:mobile

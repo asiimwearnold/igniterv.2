@@ -4,7 +4,9 @@ import { FormEvent, useState } from "react";
 import { drivingPackages } from "@/data/packages";
 import FormToast from "./FormToast";
 import { useSubmitForm } from "@/hooks/useSubmitForm";
+import { useCustomer } from "@/hooks/useCustomer";
 import FadeIn from "./FadeIn";
+import PageSidebarLayout from "./PageSidebarLayout";
 import {
   IconCertificate,
   IconClock,
@@ -21,6 +23,7 @@ const features = [
 
 export default function SchoolPage() {
   const { submit, loading, toast, dismissToast } = useSubmitForm();
+  const customer = useCustomer();
   const [selectedPkg, setSelectedPkg] = useState(
     drivingPackages.find((p) => p.featured)?.name ?? drivingPackages[0].name,
   );
@@ -33,6 +36,7 @@ export default function SchoolPage() {
       type: "enrollment",
       name: String(data.get("name")),
       phone: String(data.get("phone")),
+      email: String(data.get("email") || "") || customer?.email || undefined,
       message: String(data.get("notes") || "") || undefined,
       metadata: { package: selectedPkg },
     });
@@ -66,9 +70,16 @@ export default function SchoolPage() {
       </div>
 
       <div className="inner-page__body">
+        <PageSidebarLayout
+          active="school"
+          sections={[
+            { href: "#school-packages", label: "Packages" },
+            { href: "#school-enroll", label: "Enroll now" },
+          ]}
+        >
         <div className="school-layout">
           {/* Packages */}
-          <div>
+          <div id="school-packages">
             <h2 className="school-section-title">Choose a Package</h2>
             <div className="packages">
               {drivingPackages.map((pkg) => (
@@ -114,7 +125,7 @@ export default function SchoolPage() {
           </div>
 
           {/* Enrollment form */}
-          <div className="school-form-col">
+          <div className="school-form-col" id="school-enroll">
             <div className="school-form-card">
               <h2 className="school-form-title">Enroll in {selectedPkg}</h2>
               <p className="school-form-subtitle">
@@ -123,10 +134,10 @@ export default function SchoolPage() {
               {toast && (
                 <FormToast type={toast.type} message={toast.message} onDismiss={dismissToast} />
               )}
-              <form className="enroll-form" onSubmit={handleEnroll}>
-                <input type="text" name="name" placeholder="Full name" required />
-                <input type="tel" name="phone" placeholder="Phone number" required />
-                <input type="email" name="email" placeholder="Email (optional)" />
+              <form className="enroll-form" key={customer?.id ?? "guest"} onSubmit={handleEnroll}>
+                <input type="text" name="name" placeholder="Full name" defaultValue={customer?.name ?? ""} required />
+                <input type="tel" name="phone" placeholder="Phone number" defaultValue={customer?.phone ?? ""} required />
+                <input type="email" name="email" placeholder="Email (optional)" defaultValue={customer?.email ?? ""} />
                 <textarea
                   name="notes"
                   placeholder="Preferred schedule — e.g. weekday mornings (optional)"
@@ -138,6 +149,7 @@ export default function SchoolPage() {
             </div>
           </div>
         </div>
+        </PageSidebarLayout>
       </div>
     </div>
   );

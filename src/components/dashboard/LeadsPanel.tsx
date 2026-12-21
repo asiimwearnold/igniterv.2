@@ -40,10 +40,23 @@ export default function LeadsPanel() {
     if (subsRes.ok) setSubmissions(await subsRes.json());
   }, []);
 
-  // Admins load agent list for assignment dropdown
+  // Initial load — admins also load the agent list for assignment dropdown
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    Promise.all([
+      fetch("/api/dashboard/stats"),
+      fetch("/api/dashboard/submissions"),
+    ])
+      .then(async ([statsRes, subsRes]) => {
+        if (!active) return;
+        if (statsRes.ok) setStats(await statsRes.json());
+        if (subsRes.ok) setSubmissions(await subsRes.json());
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -82,12 +95,6 @@ export default function LeadsPanel() {
     if (typeFilter) return s.type === typeFilter;
     return true;
   });
-
-  const agentName = (id?: string) => {
-    if (!id) return "—";
-    const a = agents.find((ag) => ag.id === id);
-    return a ? a.name : "Unknown";
-  };
 
   return (
     <>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Dual-channel dash cam">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a1a"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="78%" r="62%"><stop offset="0" stop-color="#e8440a" stop-opacity=".2"/><stop offset="1" stop-color="#e8440a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#363636"/><stop offset=".5" stop-color="#1e1e1e"/><stop offset="1" stop-color="#111111"/></linearGradient>
+    <radialGradient id="lens" cx="42%" cy="38%" r="65%"><stop offset="0" stop-color="#9fc0de"/><stop offset=".4" stop-color="#3c5468"/><stop offset="1" stop-color="#0b1016"/></radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect width="800" height="600" fill="url(#glow)"/>
+  <ellipse cx="400" cy="490" rx="250" ry="20" fill="#000" opacity=".45"/>
+  <rect x="368" y="176" width="36" height="60" fill="#2c2c2c" stroke="#b3b3b3" stroke-width="4"/>
+  <ellipse cx="386" cy="164" rx="72" ry="22" fill="#1f1f1f" stroke="#bdbdbd" stroke-width="4"/>
+  <ellipse cx="386" cy="160" rx="44" ry="12" fill="#141414"/>
+  <path d="M520 410 C592 446 630 432 668 466" fill="none" stroke="#3b3b3b" stroke-width="7" stroke-linecap="round"/>
+  <rect x="190" y="246" width="400" height="164" rx="30" fill="url(#body)" stroke="#d0d0d0" stroke-width="5"/>
+  <rect x="220" y="278" width="112" height="98" rx="10" fill="#0b0b0b" stroke="#5c5c5c" stroke-width="3"/>
+  <path d="M238 300 L314 300 M238 320 L314 320 M238 340 L286 340" stroke="#3d3d3d" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="252" cy="272" r="7" fill="#e8440a"/>
+  <circle cx="486" cy="328" r="68" fill="#0c0c0c" stroke="#9c9c9c" stroke-width="6"/>
+  <circle cx="486" cy="328" r="50" fill="url(#lens)" stroke="#5b6b79" stroke-width="4"/>
+  <circle cx="486" cy="328" r="26" fill="#0e141b" stroke="#8fa6ba" stroke-width="3"/>
+  <circle cx="472" cy="312" r="10" fill="#ffffff" opacity=".55"/>
+  <path d="M414 290 A68 68 0 0 1 486 260" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".35"/>
+  <g fill="#3a3a3a">
+    <circle cx="420" cy="384" r="7"/>
+    <circle cx="446" cy="384" r="7"/>
+  </g>
+</svg>

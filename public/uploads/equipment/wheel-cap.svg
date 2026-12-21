@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Wheel cap and rim cover set">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a1a"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="78%" r="62%"><stop offset="0" stop-color="#e8440a" stop-opacity=".2"/><stop offset="1" stop-color="#e8440a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#666666"/><stop offset=".5" stop-color="#2f2f2f"/><stop offset="1" stop-color="#171717"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect width="800" height="600" fill="url(#glow)"/>
+  <ellipse cx="400" cy="510" rx="215" ry="20" fill="#000" opacity=".45"/>
+  <circle cx="400" cy="300" r="186" fill="url(#metal)" stroke="#d2d2d2" stroke-width="6"/>
+  <circle cx="400" cy="300" r="160" fill="none" stroke="#4c4c4c" stroke-width="10"/>
+  <g fill="#0f0f0f" stroke="#3f3f3f" stroke-width="3">
+    <path d="M400 300 L372 172 A138 138 0 0 1 428 172 Z" transform="rotate(0 400 300)"/>
+    <path d="M400 300 L372 172 A138 138 0 0 1 428 172 Z" transform="rotate(72 400 300)"/>
+    <path d="M400 300 L372 172 A138 138 0 0 1 428 172 Z" transform="rotate(144 400 300)"/>
+    <path d="M400 300 L372 172 A138 138 0 0 1 428 172 Z" transform="rotate(216 400 300)"/>
+    <path d="M400 300 L372 172 A138 138 0 0 1 428 172 Z" transform="rotate(288 400 300)"/>
+  </g>
+  <circle cx="400" cy="300" r="62" fill="url(#metal)" stroke="#d6d6d6" stroke-width="5"/>
+  <circle cx="400" cy="300" r="38" fill="#151515" stroke="#e8440a" stroke-width="5"/>
+  <path d="M400 278 L416 300 L400 322 L384 300 Z" fill="#e8440a"/>
+  <path d="M242 178 A186 186 0 0 1 358 118" fill="none" stroke="#8e8e8e" stroke-width="8" stroke-linecap="round" opacity=".55"/>
+</svg>

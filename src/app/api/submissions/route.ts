@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { roleFromType } from "@/lib/types";
 import { addSubmission } from "@/lib/store";
+import { getSessionCustomer } from "@/lib/customer-auth";
 import { submissionSchema } from "@/lib/validation";
 
 export async function POST(request: Request) {
@@ -16,13 +17,15 @@ export async function POST(request: Request) {
     }
 
     const { type, name, phone, email, message, metadata } = parsed.data;
+    const sessionCustomer = await getSessionCustomer().catch(() => null);
 
     const submission = await addSubmission({
       type,
       role: roleFromType(type),
+      customerId: sessionCustomer?.id,
       name,
       phone,
-      email: email || undefined,
+      email: email || sessionCustomer?.email || undefined,
       message,
       metadata,
       source: "website",

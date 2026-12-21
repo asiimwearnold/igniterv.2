@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getSubmissions, updateSubmissionStatus } from "@/lib/store";
-import { requireAgent } from "@/lib/auth";
+import { requireAgent, requireSales } from "@/lib/auth";
+import { apiError } from "@/lib/api";
+import { logAudit } from "@/lib/audit";
 import { statusUpdateSchema } from "@/lib/validation";
 
 export async function GET(request: Request) {
@@ -33,7 +35,7 @@ export async function GET(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    const agent = await requireAgent();
+    const agent = await requireSales();
     const body = await request.json();
     const parsed = statusUpdateSchema.safeParse(body);
 
@@ -59,9 +61,11 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
 
+    await logAudit(agent, `ticket.${updated.status}`, "submission", updated.id, {
+      type: updated.type,
+    });
     return NextResponse.json(updated);
   } catch (e) {
-    const msg = e instanceof Error ? e.message : "Error";
-    return NextResponse.json({ error: msg }, { status: msg === "Unauthorized" ? 401 : 500 });
+    return apiError(e);
   }
 }

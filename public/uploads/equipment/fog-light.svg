@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="LED fog lamp">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a1a"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="78%" r="62%"><stop offset="0" stop-color="#e8440a" stop-opacity=".2"/><stop offset="1" stop-color="#e8440a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b4b4b"/><stop offset=".5" stop-color="#252525"/><stop offset="1" stop-color="#151515"/></linearGradient>
+    <radialGradient id="lens" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="#f4f8fb"/><stop offset=".35" stop-color="#b9cad8"/><stop offset=".75" stop-color="#5c6a76"/><stop offset="1" stop-color="#2a3238"/></radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect width="800" height="600" fill="url(#glow)"/>
+  <ellipse cx="400" cy="490" rx="210" ry="22" fill="#000" opacity=".45"/>
+  <path d="M336 160 L464 160 L456 200 L344 200 Z" fill="#2b2b2b" stroke="#9a9a9a" stroke-width="3"/>
+  <circle cx="356" cy="176" r="9" fill="#111" stroke="#8a8a8a" stroke-width="3"/>
+  <circle cx="444" cy="176" r="9" fill="#111" stroke="#8a8a8a" stroke-width="3"/>
+  <circle cx="400" cy="315" r="158" fill="url(#metal)" stroke="#c8c8c8" stroke-width="4"/>
+  <circle cx="400" cy="315" r="128" fill="url(#lens)" stroke="#6f7a83" stroke-width="4"/>
+  <circle cx="400" cy="315" r="96" fill="none" stroke="#e8440a" stroke-width="5" opacity=".8"/>
+  <circle cx="400" cy="315" r="74" fill="none" stroke="#8fa3b4" stroke-width="3" opacity=".7"/>
+  <circle cx="400" cy="315" r="46" fill="#fff" opacity=".92"/>
+  <circle cx="400" cy="315" r="20" fill="#e8440a"/>
+  <path d="M400 251 L400 379 M336 315 L464 315" stroke="#dbe7f0" stroke-width="4" opacity=".55"/>
+  <path d="M238 372 C252 402 280 432 320 450 L300 470 C252 448 220 414 208 384 Z" fill="#2b2b2b" stroke="#9a9a9a" stroke-width="3"/>
+</svg>

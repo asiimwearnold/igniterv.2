@@ -25,8 +25,17 @@ export default function LicensesPanel() {
   }, []);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    fetch("/api/dashboard/licenses")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: LicenseApplication[]) => {
+        if (active) setApps(Array.isArray(data) ? data : []);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function updateStage(id: string, stage: LicenseStage) {
     await fetch("/api/dashboard/licenses", {

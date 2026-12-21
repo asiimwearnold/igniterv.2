@@ -659,8 +659,23 @@ footer p {
 
 .nav-desktop {
   display: flex;
-  gap: 2rem;
+  gap: 1.5rem;
   list-style: none;
+}
+
+@media (max-width: 1120px) and (min-width: 769px) {
+  nav {
+    padding: 1rem 1.25rem;
+  }
+
+  .nav-desktop {
+    gap: 0.9rem;
+  }
+
+  .nav-desktop li a {
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
 }
 
 .nav-toggle {
@@ -1038,10 +1053,7 @@ input, select, textarea {
   }
 }
 
-/* ── Scroll reveal timing ── */
-.fade-in {
-  transition: opacity 0.55s ease, transform 0.55s ease;
-}
+/* ── Scroll reveal timing (animation defined in theme.css) ── */
 
 /* ── Better mobile hero stats ── */
 @media (max-width: 480px) {

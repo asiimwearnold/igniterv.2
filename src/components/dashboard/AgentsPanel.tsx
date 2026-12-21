@@ -24,8 +24,17 @@ export default function AgentsPanel() {
   }, []);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    fetch("/api/dashboard/agents")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: AgentSafe[]) => {
+        if (active) setAgents(Array.isArray(data) ? data : []);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function handleCreate(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -86,6 +95,7 @@ export default function AgentsPanel() {
           <input name="password" type="password" placeholder="Password (min 6 chars)" required minLength={6} />
           <select name="role" defaultValue="sales_agent">
             <option value="sales_agent">Sales Agent</option>
+            <option value="ops_agent">Operations Agent</option>
             <option value="admin">Admin</option>
           </select>
           <input name="phone" placeholder="Phone (optional)" />
@@ -124,7 +134,7 @@ export default function AgentsPanel() {
                   <td>{a.email}</td>
                   <td>
                     <span className={`badge ${a.role === "admin" ? "badge--qualified" : "badge--contacted"}`}>
-                      {a.role === "admin" ? "Admin" : "Agent"}
+                      {a.role === "admin" ? "Admin" : a.role === "ops_agent" ? "Operations" : "Sales Agent"}
                     </span>
                   </td>
                   <td>{a.phone ?? "—"}</td>

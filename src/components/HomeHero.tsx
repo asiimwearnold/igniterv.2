@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { SITE, SITE_STATS, whatsappMessage } from "@/lib/site";
 import FadeIn from "./FadeIn";
 
@@ -16,42 +17,29 @@ export default function HomeHero() {
           <FadeIn>
             <div className="hero-tag">
               <span aria-hidden style={{ color: "var(--fire)", marginRight: "0.4rem", paddingLeft: "0.85rem" }}>●</span>
-              Kampala&apos;s Premier Auto Destination
+              Kampala&apos;s Car Marketplace
             </div>
             <h1 className="home-hero__title" style={{ marginTop: "1rem" }}>
-              Find Your <em>Perfect</em><br />Car in Kampala
+              Buy, Rent or <em>Sell</em><br />Your Next Ride
             </h1>
             <p className="home-hero__sub" style={{ marginTop: "1rem" }}>
-              120+ new &amp; used vehicles — SUVs, sedans, trucks. Transparent
-              pricing, test drives, and financing on Nakawa Industrial Road.
+              Cars, parts and accessories in one place — buy outright, book a
+              rental online, or list your own car free. Transparent pricing on
+              Nakawa Industrial Road.
             </p>
           </FadeIn>
 
           <FadeIn delay={80}>
             <div className="hero-btns" style={{ marginTop: "1.75rem" }}>
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={() => {
-                  const inv = document.getElementById("inventory");
-                  inv?.scrollIntoView({ behavior: "smooth" });
-                  setTimeout(() => {
-                    const input = document.querySelector<HTMLInputElement>(".inventory-search");
-                    input?.focus();
-                  }, 420);
-                }}
-              >
-                Browse Inventory ↗
-              </button>
-              <a
-                href={whatsappMessage("Hi Ignite RV, I'd like to find a car.")}
-                className="btn-outline"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Chat with us on WhatsApp"
-              >
-                WhatsApp us
-              </a>
+              <Link href="/marketplace" className="btn-primary">
+                Browse Marketplace ↗
+              </Link>
+              <Link href="/rent" className="btn-outline">
+                Rent a Car
+              </Link>
+              <Link href="/sell" className="btn-outline">
+                Sell Your Car
+              </Link>
             </div>
           </FadeIn>
 
@@ -90,7 +78,7 @@ export default function HomeHero() {
         <div className="home-hero__visual" aria-hidden>
           <div className="home-hero__img-wrap">
             <Image
-              src="https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=1200&q=90&auto=format&fit=crop"
+              src="/uploads/seed/1494976388531-d1058494cdd8.jpg"
               alt="Premium vehicles at Ignite RV showroom, Kampala"
               fill
               priority

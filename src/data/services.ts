@@ -5,8 +5,10 @@ import {
   IconCar,
   IconCertificate,
   IconCoin,
+  IconEngine,
   IconExchange,
   IconId,
+  IconKey,
   IconShieldCheck,
   IconSteeringWheel,
   IconTool,
@@ -31,6 +33,30 @@ export const services: Service[] = [
     href: "#cars",
     cta: "View inventory",
     inquiryType: "car_inquiry",
+  },
+  {
+    icon: IconKey,
+    title: "Car Rental",
+    description:
+      "Daily and weekly car hire with transparent rates. Book online with instant price estimates and flexible pick-up.",
+    href: "/rent",
+    cta: "Book a rental",
+  },
+  {
+    icon: IconTool,
+    title: "Car Equipment",
+    description:
+      "Roof boxes, child seats, dash cams, tyres, tools and car care kits — buy outright or rent for your trip.",
+    href: "/equipment",
+    cta: "Shop equipment",
+  },
+  {
+    icon: IconEngine,
+    title: "Mechanics & Garage",
+    description:
+      "Verified garages and mobile mechanics for servicing, diagnostics, brakes, tyres, electrical and bodywork. Book a slot online.",
+    href: "/mechanics",
+    cta: "Find a mechanic",
   },
   {
     icon: IconSteeringWheel,
