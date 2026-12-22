@@ -1,5 +1,6 @@
 "use client";
 
+import PhoneContact from "./PhoneContact";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Booking, BookingStatus } from "@/lib/types";
 import { bookingStatusLabels } from "@/lib/types";
@@ -164,7 +165,7 @@ export default function BookingsPanel() {
                   <td>
                     <strong>{b.customerName}</strong>
                     <div style={{ color: "#888", fontSize: "0.8rem" }}>
-                      <a href={`tel:${b.phone.replace(/\s/g, "")}`}>{b.phone}</a>
+                      <PhoneContact phone={b.phone} name={b.customerName} />
                       {b.email ? ` · ${b.email}` : ""}
                     </div>
                   </td>

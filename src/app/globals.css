@@ -30,7 +30,11 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-nav {
+/* Scoped to the public site header only (Nav.tsx adds .site-nav). Other <nav>
+   elements — the dashboard menu, sidebar "Explore" links — must stay plain
+   in-flow lists; a bare `nav` selector used to make them sticky, isolated and
+   z-indexed on top of page content. */
+.site-nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -59,13 +63,13 @@ nav {
   color: var(--fire);
 }
 
-nav ul {
+.site-nav ul {
   display: flex;
   gap: 2rem;
   list-style: none;
 }
 
-nav ul li a {
+.site-nav ul li a {
   color: var(--mid);
   text-decoration: none;
   font-size: 0.85rem;
@@ -75,7 +79,7 @@ nav ul li a {
   transition: color 0.2s;
 }
 
-nav ul li a:hover {
+.site-nav ul li a:hover {
   color: var(--off-white);
 }
 
@@ -664,7 +668,7 @@ footer p {
 }
 
 @media (max-width: 1120px) and (min-width: 769px) {
-  nav {
+  .site-nav {
     padding: 1rem 1.25rem;
   }
 
@@ -834,6 +838,17 @@ footer p {
   color: var(--fire);
 }
 
+.form-toast__action {
+  display: block;
+  margin-top: 0.4rem;
+}
+
+.form-toast__action a {
+  color: inherit;
+  text-decoration: underline;
+  font-weight: 600;
+}
+
 .form-toast button {
   background: transparent;
   border: none;
@@ -844,7 +859,8 @@ footer p {
 }
 
 @media (max-width: 768px) {
-  .nav-desktop {
+  /* Scoped to beat `.site-nav ul { display: flex }` (0,1,1) higher up. */
+  .site-nav .nav-desktop {
     display: none;
   }
 
@@ -880,7 +896,7 @@ footer p {
     letter-spacing: 0.05em;
   }
 
-  nav {
+  .site-nav {
     position: sticky;
     flex-wrap: wrap;
     padding: 1rem 1.5rem;
@@ -900,7 +916,7 @@ footer p {
 
 
 /* ── Improved nav active link ── */
-nav ul li a.nav-link--active,
+.site-nav ul li a.nav-link--active,
 .nav-link--active {
   color: var(--fire) !important;
   position: relative;

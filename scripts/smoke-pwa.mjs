@@ -90,8 +90,12 @@ async function httpChecks() {
   check("/sw.js: no-store cache header", (swRes.headers.get("cache-control") ?? "").includes("no-cache"));
   check("/sw.js: Service-Worker-Allowed /", swRes.headers.get("service-worker-allowed") === "/");
   check(
-    "/sw.js: has fetch handler + self-contained offline screen (v4)",
-    /addEventListener\(\s*["']fetch["']/.test(sw) && sw.includes('VERSION = "v4"') && sw.includes("OFFLINE_HTML"),
+    "/sw.js: has fetch handler + self-contained offline screen (v5)",
+    /addEventListener\(\s*["']fetch["']/.test(sw) &&
+      sw.includes('VERSION = "v5"') &&
+      sw.includes("OFFLINE_HTML") &&
+      sw.includes("PRIVATE_PATHS") &&
+      sw.includes("LOGOUT_PATHS"),
   );
 
   const iconRes = await fetch(`${BASE}/icons/icon-192.png`);
@@ -335,6 +339,42 @@ try {
   await sleep(600);
   check("online: offline pill clears when back online", await evaluate(`!document.querySelector(".app-pill--offline")`));
 
+  // ── Private pages never enter the page cache; logout purges it ──
+  await navigate("/cart", 2200);
+  await navigate("/login", 2200);
+  const cachedPaths = await evaluate(
+    `(async () => { const c = await caches.open("ignite-pages-v5"); return (await c.keys()).map((r) => new URL(r.url).pathname); })()`,
+  );
+  check(
+    "cache: private pages (/cart, /login) are never stored",
+    Array.isArray(cachedPaths) && !cachedPaths.includes("/cart") && !cachedPaths.includes("/login"),
+    Array.isArray(cachedPaths) ? cachedPaths.join(",") : String(cachedPaths),
+  );
+
+  await setOffline(true);
+  await navigate("/cart", 2600);
+  const offlineCart = await evaluate(`document.body.innerText.replace(/\\s+/g, " ").slice(0, 200)`);
+  check(
+    "offline: private page shows the offline screen, not a cached page",
+    offlineCart.includes("You're Offline"),
+    offlineCart.slice(0, 80),
+  );
+
+  await setOffline(false);
+  const pagesBeforeLogout = await evaluate(
+    `(async () => (await (await caches.open("ignite-pages-v5")).keys()).length)()`,
+  );
+  await evaluate(`fetch("/api/auth/customer/logout", { method: "POST" }).then((r) => r.ok)`);
+  await sleep(500);
+  const pagesAfterLogout = await evaluate(
+    `(async () => (await (await caches.open("ignite-pages-v5")).keys()).length)()`,
+  );
+  check(
+    "logout: POST /api/auth/customer/logout purges cached pages",
+    pagesBeforeLogout > 0 && pagesAfterLogout === 0,
+    `${pagesBeforeLogout} → ${pagesAfterLogout}`,
+  );
+
   // ── Phone emulation (390×844) ──
   await mobileMode();
   await navigate("/marketplace", 3000);
@@ -361,10 +401,9 @@ try {
 
   const pages = [
     ["/marketplace", "Shop"],
+    ["/rent", "Rent"],
     ["/equipment", "Parts"],
     ["/sell", "Sell"],
-    ["/login", "Account"],
-    ["/cart", null],
   ];
   for (const [path, activeTab] of pages) {
     await navigate(path, 2200);
@@ -454,6 +493,28 @@ try {
       })()`);
       check("/sell: website 'Sections' chip hidden on phones", chipHidden);
     }
+  }
+
+  // ── Pushed screens: AppBar back + title, no tab bar ──
+  for (const path of ["/login", "/cart"]) {
+    await navigate(path, 2200);
+    const pushed = await evaluate(`(() => {
+      const de = document.documentElement;
+      const back = document.querySelector(".appbar-back")?.getBoundingClientRect();
+      return {
+        overflowX: de.scrollWidth > window.innerWidth + 1,
+        tabs: document.querySelectorAll(".mobile-tabbar__item").length,
+        tabbar: Boolean(document.querySelector(".mobile-tabbar")),
+        back: back ? Math.round(back.width) : 0,
+        title: document.querySelector(".appbar-title")?.textContent ?? null,
+        shell: de.dataset.shell ?? null,
+        padBottom: parseInt(getComputedStyle(document.body).paddingBottom, 10) || 0,
+      };
+    })()`);
+    check(`${path}: pushed screen (no tab bar)`, pushed.tabs === 0 && !pushed.tabbar && pushed.shell === "pushed", JSON.stringify(pushed));
+    check(`${path}: AppBar back chevron ≥44px + title`, pushed.back >= 44 && Boolean(pushed.title), JSON.stringify({ back: pushed.back, title: pushed.title }));
+    check(`${path}: no dead tab-bar bottom padding`, pushed.padBottom <= 2, `${pushed.padBottom}px`);
+    check(`${path}: no horizontal overflow`, pushed.overflowX === false);
   }
 
   // ── Slide-in drawer + manual install sheet ──

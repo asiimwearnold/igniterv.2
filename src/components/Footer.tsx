@@ -55,6 +55,8 @@ export default function Footer() {
           <Link href="/licenses">License Processing</Link>
           <Link href="/partners">Become a Partner</Link>
           <Link href="/contact">Contact</Link>
+          <Link href="/privacy">Privacy Policy</Link>
+          <Link href="/terms">Terms of Use</Link>
         </div>
         <div>
           <h4>Follow</h4>
@@ -73,8 +75,10 @@ export default function Footer() {
       </div>
       <div className="footer-premium__bottom">
         <p>© {new Date().getFullYear()} Ignite RV. All rights reserved. Kampala, Uganda.</p>
-        <span style={{ display: "inline-flex", gap: "1rem", alignItems: "center" }}>
+        <span style={{ display: "inline-flex", gap: "1rem", alignItems: "center", flexWrap: "wrap" }}>
           <InstallAppButton />
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
           <Link href="/partner/login">Partner login</Link>
           <Link href="/dashboard/login">Staff login</Link>
         </span>

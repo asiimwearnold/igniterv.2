@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { getCars } from "@/lib/cars-store";
 import { getEquipment } from "@/lib/equipment-store";
-import { listingSlug } from "@/lib/slug";
+import { getMechanics } from "@/lib/mechanics-store";
+import { listingSlug, mechanicSlug } from "@/lib/slug";
 
 const BASE = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(
   /\/$/,
@@ -12,7 +13,11 @@ const BASE = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replac
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [cars, equipment] = await Promise.all([getCars(), getEquipment()]);
+  const [cars, equipment, mechanics] = await Promise.all([
+    getCars(),
+    getEquipment(),
+    getMechanics(),
+  ]);
   const now = new Date();
   const staticPaths = [
     "",
@@ -26,6 +31,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/school",
     "/licenses",
     "/contact",
+    "/privacy",
+    "/terms",
   ];
 
   return [
@@ -46,6 +53,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(item.updatedAt),
       changeFrequency: "weekly" as const,
       priority: 0.8,
+    })),
+    ...mechanics.map((mechanic) => ({
+      url: `${BASE}/mechanics/${mechanicSlug(mechanic.name, mechanic.id)}`,
+      lastModified: new Date(mechanic.updatedAt),
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
     })),
   ];
 }

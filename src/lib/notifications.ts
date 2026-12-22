@@ -2,6 +2,7 @@ import nodemailer from "nodemailer";
 import type { Submission } from "./types";
 import { submissionTypeLabels } from "./types";
 import { SITE } from "./site";
+import { formatUGX } from "./pricing";
 
 function isEmailConfigured() {
   return Boolean(process.env.SMTP_HOST && process.env.SMTP_USER);
@@ -49,7 +50,7 @@ export async function sendLeadEmail(submission: Submission) {
     to,
     subject: `🔥 New lead: ${submission.name} — ${submissionTypeLabels[submission.type]}`,
     text,
-    html: `<pre style="font-family:sans-serif;line-height:1.6">${text.replace(/\n/g, "<br>")}</pre>`,
+    html: `<pre style="font-family:sans-serif;line-height:1.6">${escapeHtml(text).replace(/\n/g, "<br>")}</pre>`,
   });
 
   return { sent: true };
@@ -118,5 +119,172 @@ export async function notifyNewLead(submission: Submission) {
     email: email.status === "fulfilled" ? email.value : { sent: false },
     whatsapp:
       whatsapp.status === "fulfilled" ? whatsapp.value : { sent: false },
+  };
+}
+
+// ── Customer-facing emails (order/booking confirmations, payment receipts) ──
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function appUrl(): string {
+  return (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
+}
+
+/**
+ * Send a customer email (confirmation, receipt). Best-effort: returns
+ * `{ sent: false, reason }` when SMTP is not configured or the send fails, so
+ * callers never fail because of email.
+ */
+export async function sendCustomerEmail(input: {
+  to: string;
+  subject: string;
+  text: string;
+}): Promise<{ sent: boolean; reason?: string }> {
+  if (!isEmailConfigured() || !input.to) {
+    return { sent: false, reason: "not_configured" };
+  }
+  try {
+    const transporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST,
+      port: Number(process.env.SMTP_PORT ?? 587),
+      secure: process.env.SMTP_SECURE === "true",
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
+      },
+    });
+    await transporter.sendMail({
+      from: process.env.SMTP_FROM ?? `Ignite RV <${process.env.SMTP_USER}>`,
+      to: input.to,
+      subject: input.subject,
+      text: input.text,
+      html: `<pre style="font-family:sans-serif;line-height:1.6">${escapeHtml(input.text).replace(/\n/g, "<br>")}</pre>`,
+    });
+    return { sent: true };
+  } catch (err) {
+    console.error("[notifications] Customer email failed:", err);
+    return { sent: false, reason: "smtp_error" };
+  }
+}
+
+export function buildOrderConfirmationEmail(input: {
+  name: string;
+  orderRef: string;
+  items: { name: string; quantity: number; lineTotal: number }[];
+  total: number;
+  fulfilment: string;
+  deliveryAddress?: string;
+  paymentRef?: string;
+  paymentAmount?: number;
+  instructions?: string;
+  redirectUrl?: string;
+}): { subject: string; text: string } {
+  const lines = [
+    `Hi ${input.name || "there"},`,
+    ``,
+    `Thanks for your order ${input.orderRef} with Ignite RV.`,
+    ``,
+    ...input.items.map((i) => `- ${i.quantity}× ${i.name} — ${formatUGX(i.lineTotal)}`),
+    `Total: ${formatUGX(input.total)}`,
+    `Fulfilment: ${
+      input.fulfilment === "delivery"
+        ? `Delivery${input.deliveryAddress ? ` to ${input.deliveryAddress}` : ""}`
+        : "Pick up at Nakawa"
+    }`,
+    ``,
+    input.paymentRef
+      ? `Payment reference: ${input.paymentRef} (${formatUGX(
+          input.paymentAmount ?? input.total,
+        )})`
+      : null,
+    input.redirectUrl
+      ? `Pay online: ${input.redirectUrl}`
+      : (input.instructions ?? null),
+    ``,
+    `We'll call you to confirm stock and the final total.`,
+    `Track your order: ${appUrl()}/account?tab=orders`,
+    ``,
+    `Ignite RV · ${SITE.phoneDisplay}`,
+  ].filter((line): line is string => line !== null);
+  return {
+    subject: `Order ${input.orderRef} received — Ignite RV`,
+    text: lines.join("\n"),
+  };
+}
+
+export function buildBookingConfirmationEmail(input: {
+  name: string;
+  ref: string;
+  itemName: string;
+  startDate: string;
+  endDate: string;
+  days: number;
+  total: number;
+  deposit: number;
+  paymentRef?: string;
+  paymentAmount?: number;
+  instructions?: string;
+  redirectUrl?: string;
+}): { subject: string; text: string } {
+  const lines = [
+    `Hi ${input.name || "there"},`,
+    ``,
+    `We've received your booking request ${input.ref} for the ${input.itemName}.`,
+    `Dates: ${input.startDate} to ${input.endDate} (${input.days} day${
+      input.days === 1 ? "" : "s"
+    })`,
+    `Estimated total: ${formatUGX(input.total)}${
+      input.deposit > 0 ? ` + ${formatUGX(input.deposit)} refundable deposit` : ""
+    }`,
+    ``,
+    input.paymentRef
+      ? `Payment reference: ${input.paymentRef} (${formatUGX(
+          input.paymentAmount ?? input.total + input.deposit,
+        )})`
+      : null,
+    input.redirectUrl
+      ? `Pay online: ${input.redirectUrl}`
+      : (input.instructions ?? null),
+    ``,
+    `Our team will confirm availability and payment by phone.`,
+    `Track your booking: ${appUrl()}/account?tab=bookings`,
+    ``,
+    `Ignite RV · ${SITE.phoneDisplay}`,
+  ].filter((line): line is string => line !== null);
+  return {
+    subject: `Booking ${input.ref} received — ${input.itemName}`,
+    text: lines.join("\n"),
+  };
+}
+
+export function buildPaymentReceiptEmail(input: {
+  name: string;
+  ref: string;
+  amount: number;
+  description?: string;
+  entityType: string;
+  entityRef: string;
+}): { subject: string; text: string } {
+  const lines = [
+    `Hi ${input.name || "there"},`,
+    ``,
+    `We've received your payment ${input.ref} of ${formatUGX(input.amount)}.`,
+    input.description ? `For: ${input.description}` : null,
+    `Reference: ${input.entityType} ${input.entityRef}`,
+    ``,
+    `Thank you — your payment is confirmed.`,
+    `View your account: ${appUrl()}/account`,
+    ``,
+    `Ignite RV · ${SITE.phoneDisplay}`,
+  ].filter((line): line is string => line !== null);
+  return {
+    subject: `Payment ${input.ref} received — Ignite RV`,
+    text: lines.join("\n"),
   };
 }

@@ -1,12 +1,16 @@
 import { NextResponse } from "next/server";
 import { registerProvider, toSafeProvider } from "@/lib/providers-store";
 import { setProviderSessionCookie } from "@/lib/provider-auth";
+import { getSessionCustomer } from "@/lib/customer-auth";
 import { addSubmission } from "@/lib/store";
+import { clientKey, rateLimit, tooManyRequests } from "@/lib/rate-limit";
 import { providerKindLabels, providerServiceOptions } from "@/lib/types";
 import { providerRegisterSchema } from "@/lib/validation";
 
 export async function POST(request: Request) {
   try {
+    const gate = rateLimit(`register:partner:${clientKey(request)}`, 10, 10 * 60 * 1000);
+    if (!gate.ok) return tooManyRequests(gate.retryAfterSeconds);
     const body = await request.json();
     const parsed = providerRegisterSchema.safeParse(body);
     if (!parsed.success) {
@@ -25,6 +29,10 @@ export async function POST(request: Request) {
       );
     }
 
+    // Registering while signed in to a customer account links the two so the
+    // reseller portal can appear inside their account.
+    const sessionCustomer = await getSessionCustomer().catch(() => null);
+
     const provider = await registerProvider({
       kind: d.kind,
       businessName: d.businessName,
@@ -36,6 +44,7 @@ export async function POST(request: Request) {
       services: d.services,
       priceFrom: d.priceFrom,
       password: d.password,
+      customerId: sessionCustomer?.id,
     });
 
     await setProviderSessionCookie(provider.id);

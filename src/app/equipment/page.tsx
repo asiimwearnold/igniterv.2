@@ -44,7 +44,7 @@ export default async function EquipmentPage() {
                 with our team at Nakawa.
               </span>
             </div>
-            <Link href="/partners" className="btn-outline">
+            <Link href="/partners?kind=equipment_reseller#partner-apply" className="btn-outline">
               Become a reseller partner ↗
             </Link>
           </div>

@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { promises as fs } from "fs";
-import path from "path";
 import { requireAgent } from "@/lib/auth";
 import { updateCarImage } from "@/lib/cars-store";
+import { saveUpload } from "@/lib/uploads-store";
 import { revalidateListingCaches } from "@/lib/revalidate";
 
 export async function POST(request: Request) {
@@ -27,13 +26,11 @@ export async function POST(request: Request) {
 
     const ext = file.type.split("/")[1] === "jpeg" ? "jpg" : file.type.split("/")[1];
     const filename = `${carId}-${Date.now()}.${ext}`;
-    const uploadDir = path.join(process.cwd(), "public", "uploads", "cars");
-    await fs.mkdir(uploadDir, { recursive: true });
-
     const buffer = Buffer.from(await file.arrayBuffer());
-    await fs.writeFile(path.join(uploadDir, filename), buffer);
 
-    const imageUrl = `/uploads/cars/${filename}`;
+    // Stored outside public/ and served by /api/uploads/[...path] so runtime
+    // uploads work in production without a rebuild.
+    const imageUrl = await saveUpload("cars", filename, buffer);
     const car = await updateCarImage(carId, imageUrl);
     if (!car) {
       return NextResponse.json({ error: "Car not found" }, { status: 404 });

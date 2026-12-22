@@ -2,11 +2,15 @@ import { NextResponse } from "next/server";
 import { addSellRequest } from "@/lib/sell-store";
 import { addSubmission } from "@/lib/store";
 import { getSessionCustomer } from "@/lib/customer-auth";
+import { getProviderByCustomerId } from "@/lib/providers-store";
 import { formatRate, formatUGX } from "@/lib/pricing";
+import { clientKey, rateLimit, tooManyRequests } from "@/lib/rate-limit";
 import { sellRequestSchema } from "@/lib/validation";
 
 export async function POST(request: Request) {
   try {
+    const gate = rateLimit(`form:sell:${clientKey(request)}`, 20, 10 * 60 * 1000);
+    if (!gate.ok) return tooManyRequests(gate.retryAfterSeconds);
     const body = await request.json();
     const parsed = sellRequestSchema.safeParse(body);
     if (!parsed.success) {
@@ -18,6 +22,17 @@ export async function POST(request: Request) {
 
     const d = parsed.data;
     const sessionCustomer = await getSessionCustomer().catch(() => null);
+    // A signed-in approved equipment reseller's part listings are attributed to
+    // their partner account (shows in the reseller portal + earns payouts).
+    const linkedProvider = sessionCustomer
+      ? await getProviderByCustomerId(sessionCustomer.id).catch(() => null)
+      : null;
+    const providerId =
+      d.kind === "equipment" &&
+      linkedProvider?.status === "approved" &&
+      linkedProvider.kind === "equipment_reseller"
+        ? linkedProvider.id
+        : undefined;
     const rentable = d.kind === "car" && Boolean(d.openToRent);
     const record = await addSellRequest({
       kind: d.kind,
@@ -41,10 +56,12 @@ export async function POST(request: Request) {
       dailyRate: rentable ? d.dailyRate : undefined,
       description: d.description || undefined,
       imageUrl: d.imageUrl || undefined,
+      imageUrls: d.imageUrls?.length ? d.imageUrls : undefined,
       sellerName: d.sellerName,
       phone: d.phone,
       email: d.email || sessionCustomer?.email || undefined,
       customerId: sessionCustomer?.id,
+      providerId,
     });
 
     await addSubmission({

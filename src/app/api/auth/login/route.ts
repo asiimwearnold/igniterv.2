@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyAgentLogin } from "@/lib/agents";
 import { setSessionCookie } from "@/lib/auth";
+import { clientKey, rateLimit, tooManyRequests } from "@/lib/rate-limit";
 import { loginSchema } from "@/lib/validation";
 
 export async function POST(request: Request) {
@@ -11,6 +12,13 @@ export async function POST(request: Request) {
     if (!parsed.success) {
       return NextResponse.json({ error: "Invalid request" }, { status: 400 });
     }
+
+    const attempt = rateLimit(
+      `login:staff:${clientKey(request)}:${parsed.data.email.toLowerCase()}`,
+      15,
+      10 * 60 * 1000,
+    );
+    if (!attempt.ok) return tooManyRequests(attempt.retryAfterSeconds);
 
     const agent = await verifyAgentLogin(
       parsed.data.email,

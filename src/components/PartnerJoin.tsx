@@ -47,12 +47,15 @@ const KIND_META: Record<
 
 export default function PartnerJoin({
   initialPartners,
+  initialKind,
 }: {
   /** Server-rendered approved partners so the wall paints immediately. */
   initialPartners?: PublicProvider[];
+  /** Deep link from the directory banners: /partners?kind=driving_instructor */
+  initialKind?: ProviderKind;
 }) {
   const router = useRouter();
-  const [kind, setKind] = useState<ProviderKind>("mechanic");
+  const [kind, setKind] = useState<ProviderKind>(initialKind ?? "mechanic");
   const [services, setServices] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");

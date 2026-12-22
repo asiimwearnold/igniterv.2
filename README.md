@@ -1,238 +1,89 @@
-# igniterv.2 — CarHire & CarShip Platform
+# Ignite RV
 
-> **Unified platform for vehicle rentals, shipping logistics, and mobility management.**  
-> Built for scale. Designed for people.
+Kampala's car marketplace: buy or rent cars, shop parts & accessories, sell or
+host a car, book mechanics, and join the driving school or licence processing —
+with a staff dashboard, partner portal and installable PWA.
 
----
-
-## Table of Contents
-
-- [Overview](#overview)
-- [Architecture](#architecture)
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Getting Started](#getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Environment Variables](#environment-variables)
-  - [Installation](#installation)
-  - [Running Locally](#running-locally)
-- [Database Migrations](#database-migrations)
-- [Development Workflow](#development-workflow)
-- [Roadmap](#roadmap)
-- [Security & Access](#security--access)
-- [License](#license)
-
----
-
-## Overview
-
-**igniterv.2** is a private, full-stack mobility platform that combines car hire and vehicle shipping into a single, seamless experience. It serves customers, fleet operators, and logistics teams through a unified web and mobile interface — with a shared backend powering every interaction.
-
-Whether you're booking a vehicle, scheduling a cross-country shipment, or managing a carrier fleet, igniterv.2 handles it end-to-end.
-
----
-
-## Architecture
-
-The platform follows a **shared backend** model — one API layer serves both the web and mobile clients, ensuring consistency in business logic, authentication, and data.
-
-```
-┌─────────────────────────────────────────────────────┐
-│                    Clients                           │
-│   Web (Next.js + TypeScript)  │  Mobile (React Native) │
-└────────────────┬────────────────────────┬────────────┘
-                 │                        │
-                 ▼                        ▼
-┌─────────────────────────────────────────────────────┐
-│              Shared Backend API                      │
-│          Node.js + Express (Django optional)         │
-│  Auth · Booking · Shipping · Tracking · Fleet Mgmt  │
-└────────────────────────────┬────────────────────────┘
-                             │
-          ┌──────────────────┼──────────────────┐
-          ▼                  ▼                  ▼
-    PostgreSQL /       Google Maps API     Stripe / PayPal
-      MongoDB          Logistics APIs      Push Notifications
-```
-
-**Deployment:** Docker · Kubernetes · CI/CD pipelines
-
----
+Built with **Next.js 16 (App Router)**, React 19, TypeScript and plain CSS.
+Persistence is JSON files under `data/` plus uploads under `uploads/` (no
+external database) — this runs as a single Node instance; see
+[`docs/deploy-runbook.md`](docs/deploy-runbook.md).
 
 ## Features
 
-### 🚗 Car Hire
-- Full vehicle catalog with availability and pricing
-- Booking management and GPS integration
-- Fleet administration dashboard
+- **Storefront** — marketplace (buy), rentals, equipment/parts store with
+  fitment filters, mechanics directory, host plans, school, licences, services,
+  contact, compare, cart and checkout.
+- **Customer account (`/account`)** — orders, enquiries, rentals, service
+  bookings, school, licence, sell requests, host applications, saved items,
+  reviews and profile; card payments or pay-on-collection with a payment
+  reference; cancel pending rentals.
+- **Staff dashboard (`/dashboard`)** — role-guarded (admin / sales / ops): leads
+  tickets, orders, payments, payouts, bookings, sell requests (inspection gate),
+  hosts, partners, mechanics, inventory (cars + equipment), licences, agents,
+  audit log and in-app notifications bell.
+- **Partner portal (`/partner`)** — mechanic/reseller/instructor profiles; for
+  equipment resellers: listings (submit/edit/unpublish), orders and payout
+  statements; phone hub layout.
+- **Payments** — provider-agnostic (`manual` by default, Stripe when keys are
+  set): payments, refunds, webhook route, vendor payout ledger (T+2 business
+  days).
+- **PWA / mobile** — manifest, service worker, offline page, install prompt;
+  phone layouts for marketplace, listing detail, sell flow, account, cart,
+  checkout, compare, login/register, partner portal and dashboard data tables.
 
-### 🚢 Car Shipping
-- Instant shipping quote generation
-- Shipment scheduling and real-time tracking
-- Carrier management and dispatch dashboard
-
-### 🌐 Web Application (Next.js)
-- SEO-optimised public-facing site
-- Customer support chat integration
-- Booking and account management portal
-
-### 📱 Mobile App (React Native)
-- Cross-platform support (iOS & Android)
-- Live shipment tracking with map view
-- Push notifications for booking and delivery updates
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Web Frontend | Next.js, TypeScript, TailwindCSS |
-| Mobile App | React Native (iOS + Android) |
-| Backend API | Node.js, Express · Django (optional) |
-| Database | PostgreSQL / MongoDB |
-| Payments | Stripe, PayPal |
-| Maps & Location | Google Maps API |
-| Logistics | Third-party Logistics APIs |
-| Infrastructure | Docker, Kubernetes, CI/CD |
-
----
-
-## Getting Started
-
-### Prerequisites
-
-Ensure the following are installed before setting up the project:
-
-- **Node.js** v18+
-- **Yarn** or npm
-- **PostgreSQL** or **MongoDB** (running locally or via Docker)
-- **Docker** *(optional — recommended for containerised setup)*
-- **React Native CLI** + Android Studio / Xcode *(for mobile builds)*
-
----
-
-### Environment Variables
-
-Create a `.env` file in the `/backend` directory and populate the following values:
-
-```env
-# Database
-DATABASE_URL=postgres://user:password@localhost:5432/carhire
-
-# Auth
-JWT_SECRET=your-jwt-secret
-
-# Payments
-STRIPE_KEY=your-stripe-key
-
-# Maps
-MAPS_API_KEY=your-google-maps-key
-```
-
-> ⚠️ Never commit `.env` files to version control. Use `.env.example` as a reference template.
-
----
-
-### Installation
-
-**1. Clone the repository**
+## Quick start
 
 ```bash
-git clone <private-repo-url>
-cd carhire-carship
+npm install
+cp .env.example .env.local     # fill in AUTH_SECRET etc. (see the file)
+npm run dev                    # http://localhost:3000
 ```
 
-**2. Install dependencies**
-
-Web frontend:
-```bash
-cd frontend
-yarn install
-```
-
-Mobile app:
-```bash
-cd mobile
-yarn install
-```
-
-Backend:
-```bash
-cd backend
-yarn install
-```
-
----
-
-### Running Locally
-
-Start each service in a separate terminal:
+Production-style run:
 
 ```bash
-# Backend API — http://localhost:4000
-cd backend && yarn dev
-
-# Web frontend — http://localhost:3000
-cd frontend && yarn dev
-
-# Mobile app — connects to backend at http://localhost:4000/api
-cd mobile && yarn start
+npm run build
+npm run start -- -p 3000
 ```
 
----
-
-## Database Migrations
-
-Run migrations after initial setup or when schema changes are pulled:
+QA test accounts + demo data (never on production):
 
 ```bash
-cd backend
-yarn migrate
+npm run seed:test-accounts     # password for every @test.igniterv.co.ug account: IgniteTest2026!
 ```
 
----
+## Scripts
 
-## Development Workflow
+| Script | Purpose |
+| --- | --- |
+| `dev` / `dev:https` | Next dev server (HTTPS for phone testing on the LAN) |
+| `build` / `start` | Production build / single-instance server |
+| `typecheck`, `lint` | `tsc --noEmit`, ESLint |
+| `seed:test-accounts` | Seed/reset QA accounts + demo records (`--clean` removes them) |
+| `reset-password` | Reset a staff password (`npm run reset-password -- email [pw]`) |
+| `backup` | Copy `data/` + `uploads/` to `backups/<timestamp>/` |
+| `smoke:sidebar` | Public pages smoke (136 checks) |
+| `smoke:payments`, `smoke:reseller`, `smoke:stock` | Flow smokes: payments, reseller/payouts, stock + booking payments |
+| `smoke:compare`, `smoke:pwa`, `smoke:mobile` | Browser smoke tests (headless Chrome via CDP) |
 
-| Convention | Standard |
-|---|---|
-| **Branch naming** | `feature/`, `fix/`, `release/` |
-| **Commit messages** | [Conventional Commits](https://www.conventionalcommits.org/) |
-| **Pull requests** | Require at least **one reviewer approval** before merge |
-| **Code style** | Enforced via ESLint + Prettier (configs in repo root) |
+Smoke scripts run against a running server (`SMOKE_BASE`, default
+`http://localhost:3011`). CI (`.github/workflows/ci.yml`) builds, seeds and runs
+the suites on every push.
 
----
+## Environment
 
-## Roadmap
+All configuration is environment variables — documented with comments in
+[`.env.example`](.env.example): `NEXT_PUBLIC_APP_URL`, `AUTH_SECRET` (required),
+first-boot admin (`ADMIN_BOOTSTRAP_*`), SMTP + WhatsApp alerts, payments
+(`PAYMENTS_PROVIDER`, `STRIPE_*`), commission (`EQUIPMENT_COMMISSION_PCT`) and
+Android TWA asset links. See the runbook for the full checklist.
 
-- [x] MVP — Car hire booking + shipping quote generation
-- [x] Shared backend API for web and mobile
-- [ ] Mobile app with live shipment tracking
-- [ ] Loyalty programme and referral system
-- [ ] AI-powered customer support chatbot
-- [ ] Multi-language support for global markets
-- [ ] Advanced analytics dashboard for fleet operators
+## Documentation
 
----
-
-## Security & Access
-
-This repository is **private** and intended for authorised team members only.
-
-- Access is managed via role-based permissions on the version control platform
-- All sensitive configeration must be stored in environment variables — never hardcoded
-- Follow internal documentation for deployment, testing, and production releases
-- Report security issues directly to the platform team — do not open public issues
-
----
-
-## License
-
-**Proprietary — All Rights Reserved.**
-
-Unauthorised use, reproduction, distribution, or modification of this software is strictly prohibited. See internal legal documentation for full terms.
-
----
-
-*Built with purpose. Engineered for growth.*
+- [`docs/deploy-runbook.md`](docs/deploy-runbook.md) — deploy, env, backups,
+  verification, rollback, security checklist
+- [`docs/v1.0-user-flows-audit-and-plan.md`](docs/v1.0-user-flows-audit-and-plan.md)
+  — flow audit, v1.0 plan and execution log
+- [`docs/pwa-mobile.md`](docs/pwa-mobile.md) — PWA install + phone app shell
+- [`docs/android-app-plan.md`](docs/android-app-plan.md) — Android TWA plan

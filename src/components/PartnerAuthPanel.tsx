@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { invalidateClientCache } from "@/lib/client-cache";
+import { safeNextPath } from "@/lib/safe-next";
 
 export default function PartnerAuthPanel() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get("next") || "/partner";
+  const next = safeNextPath(searchParams.get("next"), "/partner") ?? "/partner";
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 

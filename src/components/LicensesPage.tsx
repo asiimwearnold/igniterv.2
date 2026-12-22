@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useState } from "react";
 import {
   IconCheck,
@@ -181,7 +182,18 @@ export default function LicensesPage() {
                 Fill in your details and an agent will call you within 24 hours to guide you through the next steps.
               </p>
               {toast && (
-                <FormToast type={toast.type} message={toast.message} onDismiss={() => setToast(null)} />
+                <FormToast
+                  type={toast.type}
+                  message={toast.message}
+                  onDismiss={() => setToast(null)}
+                  action={
+                    toast.type === "success" && !customer && trackingId ? (
+                      <Link href="/register?intent=license">
+                        Create an account to track this application ↗
+                      </Link>
+                    ) : undefined
+                  }
+                />
               )}
               {trackingId && (
                 <div className="license-tracking-box">

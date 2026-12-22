@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   addMechanicBooking,
+  getMechanicBookings,
   getMechanicById,
   getMechanics,
 } from "@/lib/mechanics-store";
@@ -9,6 +10,39 @@ import { getSessionCustomer } from "@/lib/customer-auth";
 import { serviceLocationLabels } from "@/lib/types";
 import { formatUGX } from "@/lib/pricing";
 import { mechanicBookingSchema } from "@/lib/validation";
+
+/**
+ * The signed-in customer's own mechanic bookings (most recent first, limited
+ * to the fields the booking form uses to prefill the last vehicle).
+ */
+export async function GET() {
+  try {
+    const customer = await getSessionCustomer().catch(() => null);
+    if (!customer) {
+      return NextResponse.json(
+        { error: "Sign in to see your bookings." },
+        { status: 401 },
+      );
+    }
+    const all = await getMechanicBookings();
+    const bookings = all
+      .filter((b) => b.customerId === customer.id)
+      .slice(0, 5)
+      .map((b) => ({
+        id: b.id,
+        mechanicId: b.mechanicId,
+        mechanicName: b.mechanicName,
+        vehicle: b.vehicle,
+        serviceType: b.serviceType,
+        preferredDate: b.preferredDate,
+        status: b.status,
+      }));
+    return NextResponse.json({ bookings });
+  } catch (err) {
+    console.error("[mechanics] Failed to read customer bookings:", err);
+    return NextResponse.json({ error: "Server error" }, { status: 500 });
+  }
+}
 
 export async function POST(request: Request) {
   try {

@@ -39,3 +39,8 @@ jobs:
           npm run smoke:compare
           npm run smoke:pwa
           npm run smoke:mobile
+      - name: Smoke — payments, reseller dashboard & payouts
+        run: |
+          npm run smoke:payments
+          npm run smoke:reseller
+          npm run smoke:stock

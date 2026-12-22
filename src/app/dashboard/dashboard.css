@@ -787,25 +787,25 @@ tr.row--mine td {
   justify-content: center;
 }
 
+/* Both are portalled to <body> and positioned from the bell's rect in
+   NotificationBell.tsx, so the panel sits above every dashboard layer
+   (sidebar, sticky header, car modal). */
 .notif__overlay {
   position: fixed;
   inset: 0;
-  z-index: 290;
+  z-index: 900;
   background: transparent;
 }
 
 .notif__panel {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 8px);
-  width: min(360px, calc(100vw - 2rem));
-  max-height: 420px;
+  position: fixed;
   overflow-y: auto;
   background: #151515;
   border: 1px solid #2a2a2a;
   border-radius: 12px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
-  z-index: 300;
+  z-index: 901;
+  outline: none;
 }
 
 .notif__head {
@@ -1268,6 +1268,162 @@ tr.row--mine td {
   .dashboard-table-wrap {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* ── Call + WhatsApp contact actions (staff → customer) ── */
+.phone-contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.phone-contact__wa {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(37, 211, 102, 0.4);
+  color: #4cd985;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.phone-contact__wa:hover {
+  background: rgba(37, 211, 102, 0.12);
+}
+
+/* ── Inventory search (cars + equipment panels) ── */
+.dashboard-search {
+  margin-bottom: 1rem;
+}
+
+.dashboard-search input {
+  width: 100%;
+  max-width: 420px;
+  min-height: 42px;
+  padding: 0.55rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid #2a2a2a;
+  background: #141414;
+  color: var(--off-white);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.dashboard-search input:focus {
+  outline: none;
+  border-color: #e8440a;
+  box-shadow: 0 0 0 3px rgba(232, 68, 10, 0.18);
+}
+
+/* ═══════════════════════════════════════════════════════
+   PHONE: DATA TABLES → STACKED CARDS
+   DashboardPhoneTables copies each column header onto its
+   body cells as data-label; these rules render each row as
+   a card instead of a sideways-scrolling table.
+   ═══════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .dashboard-table-wrap {
+    overflow: visible;
+    border: none;
+    border-radius: 0;
+  }
+
+  .dashboard-table {
+    display: block;
+    width: 100%;
+    font-size: 0.85rem;
+  }
+
+  .dashboard-table thead {
+    display: none;
+  }
+
+  .dashboard-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .dashboard-table tbody tr {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.8rem 0.85rem;
+    background: #141414;
+    border: 1px solid #232323;
+    border-radius: 12px;
+  }
+
+  .dashboard-table tbody tr:hover td,
+  .dashboard-table tr:hover td {
+    background: transparent;
+  }
+
+  .dashboard-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.18rem 0;
+    border: none;
+    font-size: 0.84rem;
+    max-width: none;
+    text-align: right;
+  }
+
+  .dashboard-table tbody td > * {
+    min-width: 0;
+  }
+
+  .dashboard-table tbody td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    max-width: 44%;
+    text-align: left;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #7d7d7d;
+  }
+
+  /* The first cell is the card heading (date + reference, or the name). */
+  .dashboard-table tbody td:first-child {
+    display: block;
+    text-align: left;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--off-white);
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.1rem;
+    border-bottom: 1px solid #1f1f1f;
+  }
+
+  .dashboard-table tbody td:first-child::before {
+    display: none;
+  }
+
+  .dashboard-table tbody td:first-child > div {
+    font-weight: 400;
+  }
+
+  /* Controls inside a card cell stay comfortably tappable. */
+  .dashboard-table .status-select,
+  .dashboard-table .upload-btn,
+  .dashboard-table .filter-btn,
+  .dashboard-table .dashboard-logout {
+    min-height: 38px;
+  }
+
+  .phone-contact {
+    justify-content: flex-end;
   }
 }
 

@@ -188,6 +188,7 @@ export default function MechanicsPanel() {
       name: String(data.get("name") || "").trim(),
       garage: String(data.get("garage") || "").trim(),
       specialty: String(data.get("specialty") || "").trim(),
+      bio: String(data.get("bio") || "").trim() || undefined,
       services,
       location: String(data.get("location") || "").trim(),
       rating: Math.min(5, Math.max(0, Number(data.get("rating") || 0))),
@@ -599,6 +600,16 @@ export default function MechanicsPanel() {
                   <label className="cars-edit-field">
                     <span>Specialty</span>
                     <input name="specialty" defaultValue={editing.specialty ?? ""} placeholder="e.g. Toyota & Subaru specialists" required minLength={2} />
+                  </label>
+                  <label className="cars-edit-field cars-edit-field--full">
+                    <span>About (shown on the mechanic profile)</span>
+                    <textarea
+                      name="bio"
+                      rows={2}
+                      defaultValue={editing.bio ?? ""}
+                      maxLength={600}
+                      placeholder="Short description of the garage, what it handles and how it works."
+                    />
                   </label>
                   <label className="cars-edit-field">
                     <span>Location</span>

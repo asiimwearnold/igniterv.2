@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -9,8 +10,10 @@ import {
   IconTool,
   IconUser,
 } from "@tabler/icons-react";
+import { classifyRoute, type TabKey } from "@/lib/app-shell";
+import { useScreenOverride } from "@/components/shell/screen-store";
 
-const tabs = [
+const tabs: { key: TabKey; href: string; label: string; icon: typeof IconLayoutGrid }[] = [
   { key: "shop", href: "/marketplace", label: "Shop", icon: IconLayoutGrid },
   { key: "rent", href: "/rent", label: "Rent", icon: IconKey },
   { key: "parts", href: "/equipment", label: "Parts", icon: IconTool },
@@ -18,32 +21,30 @@ const tabs = [
   { key: "account", href: "/account", label: "Account", icon: IconUser },
 ];
 
-/** Bottom app navigation for phones (shown under 768px via mobile.css). */
+/**
+ * Bottom tab bar for phones (shown under 768px via mobile.css). Only the five
+ * tab roots show it — every other screen is a pushed screen with an AppBar.
+ */
 export default function MobileTabBar() {
   const pathname = usePathname() ?? "/";
+  const route = classifyRoute(pathname);
+  const override = useScreenOverride();
 
-  // The staff dashboard has its own navigation. Public partner pages
-  // (/partners, /partner/login) and the partner portal (which renders inside
-  // SiteLayout) keep the bottom tab bar like every other site page.
-  if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) {
-    return null;
-  }
+  // Flows that hide the tab bar (e.g. Sell steps 2+) also drop its reserved
+  // body padding.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (override?.hideTabBar) root.dataset.override = "no-tabbar";
+    else delete root.dataset.override;
+    return () => {
+      delete root.dataset.override;
+    };
+  }, [override]);
 
-  const activeKey =
-    pathname.startsWith("/marketplace") || pathname.startsWith("/listings")
-      ? "shop"
-      : pathname.startsWith("/rent")
-        ? "rent"
-        : pathname.startsWith("/equipment")
-          ? "parts"
-          : pathname.startsWith("/sell")
-            ? "sell"
-            : pathname.startsWith("/account") ||
-                pathname.startsWith("/garage") ||
-                pathname.startsWith("/login") ||
-                pathname.startsWith("/register")
-              ? "account"
-              : "";
+  if (override?.hideTabBar) return null;
+  if (route.kind !== "tab-root" || !route.tab) return null;
+
+  const activeKey = route.tab;
 
   return (
     <div className="mobile-tabbar" role="navigation" aria-label="Primary">

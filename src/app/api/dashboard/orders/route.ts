@@ -2,7 +2,12 @@ import { NextResponse } from "next/server";
 import { requireAgent, requireOps } from "@/lib/auth";
 import { apiError } from "@/lib/api";
 import { logAudit } from "@/lib/audit";
-import { getOrders, updateOrderStatus } from "@/lib/orders-store";
+import { restoreEquipmentStock } from "@/lib/equipment-store";
+import { getOrderById, getOrders, updateOrderStatus } from "@/lib/orders-store";
+import { getPaymentForEntity } from "@/lib/payments-store";
+import { applyPaymentEvent } from "@/lib/payments-service";
+import { ensurePayoutsForCompletedOrder } from "@/lib/payouts-store";
+import { revalidateListingCaches } from "@/lib/revalidate";
 import { syncTicket, ticketStatusForOrder } from "@/lib/tickets";
 import { orderStatusSchema } from "@/lib/validation";
 
@@ -27,6 +32,10 @@ export async function PATCH(request: Request) {
     if (!parsed.success) {
       return NextResponse.json({ error: "Invalid request" }, { status: 400 });
     }
+    const existing = await getOrderById(parsed.data.id);
+    if (!existing) {
+      return NextResponse.json({ error: "Order not found" }, { status: 404 });
+    }
     const updated = await updateOrderStatus(parsed.data.id, parsed.data.status);
     if (!updated) {
       return NextResponse.json({ error: "Order not found" }, { status: 404 });
@@ -38,7 +47,40 @@ export async function PATCH(request: Request) {
       `Order status: ${updated.status}`,
     );
     await logAudit(agent, `order.${updated.status}`, "order", updated.id);
-    return NextResponse.json(updated);
+
+    let result = updated;
+
+    // Cancelling an order puts the reserved stock back and expires an unpaid
+    // payment so the ticket, stock and payment states stay in step.
+    if (updated.status === "cancelled" && existing.status !== "cancelled") {
+      const lines = updated.items
+        .filter((item) => item.kind === "equipment")
+        .map((item) => ({ listingId: item.listingId, quantity: item.quantity }));
+      if (lines.length > 0) {
+        await restoreEquipmentStock(lines).catch((err) =>
+          console.error("[orders] Stock restore failed:", err),
+        );
+        revalidateListingCaches();
+      }
+      const payment = await getPaymentForEntity("order", updated.id);
+      if (payment && payment.status === "pending") {
+        await applyPaymentEvent({ type: "expired", paymentId: payment.id }, agent);
+        result = (await getOrderById(updated.id)) ?? updated;
+      }
+    }
+
+    // Completed orders create the vendor payout lines (reseller items only).
+    if (updated.status === "completed") {
+      const payouts = await ensurePayoutsForCompletedOrder(updated);
+      for (const payout of payouts) {
+        await logAudit(agent, "payout.created", "payout", payout.id, {
+          orderId: payout.orderId,
+          providerId: payout.providerId,
+          net: String(payout.net),
+        });
+      }
+    }
+    return NextResponse.json(result);
   } catch (e) {
     return apiError(e);
   }

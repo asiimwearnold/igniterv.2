@@ -8,6 +8,7 @@ import {
   upsertMechanic,
 } from "@/lib/mechanics-store";
 import { mechanicSchema } from "@/lib/validation";
+import { revalidateProviderCaches } from "@/lib/revalidate";
 
 export async function GET() {
   try {
@@ -36,6 +37,7 @@ export async function POST(request: Request) {
       featured: parsed.data.featured ?? false,
     });
     await logAudit(agent, "mechanic.save", "mechanic", item.id, { garage: item.garage });
+    revalidateProviderCaches();
     return NextResponse.json(item, { status: 201 });
   } catch (e) {
     return apiError(e);
@@ -51,6 +53,7 @@ export async function DELETE(request: Request) {
     const ok = await deleteMechanic(id);
     if (!ok) return NextResponse.json({ error: "Not found" }, { status: 404 });
     await logAudit(agent, "mechanic.delete", "mechanic", id);
+    revalidateProviderCaches();
     return NextResponse.json({ success: true });
   } catch (e) {
     return apiError(e);

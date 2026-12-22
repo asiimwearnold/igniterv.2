@@ -11,6 +11,8 @@ import { listingHref } from "@/lib/slug";
 import { equipmentFitment, formatImportDate } from "@/lib/equipment";
 import { fetchJsonCached } from "@/lib/client-cache";
 import { useCompare } from "@/context/CompareContext";
+import { useIsPhone } from "@/hooks/useIsPhone";
+import ActionBar from "./shell/ActionBar";
 
 type CompareListing = {
   id: string;
@@ -39,6 +41,7 @@ const CAR_LABELS: Record<string, string> = {
 
 export default function CompareView() {
   const searchParams = useSearchParams();
+  const isPhone = useIsPhone();
   const {
     items: savedItems,
     ready: savedReady,
@@ -199,6 +202,64 @@ export default function CompareView() {
     { label: "Specs", render: (i) => i.specs.join(", ") },
     { label: "Details", render: (i) => i.subtitle },
   ];
+
+  // Phone: one stackable card per listing with the same comparison rows (the
+  // wide table needs horizontal scrolling). Side-by-side stays on desktop.
+  if (isPhone) {
+    return (
+      <div className="compare-phone">
+        <div className="compare-head">
+          <span>
+            Comparing <strong>{items.length}</strong> of 4 listings
+          </span>
+          <div className="compare-head__actions">
+            <button type="button" className="compare-bar__clear" onClick={clearAll}>
+              Clear all
+            </button>
+          </div>
+        </div>
+        {items.map((item) => (
+          <article key={item.id} className="compare-phone-card">
+            <div className="compare-phone-card__head">
+              <Link href={item.href} className="compare-phone-card__img">
+                <Image src={item.imageUrl} alt={item.name} fill sizes="84px" />
+              </Link>
+              <div className="compare-phone-card__title">
+                <Link href={item.href} className="compare-phone-card__name">
+                  {item.name}
+                </Link>
+                <strong className="mp-card__price">{item.price}</strong>
+              </div>
+              <button
+                type="button"
+                className="compare-remove compare-phone-card__remove"
+                aria-label={`Remove ${item.name} from compare`}
+                onClick={() => removeItem(item.id)}
+              >
+                ✕
+              </button>
+            </div>
+            <dl className="compare-phone-card__rows">
+              {rows.map((row) => (
+                <div key={row.label} className="compare-phone-card__row">
+                  <dt>{row.label}</dt>
+                  <dd>{row.render(item)}</dd>
+                </div>
+              ))}
+            </dl>
+            <Link href={item.href} className="btn-outline compare-phone-card__cta">
+              View details
+            </Link>
+          </article>
+        ))}
+        <ActionBar label="Compare actions">
+          <Link href="/marketplace" className="btn-primary">
+            + Add more listings
+          </Link>
+        </ActionBar>
+      </div>
+    );
+  }
 
   return (
     <>

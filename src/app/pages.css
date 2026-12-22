@@ -4,18 +4,18 @@
 ═══════════════════════════════════════════════════════ */
 
 /* ── Nav active state ── */
-nav ul li {
+.site-nav ul li {
   position: relative;
 }
 
-nav ul li a {
+.site-nav ul li a {
   position: relative;
   padding: 0.5rem 0;
   display: inline-block;
   transition: color 0.25s ease;
 }
 
-nav ul li a::after {
+.site-nav ul li a::after {
   content: "";
   position: absolute;
   bottom: 0;
@@ -29,8 +29,8 @@ nav ul li a::after {
   box-shadow: 0 0 8px rgba(232, 68, 10, 0.4);
 }
 
-nav ul li a:hover::after,
-nav ul li a.nav-link--active::after {
+.site-nav ul li a:hover::after,
+.site-nav ul li a.nav-link--active::after {
   transform: scaleX(1);
   transform-origin: left;
 }
@@ -2122,4 +2122,54 @@ textarea:hover:not(:focus) {
 
 .logo:hover {
   opacity: 0.85;
+}
+
+/* ── Legal pages (privacy / terms) ── */
+.legal-card {
+  background: var(--card-bg);
+  border: 1px solid #222;
+  border-radius: 12px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 820px;
+}
+
+.legal-card h2 {
+  font-family: var(--font-bebas), "Bebas Neue", sans-serif;
+  font-size: 1.35rem;
+  letter-spacing: 0.03em;
+  color: var(--off-white);
+  margin-bottom: 0.5rem;
+}
+
+.legal-card p,
+.legal-card li {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: #b5b5b5;
+}
+
+.legal-card ul {
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+
+.legal-card strong {
+  color: var(--off-white);
+}
+
+.legal-card a {
+  color: var(--fire);
+}
+
+@media (max-width: 768px) {
+  .legal-card {
+    padding: 1rem;
+    gap: 1.2rem;
+  }
 }

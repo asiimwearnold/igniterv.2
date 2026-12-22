@@ -4,10 +4,13 @@ import { addSubmission } from "@/lib/store";
 import { getSessionCustomer } from "@/lib/customer-auth";
 import { getPlan } from "@/data/rental-plans";
 import { formatRate, formatUGX } from "@/lib/pricing";
+import { clientKey, rateLimit, tooManyRequests } from "@/lib/rate-limit";
 import { hostApplicationSchema } from "@/lib/validation";
 
 export async function POST(request: Request) {
   try {
+    const gate = rateLimit(`form:host_apply:${clientKey(request)}`, 20, 10 * 60 * 1000);
+    if (!gate.ok) return tooManyRequests(gate.retryAfterSeconds);
     const body = await request.json();
     const parsed = hostApplicationSchema.safeParse(body);
     if (!parsed.success) {

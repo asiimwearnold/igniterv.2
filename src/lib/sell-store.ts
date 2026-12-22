@@ -86,3 +86,20 @@ export async function deleteSellRequest(id: string): Promise<boolean> {
   await writeSellRequests(data);
   return true;
 }
+
+/** Edit the mutable commercial fields of a request (reseller portal). */
+export async function updateSellRequestDetails(
+  id: string,
+  patch: Partial<Pick<SellRequest, "priceValue" | "price" | "stock" | "description">>,
+): Promise<SellRequest | null> {
+  const data = await ensureSellRequests();
+  const index = data.sellRequests.findIndex((r) => r.id === id);
+  if (index === -1) return null;
+  data.sellRequests[index] = {
+    ...data.sellRequests[index],
+    ...patch,
+    updatedAt: new Date().toISOString(),
+  };
+  await writeSellRequests(data);
+  return data.sellRequests[index];
+}

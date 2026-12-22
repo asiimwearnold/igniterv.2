@@ -24,5 +24,6 @@ export function revalidateProviderCaches() {
   revalidatePath("/api/partners");
   revalidatePath("/api/mechanics");
   revalidatePath("/mechanics");
+  revalidatePath("/mechanics/[slug]", "page");
   revalidatePath("/partners");
 }

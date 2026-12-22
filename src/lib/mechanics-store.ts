@@ -21,6 +21,7 @@ const DEFAULT_MECHANICS: Mechanic[] = [
     name: "Patrick Ssemakula",
     garage: "Ssemakula Auto Works",
     specialty: "Toyota, Subaru & Mazda specialists",
+    bio: "Workshop in Nakawa Industrial Area focused on Toyota, Subaru and Mazda — routine servicing, engine diagnostics, brakes and suspension, and AC work.",
     services: [
       "Full service & oil change",
       "Diagnostics & inspection",
@@ -43,6 +44,7 @@ const DEFAULT_MECHANICS: Mechanic[] = [
     name: "Grace Atim",
     garage: "Kirumira Auto Clinic",
     specialty: "Engine diagnostics & auto electrical",
+    bio: "Auto clinic on Kira Road, Bukoto specialising in engine diagnostics and auto electrical work, alongside routine servicing, cooling and AC repairs.",
     services: [
       "Diagnostics & inspection",
       "Electrical & battery",
@@ -64,6 +66,7 @@ const DEFAULT_MECHANICS: Mechanic[] = [
     name: "Moses Okello",
     garage: "Kololo Tyre & Alignment Bay",
     specialty: "Tyres, alignment & suspension",
+    bio: "Tyre and alignment bay on Acacia Avenue, Kololo. Tyres, balancing, alignment and suspension checks, plus car wash and detailing.",
     services: [
       "Tyres & wheel alignment",
       "Brakes & suspension",
@@ -83,6 +86,7 @@ const DEFAULT_MECHANICS: Mechanic[] = [
     name: "Ibrahim Kato",
     garage: "Muyenga Mobile Mechanics",
     specialty: "Mobile service — we come to you",
+    bio: "Mobile mechanic covering Muyenga and nearby neighbourhoods — we come to you for servicing, diagnostics, electrical checks and brakes.",
     services: [
       "Full service & oil change",
       "Diagnostics & inspection",
@@ -103,6 +107,7 @@ const DEFAULT_MECHANICS: Mechanic[] = [
     name: "Sarah Nabukenya",
     garage: "Nansana Body & Paint",
     specialty: "Bodywork, paint & panel beating",
+    bio: "Body and paint shop on Hoima Road, Nansana handling panel beating, respray, dent removal and detailing.",
     services: ["Bodywork & paint", "Car wash & detailing"],
     location: "Nansana, Hoima Road",
     rating: 4.6,

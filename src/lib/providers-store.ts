@@ -65,6 +65,14 @@ export async function getProviderByEmail(email: string): Promise<ProviderAccount
   return data.providers.find((p) => p.email.toLowerCase() === normalized) ?? null;
 }
 
+/** The partner account linked to a signed-in customer (reseller attribution). */
+export async function getProviderByCustomerId(
+  customerId: string,
+): Promise<ProviderAccount | null> {
+  const data = await readJson(FILE, empty);
+  return data.providers.find((p) => p.customerId === customerId) ?? null;
+}
+
 export async function getApprovedProviders(): Promise<PublicProvider[]> {
   const providers = await getProviders();
   return providers
@@ -83,6 +91,8 @@ export async function registerProvider(input: {
   services: string[];
   priceFrom?: number;
   password: string;
+  /** Signed-in customer creating this partner account (links the two). */
+  customerId?: string;
 }): Promise<ProviderAccount> {
   const email = input.email.trim().toLowerCase();
   const now = new Date().toISOString();
@@ -108,6 +118,7 @@ export async function registerProvider(input: {
       priceFrom: input.priceFrom,
       passwordHash,
       status: "pending",
+      customerId: input.customerId,
       createdAt: now,
       updatedAt: now,
     };

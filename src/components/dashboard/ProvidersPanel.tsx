@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import PhoneContact from "./PhoneContact";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { SafeProvider } from "@/lib/providers-store";
 import {
@@ -154,8 +155,7 @@ export default function ProvidersPanel() {
                   <td>
                     <strong>{p.businessName}</strong>
                     <div style={{ color: "#888", fontSize: "0.8rem" }}>
-                      {p.contactName} ·{" "}
-                      <a href={`tel:${p.phone.replace(/\s/g, "")}`}>{p.phone}</a>
+                      {p.contactName} · <PhoneContact phone={p.phone} name={p.contactName} />
                     </div>
                     <div style={{ color: "#888", fontSize: "0.8rem" }}>
                       <a href={`mailto:${p.email}`}>{p.email}</a>

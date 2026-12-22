@@ -4,6 +4,8 @@ import { toPublicCustomer } from "@/lib/customers-store";
 import { getBookings } from "@/lib/bookings-store";
 import { getMechanicBookings } from "@/lib/mechanics-store";
 import { getOrdersByCustomer } from "@/lib/orders-store";
+import { getPaymentsByCustomer, toPublicPayment } from "@/lib/payments-store";
+import { getProviderByCustomerId } from "@/lib/providers-store";
 import { getSavedListings, getSavedSearches } from "@/lib/account-store";
 import { getReviews } from "@/lib/reviews-store";
 import { getCarById } from "@/lib/cars-store";
@@ -37,6 +39,7 @@ export async function GET() {
       allLicenses,
       allSellRequests,
       allHostApplications,
+      payments,
     ] = await Promise.all([
       getBookings(),
       getMechanicBookings(),
@@ -48,6 +51,7 @@ export async function GET() {
       getLicenseApplications(),
       getSellRequests(),
       getHostApplications(),
+      getPaymentsByCustomer(customer.id),
     ]);
 
     const mine = (record: { customerId?: string; email?: string; phone?: string }) =>
@@ -61,7 +65,12 @@ export async function GET() {
       (s) => s.type === "enrollment" || s.type === "license_help",
     );
     const inquiries = mySubmissions.filter((s) => INQUIRY_TYPES.has(s.type));
-    const licenseApplications = allLicenses.filter(mine);
+    // The NIN never leaves the server through the account API — staff see it
+    // in the dashboard; the customer only sees that one is on file.
+    const licenseApplications = allLicenses.filter(mine).map((app) => {
+      const { nationalId, ...safe } = app;
+      return { ...safe, nationalIdOnFile: Boolean(nationalId) };
+    });
     const sellRequests = allSellRequests.filter(mine);
     const hostApplications = allHostApplications.filter(mine);
 
@@ -86,9 +95,20 @@ export async function GET() {
       }),
     );
 
+    // A partner account created while signed in as this customer (reseller link).
+    const linkedProvider = await getProviderByCustomerId(customer.id).catch(() => null);
+
     return NextResponse.json({
       customer: toPublicCustomer(customer),
       bookings,
+      reseller: linkedProvider
+        ? {
+            id: linkedProvider.id,
+            businessName: linkedProvider.businessName,
+            status: linkedProvider.status,
+            kind: linkedProvider.kind,
+          }
+        : null,
       mechanicBookings,
       orders,
       savedListings: enrichedSaved,
@@ -99,6 +119,7 @@ export async function GET() {
       licenseApplications,
       sellRequests,
       hostApplications,
+      payments: payments.map(toPublicPayment),
     });
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Error";

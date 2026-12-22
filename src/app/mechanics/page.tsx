@@ -43,8 +43,8 @@ export default async function MechanicsPage() {
                 garage appears in this directory.
               </span>
             </div>
-            <Link href="/partners" className="btn-outline">
-              Become a partner ↗
+            <Link href="/partners?kind=mechanic#partner-apply" className="btn-outline">
+              List your garage ↗
             </Link>
           </div>
           <MechanicsBrowser initialMechanics={mechanics} />

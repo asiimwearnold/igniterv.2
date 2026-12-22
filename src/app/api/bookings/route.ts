@@ -1,9 +1,17 @@
 import { NextResponse } from "next/server";
 import { getCarById } from "@/lib/cars-store";
-import { addBooking, findBookingConflict } from "@/lib/bookings-store";
+import {
+  addBooking,
+  findBookingConflict,
+  updateBookingPaymentStatus,
+} from "@/lib/bookings-store";
 import { getSessionCustomer } from "@/lib/customer-auth";
+import { buildBookingConfirmationEmail, sendCustomerEmail } from "@/lib/notifications";
+import { toPublicPayment } from "@/lib/payments-store";
+import { startBookingPayment } from "@/lib/payments-service";
 import { calcRentalDays, calcRentalTotal, formatRate, formatUGX } from "@/lib/pricing";
 import { addSubmission } from "@/lib/store";
+import { clientKey, rateLimit, tooManyRequests } from "@/lib/rate-limit";
 import { bookingCreateSchema } from "@/lib/validation";
 
 const MAX_RENTAL_DAYS = 90;
@@ -14,6 +22,8 @@ function todayISO() {
 
 export async function POST(request: Request) {
   try {
+    const gate = rateLimit(`form:bookings:${clientKey(request)}`, 20, 10 * 60 * 1000);
+    if (!gate.ok) return tooManyRequests(gate.retryAfterSeconds);
     const body = await request.json();
     const parsed = bookingCreateSchema.safeParse(body);
     if (!parsed.success) {
@@ -124,7 +134,57 @@ export async function POST(request: Request) {
       source: "website",
     });
 
-    return NextResponse.json({ booking }, { status: 201 });
+    // Payment record + checkout link: rental total + refundable deposit upfront.
+    let payment: Awaited<ReturnType<typeof startBookingPayment>> | null = null;
+    try {
+      payment = await startBookingPayment({
+        booking: {
+          id: booking.id,
+          customerId: booking.customerId,
+          customerName: booking.customerName,
+          total: booking.total,
+          deposit: booking.deposit,
+        },
+        customer: {
+          name: booking.customerName,
+          email: booking.email || sessionCustomer?.email,
+          phone: booking.phone,
+        },
+        description: `Rental ${item.name} — ${d.startDate} to ${d.endDate} (${days} day${
+          days > 1 ? "s" : ""
+        })`,
+      });
+    } catch (err) {
+      console.error("[bookings] Failed to create payment:", err);
+    }
+    const updatedBooking = payment
+      ? ((await updateBookingPaymentStatus(booking.id, "pending")) ?? booking)
+      : booking;
+
+    // Confirmation email (best-effort; skipped when SMTP is not configured).
+    const emailTo = booking.email || sessionCustomer?.email;
+    if (emailTo) {
+      const mail = buildBookingConfirmationEmail({
+        name: booking.customerName,
+        ref: booking.id.slice(0, 8).toUpperCase(),
+        itemName: item.name,
+        startDate: booking.startDate,
+        endDate: booking.endDate,
+        days: booking.days,
+        total: booking.total,
+        deposit: booking.deposit,
+        paymentRef: payment?.ref,
+        paymentAmount: payment?.amount,
+        instructions: payment?.instructions,
+        redirectUrl: payment?.checkoutUrl,
+      });
+      void sendCustomerEmail({ to: emailTo, ...mail });
+    }
+
+    return NextResponse.json(
+      { booking: updatedBooking, payment: payment ? toPublicPayment(payment) : null },
+      { status: 201 },
+    );
   } catch (err) {
     console.error("[bookings] Failed to create booking:", err);
     return NextResponse.json({ error: "Server error" }, { status: 500 });

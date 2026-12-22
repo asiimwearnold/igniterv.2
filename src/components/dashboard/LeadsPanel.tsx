@@ -1,5 +1,6 @@
 "use client";
 
+import PhoneContact from "./PhoneContact";
 import { useCallback, useEffect, useState } from "react";
 import type { Submission, SubmissionStatus } from "@/lib/types";
 import { roleLabels, submissionTypeLabels } from "@/lib/types";
@@ -201,7 +202,7 @@ export default function LeadsPanel() {
                     )}
                   </td>
                   <td>
-                    <a href={`tel:${s.phone.replace(/\s/g, "")}`}>{s.phone}</a>
+                    <PhoneContact phone={s.phone} name={s.name} />
                   </td>
                   <td>{submissionTypeLabels[s.type]}</td>
                   <td>

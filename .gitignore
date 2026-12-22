@@ -36,6 +36,7 @@ tmp-*/
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -45,3 +46,14 @@ tmp-*/
 next-env.d.ts
 
 certificates
+
+# runtime JSON data — every store self-seeds its file from defaults on first
+# read (json-db.readJson), so a fresh checkout needs no checked-in data.
+/data/
+
+# local backups created by `npm run backup`
+/backups/
+
+# runtime uploads (served by /api/uploads/[...path]); seed images stay in
+# public/uploads/seed and are tracked.
+/uploads/

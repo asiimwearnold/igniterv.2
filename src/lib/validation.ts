@@ -182,6 +182,11 @@ export const sellRequestSchema = z
     imageUrl: z
       .union([z.url(), z.string().startsWith("/"), z.literal("")])
       .optional(),
+    /** Photos uploaded through the shared upload endpoint (phone sell flow). */
+    imageUrls: z
+      .array(z.string().startsWith("/api/uploads/").max(200))
+      .max(6)
+      .optional(),
     sellerName: z.string().min(2).max(120),
     phone: z.string().min(9).max(20),
     email: z.union([z.email(), z.literal("")]).optional(),
@@ -231,6 +236,7 @@ export const mechanicSchema = z.object({
   name: z.string().min(2).max(120),
   garage: z.string().min(2).max(120),
   specialty: z.string().min(2).max(120),
+  bio: z.string().max(600).optional(),
   services: z.array(z.string()).min(1).max(12),
   location: z.string().min(2).max(120),
   rating: z.number().min(0).max(5),
@@ -312,6 +318,67 @@ export const orderCreateSchema = z
 export const orderStatusSchema = z.object({
   id: z.string().min(1).max(80),
   status: z.enum(["requested", "confirmed", "ready", "completed", "cancelled"]),
+});
+
+export const paymentActionSchema = z.object({
+  id: z.string().min(1).max(80),
+  action: z.enum(["mark_paid", "refund"]),
+});
+
+// ── Reseller portal (equipment-only listings) & payouts ──
+
+const optionalText = (max: number) =>
+  z.union([z.string().max(max), z.literal("")]).optional();
+
+const equipmentCategorySchema = z.enum([
+  "exterior",
+  "lighting",
+  "bumpers",
+  "tyres",
+  "wheel-caps",
+  "engine-parts",
+  "interior",
+  "electronics",
+  "tools",
+  "car-care",
+]);
+
+export const resellerListingSchema = z.object({
+  name: z.string().min(2).max(120),
+  category: equipmentCategorySchema,
+  condition: z.enum(["new", "used"]),
+  priceValue: z.number().positive().max(10_000_000_000),
+  stock: z.number().int().min(1).max(500).optional(),
+  brand: optionalText(80),
+  partNumber: optionalText(80),
+  vehicleType: optionalText(40),
+  vehicleMake: optionalText(40),
+  vehicleModel: optionalText(60),
+  yearFrom: z.number().int().min(1980).max(2030).optional(),
+  yearTo: z.number().int().min(1980).max(2030).optional(),
+  importDate: z
+    .union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD"), z.literal("")])
+    .optional(),
+  countryOfOrigin: optionalText(60),
+  warranty: optionalText(60),
+  description: optionalText(1500),
+  imageUrls: z
+    .array(z.string().startsWith("/api/uploads/").max(200))
+    .max(6)
+    .optional(),
+});
+
+export const resellerListingActionSchema = z.object({
+  id: z.string().min(1).max(80),
+  action: z.enum(["update", "unpublish", "delete"]),
+  priceValue: z.number().positive().max(10_000_000_000).optional(),
+  stock: z.number().int().min(0).max(500).optional(),
+  description: z.string().max(1500).optional(),
+});
+
+export const payoutActionSchema = z.object({
+  id: z.string().min(1).max(80),
+  action: z.enum(["approve", "mark_paid"]),
 });
 
 export const hostApplicationSchema = z.object({

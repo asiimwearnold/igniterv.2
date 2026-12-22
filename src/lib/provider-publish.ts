@@ -26,11 +26,14 @@ export async function syncProviderMechanic(
     services.slice(0, 2).join(" · ") ||
     "Verified partner garage";
 
+  const bio = provider.description?.trim().slice(0, 600) || existing?.bio;
+
   await upsertMechanic({
     id,
     name: provider.contactName,
     garage: provider.businessName,
     specialty,
+    ...(bio ? { bio } : {}),
     services: services.length
       ? services
       : (existing?.services ?? [mechanicServiceTypes[0]]),

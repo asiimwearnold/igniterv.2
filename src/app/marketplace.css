@@ -1244,6 +1244,247 @@
   max-width: 860px;
 }
 
+/* Mechanic profile + shared booking form */
+
+.mech-name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mech-name a:hover {
+  color: var(--fire);
+}
+
+.mech-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.mech-profile-btn {
+  padding: 0.55rem 0.95rem;
+  font-size: 0.8rem;
+}
+
+.mech-field-hint {
+  font-style: normal;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--fire);
+}
+
+.mech-booking-context {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  background: var(--card-bg);
+  border: 1px solid #1f1f1f;
+  border-radius: 12px;
+  padding: 0.75rem 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.mech-booking-context__id {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.mech-booking-context__id strong {
+  font-size: 0.95rem;
+  color: var(--off-white);
+}
+
+.mech-booking-context__id span {
+  font-size: 0.78rem;
+  color: var(--mid);
+}
+
+.mech-booking-context__actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.mech-context-change {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--fire);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mech-context-change:hover {
+  text-decoration: underline;
+}
+
+.mech-contact-summary__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.mech-contact-summary__row p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #cfcfcf;
+}
+
+.mech-contact-summary__row strong {
+  color: var(--off-white);
+}
+
+.mech-signin-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #888;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+.mech-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background: #111;
+  border: 1px solid #1f1f1f;
+  border-radius: 14px;
+  padding: 1.75rem;
+}
+
+.mech-profile__head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.mech-avatar--lg {
+  width: 72px;
+  height: 72px;
+  font-size: 1.35rem;
+}
+
+.mech-profile__id {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.mech-profile__badges {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.mech-profile__name {
+  font-family: var(--font-bebas), "Bebas Neue", sans-serif;
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1;
+}
+
+.mech-profile__garage {
+  font-size: 0.95rem;
+  color: var(--mid);
+}
+
+.mech-profile__price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.mech-profile__price .mech-price {
+  font-size: 1.35rem;
+}
+
+.mech-profile__cta {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.mech-profile__about {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  background: #111;
+  border: 1px solid #1f1f1f;
+  border-radius: 14px;
+  padding: 1.5rem 1.75rem;
+}
+
+.mech-profile__about h2 {
+  font-size: 1.1rem;
+  color: var(--off-white);
+}
+
+.mech-profile__about > p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #cfcfcf;
+  line-height: 1.6;
+}
+
+.mech-services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.mech-service {
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid #2a2a2a;
+  background: transparent;
+  color: #cfcfcf;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.mech-service:hover {
+  border-color: rgba(232, 68, 10, 0.5);
+  color: var(--off-white);
+}
+
+.mech-service--on {
+  border-color: var(--fire);
+  color: var(--fire);
+}
+
+@media (max-width: 768px) {
+  .mech-profile {
+    padding: 1.25rem;
+  }
+  .mech-profile__head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .mech-profile__name {
+    font-size: 1.6rem;
+  }
+  .mech-profile__about {
+    padding: 1.25rem;
+  }
+}
+
 .mech-how {
   margin-bottom: 0;
 }

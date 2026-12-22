@@ -19,3 +19,15 @@ export const SITE_STATS = [
 export function whatsappMessage(text: string) {
   return `${SITE.whatsappUrl}?text=${encodeURIComponent(text)}`;
 }
+
+/**
+ * WhatsApp deep link to any phone number (staff reaching a customer/seller).
+ * Local 0-prefixed numbers are normalised to +256.
+ */
+export function contactWhatsAppHref(phone: string, text?: string): string | null {
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length < 9) return null;
+  const number = digits.startsWith("0") ? `256${digits.slice(1)}` : digits;
+  const query = text ? `?text=${encodeURIComponent(text)}` : "";
+  return `https://wa.me/${number}${query}`;
+}
