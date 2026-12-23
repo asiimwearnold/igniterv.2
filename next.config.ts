@@ -25,6 +25,14 @@ function devOrigins(): string[] {
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: devOrigins(),
+  experimental: {
+    // Turbopack's dev filesystem cache (on by default since Next 16.1) can go
+    // stale when `.next` is shared between `next build`/`next start` and
+    // `next dev`, surfacing "Cell ... no longer exists" TurbopackInternalErrors
+    // for routes that were renamed (e.g. /garage -> /account). Keep it off so
+    // dev always rebuilds from source; cold starts stay reliable.
+    turbopackFileSystemCacheForDev: false,
+  },
   async redirects() {
     return [
       // "My Garage" was renamed "My Account" — keep old links / shortcuts alive.
@@ -44,7 +52,7 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
             key: "Permissions-Policy",
-            value: "camera=(self), microphone=(), geolocation=()",
+            value: "camera=(self), microphone=(self), geolocation=()",
           },
           {
             key: "Strict-Transport-Security",

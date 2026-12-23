@@ -14,6 +14,7 @@ import {
   IconId,
   IconLogout,
   IconMessageCircle,
+  IconPhone,
   IconReceipt,
   IconSchool,
   IconSearch,
@@ -48,6 +49,7 @@ import { listingSlug } from "@/lib/slug";
 import { invalidateClientCache } from "@/lib/client-cache";
 import PageSidebarLayout from "./PageSidebarLayout";
 import { useIsPhone } from "@/hooks/useIsPhone";
+import { useCall } from "./call/CallProvider";
 import { Skeleton } from "./shell/Skeleton";
 import { setScreenOverride } from "./shell/screen-store";
 
@@ -65,6 +67,7 @@ type AccountBooking = {
 
 type AccountMechanicBooking = {
   id: string;
+  mechanicId?: string;
   mechanicName?: string;
   vehicle: string;
   serviceType: string;
@@ -236,6 +239,7 @@ export default function AccountDashboard({
 }) {
   const router = useRouter();
   const isPhone = useIsPhone();
+  const { callMechanic } = useCall();
   const [data, setData] = useState<Overview | null>(null);
   const [tabChoice, setTabChoice] = useState<TabKey | null>(null);
   const [error, setError] = useState("");
@@ -710,6 +714,15 @@ export default function AccountDashboard({
                     <span className={`status-badge status-badge--${b.status}`}>
                       {statusText(b.status)}
                     </span>
+                    {b.mechanicId && (
+                      <button
+                        type="button"
+                        className="btn-outline garage-call"
+                        onClick={() => callMechanic(b.mechanicId!)}
+                      >
+                        <IconPhone size={16} aria-hidden /> Call
+                      </button>
+                    )}
                   </div>
                 </article>
               ))

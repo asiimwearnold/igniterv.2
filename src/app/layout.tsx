@@ -6,6 +6,7 @@ import "./marketplace.css";
 import "./mobile.css";
 import { CartProvider } from "@/context/CartContext";
 import { CompareProvider } from "@/context/CompareContext";
+import { CallProvider } from "@/components/call/CallProvider";
 import CompareBar from "@/components/CompareBar";
 import PwaManager from "@/components/PwaManager";
 import ShellRuntime from "@/components/ShellRuntime";
@@ -90,10 +91,12 @@ export default function RootLayout({
       <body>
         <CartProvider>
           <CompareProvider>
-            {children}
-            <CompareBar />
-            <PwaManager />
-            <ShellRuntime />
+            <CallProvider>
+              {children}
+              <CompareBar />
+              <PwaManager />
+              <ShellRuntime />
+            </CallProvider>
           </CompareProvider>
         </CartProvider>
       </body>

@@ -223,7 +223,6 @@ export function buildMechanicBookingRequestEmail(input: {
   mechanicName: string;
   garage: string;
   customerName: string;
-  phone: string;
   vehicle: string;
   serviceType: string;
   preferredDate: string;
@@ -237,7 +236,7 @@ export function buildMechanicBookingRequestEmail(input: {
     ``,
     `You have a new booking request ${input.reference} on Ignite RV.`,
     ``,
-    `Customer: ${input.customerName} (${input.phone})`,
+    `Customer: ${input.customerName}`,
     `Vehicle: ${input.vehicle}`,
     `Service: ${input.serviceType}`,
     `When: ${input.preferredDate} (${input.preferredTime})`,

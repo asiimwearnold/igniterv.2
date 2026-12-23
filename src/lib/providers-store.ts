@@ -4,6 +4,7 @@ import type {
   ProviderAccount,
   ProviderKind,
   ProviderStatus,
+  ProviderSubscription,
 } from "./types";
 
 const FILE = "providers.json";
@@ -214,5 +215,36 @@ export async function deleteProvider(id: string): Promise<boolean> {
     return { providers: next };
   });
   return removed;
+}
+
+/** Whether a provider currently holds an active "Direct" subscription. */
+export function isDirectContactActive(
+  provider: Pick<ProviderAccount, "subscription">,
+): boolean {
+  const s = provider.subscription;
+  if (!s || s.status !== "active") return false;
+  if (!s.currentPeriodEnd) return true;
+  return new Date(s.currentPeriodEnd).getTime() > Date.now();
+}
+
+/** Set or clear a provider's subscription (admin/ops). */
+export async function setProviderSubscription(
+  id: string,
+  subscription: ProviderSubscription | undefined,
+): Promise<SafeProvider | null> {
+  let updated: ProviderAccount | null = null;
+  await updateJson(FILE, empty, (data) => {
+    const idx = data.providers.findIndex((p) => p.id === id);
+    if (idx === -1) return data;
+    updated = {
+      ...data.providers[idx],
+      subscription,
+      updatedAt: new Date().toISOString(),
+    };
+    const providers = [...data.providers];
+    providers[idx] = updated;
+    return { providers };
+  });
+  return updated ? toSafeProvider(updated) : null;
 }
 

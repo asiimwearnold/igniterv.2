@@ -3666,4 +3666,137 @@ body:has(.compare-bar) .whatsapp-float {
   gap: 0.35rem;
 }
 
+/* Direct-contact note (non-subscribed mechanic profile) */
+.mech-direct-note {
+  align-self: center;
+  font-size: 0.8rem;
+  color: var(--mid);
+}
+
+.garage-call {
+  margin-top: 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* ── In-app voice call UI ── */
+.call-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(0, 0, 0, 0.72);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.call-ring {
+  width: 100%;
+  max-width: 360px;
+  background: var(--card-bg);
+  border: 1px solid #242424;
+  border-radius: 16px;
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: center;
+}
+
+.call-ring__name {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-bebas), "Bebas Neue", sans-serif;
+  font-size: 1.7rem;
+  letter-spacing: 0.02em;
+  color: var(--off-white);
+}
+
+.call-ring__sub {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--mid);
+}
+
+.call-ring__actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 0.75rem;
+}
+
+.call-btn {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #fff;
+}
+
+.call-btn--accept {
+  background: #1d9a63;
+}
+
+.call-btn--end {
+  background: var(--bad, #b44646);
+}
+
+.call-bar {
+  position: fixed;
+  top: calc(var(--nav-height, 64px) + 0.75rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: min(92vw, 420px);
+  padding: 0.55rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(18, 18, 18, 0.97);
+  border: 1px solid #2a2a2a;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+.call-bar__name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--off-white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.call-bar__timer {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  color: var(--mid);
+}
+
+.call-bar__btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: #262626;
+  color: var(--off-white);
+}
+
+.call-bar__end {
+  background: var(--bad, #b44646);
+  color: #fff;
+}
+
 

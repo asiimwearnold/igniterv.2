@@ -12,7 +12,6 @@ import {
 import type { Mechanic } from "@/lib/types";
 import { mechanicServiceTypes, serviceLocationLabels } from "@/lib/types";
 import { formatUGX } from "@/lib/pricing";
-import { contactWhatsAppHref } from "@/lib/site";
 import { initials, isMobileMechanic } from "@/lib/mechanic-display";
 import {
   fetchJsonCachedOptional,
@@ -239,12 +238,6 @@ export default function BookingWizard({
   }
 
   if (success) {
-    const waHref = selectedMechanic?.phone
-      ? contactWhatsAppHref(
-          selectedMechanic.phone,
-          `Hi ${selectedMechanic.name}, I just sent a booking request (${success.reference}) via Ignite RV — ${success.serviceType} on ${success.preferredDate} (${success.preferredTime}).`,
-        )
-      : null;
     return (
       <div className="sell-success bk-success" role="status">
         <h3>Request sent ✓</h3>
@@ -283,16 +276,6 @@ export default function BookingWizard({
         </ol>
         <div className="booking-success__ref">Reference: {success.reference}</div>
         <div className="car-modal__cta-row" style={{ marginTop: "1rem" }}>
-          {waHref && (
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="car-modal__cta-btn"
-            >
-              Message {selectedMechanic?.name} on WhatsApp
-            </a>
-          )}
           {customer && (
             <Link
               href="/account?tab=services"

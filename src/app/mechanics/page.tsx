@@ -3,7 +3,7 @@ import Link from "next/link";
 import SiteLayout from "@/components/SiteLayout";
 import MechanicsBrowser from "@/components/MechanicsBrowser";
 import FadeIn from "@/components/FadeIn";
-import { getMechanics } from "@/lib/mechanics-store";
+import { getPublicMechanics } from "@/lib/mechanics-public";
 
 export const metadata: Metadata = {
   title: "Mechanics & Garage Services in Kampala — Book Online | Ignite RV",
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export const revalidate = 60;
 
 export default async function MechanicsPage() {
-  const mechanics = await getMechanics();
+  const mechanics = await getPublicMechanics();
   return (
     <SiteLayout>
       <div className="inner-page inner-page--browser">

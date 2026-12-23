@@ -145,7 +145,6 @@ export async function POST(request: Request) {
           mechanicName: mechanic.name,
           garage: mechanic.garage,
           customerName: d.customerName,
-          phone: d.phone,
           vehicle: d.vehicle,
           serviceType: d.serviceType,
           preferredDate: d.preferredDate,

@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { Mechanic, Review } from "@/lib/types";
+import type { Review } from "@/lib/types";
+import type { PublicMechanic } from "@/lib/mechanics-public";
 import { mechanicServiceTypes } from "@/lib/types";
 import { formatUGX } from "@/lib/pricing";
-import { SITE, contactWhatsAppHref } from "@/lib/site";
 import { initials, isMobileMechanic } from "@/lib/mechanic-display";
+import { IconPhone } from "@tabler/icons-react";
+import { useCall } from "./call/CallProvider";
 import { fetchJsonCachedOptional } from "@/lib/client-cache";
 import { useCustomer } from "@/hooks/useCustomer";
 import { useIsPhone } from "@/hooks/useIsPhone";
@@ -29,12 +31,13 @@ export default function MechanicProfile({
   mechanic,
   initialReviews = [],
 }: {
-  mechanic: Mechanic;
+  mechanic: PublicMechanic;
   /** Server-rendered written reviews so the section paints immediately. */
   initialReviews?: Review[];
 }) {
   const isPhone = useIsPhone();
   const customer = useCustomer();
+  const { callMechanic } = useCall();
   const [reviews, setReviews] = useState<Review[]>(initialReviews);
   const [serviceType, setServiceType] = useState(
     mechanic.services[0] ?? mechanicServiceTypes[0],
@@ -44,13 +47,6 @@ export default function MechanicProfile({
 
   const available = mechanic.available !== false;
   const mobile = isMobileMechanic(mechanic);
-  const phoneTel = (mechanic.phone ?? SITE.phoneTel).replace(/\s/g, "");
-  const wa = mechanic.phone
-    ? contactWhatsAppHref(
-        mechanic.phone,
-        `Hi ${mechanic.name}, I'd like to ask about servicing my car (via Ignite RV).`,
-      )
-    : null;
 
   // Phone AppBar shows the mechanic's name; back goes to the directory.
   useEffect(() => {
@@ -110,6 +106,16 @@ export default function MechanicProfile({
     } else {
       scrollToBooking();
     }
+  }
+
+  function openCall() {
+    if (!customer) {
+      window.location.assign(
+        `/login?next=${encodeURIComponent(`${window.location.pathname}#profile`)}`,
+      );
+      return;
+    }
+    callMechanic(mechanic.id);
   }
 
   return (
@@ -177,18 +183,14 @@ export default function MechanicProfile({
           >
             {available ? "Request a booking" : "Not accepting bookings"}
           </button>
-          <a href={`tel:${phoneTel}`} className="btn-outline">
-            Call {mechanic.phone ?? SITE.phoneDisplay}
-          </a>
-          {wa && (
-            <a
-              href={wa}
-              className="btn-outline"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              WhatsApp
-            </a>
+          {mechanic.directContact ? (
+            <button type="button" className="btn-outline" onClick={openCall}>
+              <IconPhone size={16} aria-hidden /> Call on Ignite RV
+            </button>
+          ) : (
+            <span className="mech-direct-note">
+              Direct calls are a Pro-garage feature — book instead.
+            </span>
           )}
         </div>
       </section>
@@ -245,9 +247,6 @@ export default function MechanicProfile({
                 </p>
               </div>
               <div className="mech-profile__cta">
-                <a href={`tel:${phoneTel}`} className="btn-outline">
-                  Call {mechanic.phone ?? SITE.phoneDisplay}
-                </a>
                 <Link href="/mechanics" className="btn-outline">
                   Browse other mechanics
                 </Link>

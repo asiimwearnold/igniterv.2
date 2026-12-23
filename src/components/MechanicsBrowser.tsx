@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Mechanic } from "@/lib/types";
+import type { PublicMechanic } from "@/lib/mechanics-public";
 import { mechanicServiceTypes } from "@/lib/types";
 import { formatUGX } from "@/lib/pricing";
 import { mechanicHref } from "@/lib/slug";
@@ -32,11 +32,11 @@ export default function MechanicsBrowser({
   department = "mechanics",
 }: {
   /** Server-rendered mechanics so the directory paints immediately. */
-  initialMechanics?: Mechanic[];
+  initialMechanics?: PublicMechanic[];
   /** Active department key for the sidebar "Explore" links. */
   department?: string;
 }) {
-  const [mechanics, setMechanics] = useState<Mechanic[]>(initialMechanics ?? []);
+  const [mechanics, setMechanics] = useState<PublicMechanic[]>(initialMechanics ?? []);
   const [loading, setLoading] = useState(!initialMechanics);
   const [services, setServices] = useState<string[]>([]);
   const [locations, setLocations] = useState<string[]>([]);
@@ -54,7 +54,7 @@ export default function MechanicsBrowser({
   useEffect(() => {
     if (initialMechanics) return;
     let active = true;
-    fetchJsonCached<Mechanic[]>("/api/mechanics", 120000)
+    fetchJsonCached<PublicMechanic[]>("/api/mechanics", 120000)
       .then((data) => {
         if (active) setMechanics(Array.isArray(data) ? data : []);
       })
@@ -182,7 +182,7 @@ export default function MechanicsBrowser({
     setSort("featured");
   }
 
-  function bookWith(mechanic: Mechanic) {
+  function bookWith(mechanic: PublicMechanic) {
     setSelectedMechanic(mechanic.id);
     const preferred = services.find((s) => mechanic.services.includes(s));
     setServiceType(preferred ?? mechanic.services[0] ?? serviceType);
@@ -439,7 +439,7 @@ function MechanicCard({
   mechanic,
   onBook,
 }: {
-  mechanic: Mechanic;
+  mechanic: PublicMechanic;
   onBook: () => void;
 }) {
   const available = mechanic.available !== false;

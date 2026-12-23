@@ -220,6 +220,8 @@ export type Mechanic = {
   phone?: string;
   available: boolean;
   featured?: boolean;
+  /** True when the linked partner holds an active "Direct" subscription. */
+  directContact?: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -734,6 +736,17 @@ export type ProviderKind =
 
 export type ProviderStatus = "pending" | "approved" | "rejected";
 
+/** Mechanic "Direct" plan: paid monthly, unlocks direct customer contact. */
+export type ProviderSubscriptionStatus = "active" | "inactive" | "past_due";
+
+export type ProviderSubscription = {
+  plan: "direct";
+  status: ProviderSubscriptionStatus;
+  /** ISO date the paid period runs through (exclusive). */
+  currentPeriodEnd?: string;
+  startedAt?: string;
+};
+
 export const providerKinds: ProviderKind[] = [
   "mechanic",
   "equipment_reseller",
@@ -794,6 +807,8 @@ export type ProviderAccount = {
   publishedId?: string;
   /** Customer account linked to this partner (created while signed in as a customer). */
   customerId?: string;
+  /** Active "Direct" subscription for mechanics (unlocks direct contact). */
+  subscription?: ProviderSubscription;
   reviewedAt?: string;
   createdAt: string;
   updatedAt: string;

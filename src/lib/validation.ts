@@ -466,6 +466,33 @@ export const providerActionSchema = z.object({
   note: z.string().max(500).optional(),
 });
 
+/** Admin toggles a mechanic's "Direct" subscription. */
+export const providerSubscriptionSchema = z.object({
+  id: z.string().min(1).max(80),
+  action: z.enum(["activate", "cancel"]),
+  months: z.number().int().min(1).max(12).optional(),
+});
+
+// ── In-app voice calls (WebRTC signaling) ──
+
+export const callCreateSchema = z.object({
+  mechanicId: z.string().max(80).optional(),
+  bookingId: z.string().max(80).optional(),
+});
+
+export const callSignalSchema = z.object({
+  kind: z.enum(["offer", "answer", "ice"]),
+  sdp: z.string().max(20000).optional(),
+  candidate: z
+    .object({
+      candidate: z.string().max(5000),
+      sdpMid: z.string().nullable().optional(),
+      sdpMLineIndex: z.number().nullable().optional(),
+      usernameFragment: z.string().nullable().optional(),
+    })
+    .optional(),
+});
+
 export const licenseApplicationSchema = z.object({
   name: z.string().min(2).max(120),
   phone: z.string().min(9).max(20),

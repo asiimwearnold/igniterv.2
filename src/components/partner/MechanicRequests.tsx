@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { IconCheck, IconX } from "@tabler/icons-react";
+import { IconCheck, IconPhone, IconX } from "@tabler/icons-react";
 import {
   mechanicBookingStatusLabels,
   type MechanicBookingStatus,
 } from "@/lib/types";
-import { contactWhatsAppHref } from "@/lib/site";
 import { formatUGX } from "@/lib/pricing";
+import { useCall } from "../call/CallProvider";
 
 type Request = {
   id: string;
@@ -32,6 +32,8 @@ export default function MechanicRequests() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [acting, setActing] = useState<string | null>(null);
+  const [canCall, setCanCall] = useState(false);
+  const { callCustomer } = useCall();
 
   async function fetchRequests() {
     const res = await fetch("/api/partner/bookings");
@@ -42,6 +44,7 @@ export default function MechanicRequests() {
       );
     }
     setRequests(Array.isArray(json.bookings) ? json.bookings : []);
+    setCanCall(Boolean(json.canCallCustomer));
   }
 
   useEffect(() => {
@@ -51,7 +54,10 @@ export default function MechanicRequests() {
       .then((json) => {
         if (!active) return;
         if (json && typeof json.error === "string") setError(json.error);
-        else setRequests(Array.isArray(json.bookings) ? json.bookings : []);
+        else {
+          setRequests(Array.isArray(json.bookings) ? json.bookings : []);
+          setCanCall(Boolean(json.canCallCustomer));
+        }
       })
       .catch(() => {
         if (active) setError("Could not load requests.");
@@ -118,10 +124,6 @@ export default function MechanicRequests() {
       ) : (
         <ul className="req-list">
           {requests.map((r) => {
-            const wa = contactWhatsAppHref(
-              r.phone,
-              `Hi ${r.customerName}, about your ${r.serviceType} request (${r.reference}) — Ignite RV.`,
-            );
             return (
               <li key={r.id} className={`req-card req-card--${r.status}`}>
                 <div className="req-card__head">
@@ -135,7 +137,7 @@ export default function MechanicRequests() {
                   <div>
                     <dt>Customer</dt>
                     <dd>
-                      {r.customerName} · <a href={`tel:${r.phone}`}>{r.phone}</a>
+                      {r.customerName} · {r.phone}
                     </dd>
                   </div>
                   <div>
@@ -177,10 +179,14 @@ export default function MechanicRequests() {
                 </dl>
                 {r.status === "pending" && (
                   <div className="req-card__actions">
-                    {wa && (
-                      <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-outline">
-                        Message
-                      </a>
+                    {canCall ? (
+                      <button type="button" className="btn-outline" onClick={() => callCustomer(r.id)}>
+                        <IconPhone size={16} aria-hidden /> Call
+                      </button>
+                    ) : (
+                      <span className="sell-note" style={{ margin: 0 }}>
+                        Jobs only — subscribe to call customers directly.
+                      </span>
                     )}
                     <button
                       type="button"
