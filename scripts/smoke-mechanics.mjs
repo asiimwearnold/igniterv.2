@@ -100,7 +100,7 @@ for (const needle of [
   "Ssemakula Auto Works",
   "Verified garage",
   "Accepting bookings",
-  "Book a slot",
+  "Request a booking",
   "Nakawa Industrial Area",
   "Brakes &amp; suspension",
   "AutoRepair",

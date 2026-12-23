@@ -10,6 +10,12 @@ import { getSessionCustomer } from "@/lib/customer-auth";
 import { serviceLocationLabels } from "@/lib/types";
 import { formatUGX } from "@/lib/pricing";
 import { mechanicBookingSchema } from "@/lib/validation";
+import { getProviders } from "@/lib/providers-store";
+import {
+  buildMechanicBookingRequestEmail,
+  sendEmail,
+  sendWhatsApp,
+} from "@/lib/notifications";
 
 /**
  * The signed-in customer's own mechanic bookings (most recent first, limited
@@ -120,7 +126,49 @@ export async function POST(request: Request) {
       source: "website",
     });
 
-    return NextResponse.json({ booking }, { status: 201 });
+    // Alert the mechanic (email + WhatsApp when configured). Best-effort —
+    // the booking succeeds regardless, and the request also lands in their
+    // partner-portal Requests tab.
+    let notifiedEmail = false;
+    let notifiedWhatsApp = false;
+    if (mechanic) {
+      const providers = await getProviders().catch(() => []);
+      const provider = providers.find(
+        (p) =>
+          p.kind === "mechanic" &&
+          p.status === "approved" &&
+          p.publishedId === mechanic.id,
+      );
+      if (provider) {
+        const reference = booking.id.slice(0, 8).toUpperCase();
+        const email = buildMechanicBookingRequestEmail({
+          mechanicName: mechanic.name,
+          garage: mechanic.garage,
+          customerName: d.customerName,
+          phone: d.phone,
+          vehicle: d.vehicle,
+          serviceType: d.serviceType,
+          preferredDate: d.preferredDate,
+          preferredTime: d.preferredTime,
+          serviceLocation: serviceLocationLabels[d.serviceLocation],
+          notes: d.notes,
+          reference,
+        });
+        const [em, wa] = await Promise.allSettled([
+          sendEmail({ to: provider.email, subject: email.subject, text: email.text }),
+          provider.phone
+            ? sendWhatsApp(provider.phone, email.text)
+            : Promise.resolve({ sent: false }),
+        ]);
+        notifiedEmail = em.status === "fulfilled" && em.value.sent;
+        notifiedWhatsApp = wa.status === "fulfilled" && wa.value.sent;
+      }
+    }
+
+    return NextResponse.json(
+      { booking, notified: { email: notifiedEmail, whatsapp: notifiedWhatsApp } },
+      { status: 201 },
+    );
   } catch (err) {
     console.error("[mechanics] Failed to create booking:", err);
     return NextResponse.json({ error: "Server error" }, { status: 500 });

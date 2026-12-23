@@ -3307,4 +3307,363 @@ body:has(.compare-bar) .whatsapp-float {
   font-size: 0.84rem;
 }
 
+/* ── Booking wizard (card-flow mechanic request) ── */
+.bk-wizard {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.bk-steps {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.bk-step-dot {
+  flex: 1;
+  height: 3px;
+  border-radius: 999px;
+  background: #262626;
+  transition: background 0.18s;
+}
+
+.bk-step-dot.is-on {
+  background: var(--fire);
+}
+
+.bk-step-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.bk-step-count {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fire);
+}
+
+.bk-step-title {
+  margin: 0;
+  font-family: var(--font-bebas), "Bebas Neue", sans-serif;
+  font-size: 1.5rem;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: var(--off-white);
+}
+
+.bk-mech-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.bk-mech-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: left;
+  background: var(--card-bg);
+  border: 1px solid #222;
+  border-radius: 12px;
+  padding: 0.7rem 0.85rem;
+  color: var(--off-white);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.16s, background 0.16s;
+}
+
+.bk-mech-card:hover {
+  border-color: #454545;
+}
+
+.bk-mech-card.active {
+  border-color: var(--fire);
+  background: rgba(232, 68, 10, 0.08);
+}
+
+.bk-mech-card__id {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.bk-mech-card__id strong {
+  font-size: 0.92rem;
+}
+
+.bk-mech-card__id span {
+  font-size: 0.76rem;
+  color: var(--mid);
+}
+
+.bk-service-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.75rem;
+}
+
+.bk-location-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.75rem;
+}
+
+.bk-location {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  text-align: left;
+  min-height: 76px;
+  background: var(--card-bg);
+  border: 1px solid #222;
+  border-radius: 12px;
+  padding: 0.85rem 0.95rem;
+  color: var(--fire);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.16s, background 0.16s;
+}
+
+.bk-location strong {
+  font-size: 0.88rem;
+  color: var(--off-white);
+}
+
+.bk-location span {
+  font-size: 0.76rem;
+  color: var(--mid);
+}
+
+.bk-location.active {
+  border-color: var(--fire);
+  background: rgba(232, 68, 10, 0.08);
+}
+
+.bk-when {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.bk-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.bk-day {
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid #2a2a2a;
+  background: transparent;
+  color: #cfcfcf;
+  font-size: 0.8rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.bk-day.active {
+  border-color: var(--fire);
+  color: var(--fire);
+  background: rgba(232, 68, 10, 0.1);
+}
+
+.bk-day--pick {
+  color: var(--mid);
+}
+
+.bk-date-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid #2a2a2a;
+  background: var(--card-bg);
+  color: var(--off-white);
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+.bk-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.6rem;
+}
+
+.bk-slot {
+  min-height: 44px;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid #222;
+  background: var(--card-bg);
+  color: var(--off-white);
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.bk-slot.active {
+  border-color: var(--fire);
+  background: rgba(232, 68, 10, 0.1);
+  color: var(--fire);
+}
+
+.bk-review {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.bk-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.bk-summary__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.bk-summary__rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #1f1f1f;
+}
+
+.bk-summary__rows dt {
+  color: var(--mid);
+  font-size: 0.78rem;
+}
+
+.bk-summary__rows dd {
+  margin: 0;
+  text-align: right;
+  font-size: 0.85rem;
+  color: var(--off-white);
+}
+
+.bk-actions {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: 0.25rem;
+}
+
+.bk-next {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.bk-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.bk-timeline {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.bk-timeline li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+  color: var(--mid);
+}
+
+.bk-timeline li span {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid #333;
+  font-size: 0.72rem;
+  color: var(--mid);
+}
+
+.bk-timeline li.is-done {
+  color: var(--off-white);
+}
+
+.bk-timeline li.is-done span {
+  border-color: rgba(80, 200, 120, 0.5);
+  background: rgba(80, 200, 120, 0.12);
+  color: #7ee2a0;
+}
+
+/* Mechanic partner: booking-request inbox */
+.req-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.req-card {
+  background: var(--card-bg);
+  border: 1px solid #1f1f1f;
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.req-card__head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.req-card__ref {
+  margin-left: auto;
+  font-size: 0.74rem;
+  color: var(--mid);
+  letter-spacing: 0.03em;
+}
+
+.req-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.req-card__actions .btn-primary,
+.req-card__actions .btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
 

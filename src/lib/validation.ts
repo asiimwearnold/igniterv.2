@@ -231,6 +231,14 @@ export const mechanicBookingStatusSchema = z.object({
   status: z.enum(["pending", "confirmed", "in_progress", "completed", "cancelled"]),
 });
 
+/** Partner (mechanic) response to a booking request: confirm or decline. */
+export const mechanicBookingRespondSchema = z.object({
+  id: z.string().min(1).max(80),
+  action: z.enum(["confirm", "decline"]),
+  quotedPrice: z.number().positive().max(100_000_000).optional(),
+  note: z.string().max(500).optional(),
+});
+
 export const mechanicSchema = z.object({
   id: z.string().min(1).max(80),
   name: z.string().min(2).max(120),

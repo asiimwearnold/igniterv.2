@@ -248,3 +248,26 @@ export async function updateMechanicBookingStatus(
   await writeMechanicBookings(data);
   return data.bookings[index];
 }
+
+/** Partner (mechanic) accept/decline of a booking request. */
+export async function respondMechanicBooking(
+  id: string,
+  patch: {
+    status: "confirmed" | "cancelled";
+    quotedPrice?: number;
+    partnerNote?: string;
+  },
+): Promise<MechanicBooking | null> {
+  const data = await ensureMechanicBookings();
+  const index = data.bookings.findIndex((b) => b.id === id);
+  if (index === -1) return null;
+  data.bookings[index] = {
+    ...data.bookings[index],
+    status: patch.status,
+    quotedPrice: patch.quotedPrice ?? data.bookings[index].quotedPrice,
+    partnerNote: patch.partnerNote ?? data.bookings[index].partnerNote,
+    updatedAt: new Date().toISOString(),
+  };
+  await writeMechanicBookings(data);
+  return data.bookings[index];
+}

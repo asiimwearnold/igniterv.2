@@ -11,7 +11,9 @@ import { fetchJsonCachedOptional } from "@/lib/client-cache";
 import { useCustomer } from "@/hooks/useCustomer";
 import { useIsPhone } from "@/hooks/useIsPhone";
 import PageSidebarLayout from "./PageSidebarLayout";
-import MechanicBookingForm from "./MechanicBookingForm";
+import BookingWizard from "./mechanic/BookingWizard";
+import BottomSheet from "./shell/BottomSheet";
+import ActionBar from "./shell/ActionBar";
 import ReviewForm from "./ReviewForm";
 import { setScreenOverride } from "./shell/screen-store";
 
@@ -37,6 +39,8 @@ export default function MechanicProfile({
   const [serviceType, setServiceType] = useState(
     mechanic.services[0] ?? mechanicServiceTypes[0],
   );
+  const [bookingOpen, setBookingOpen] = useState(false);
+  const [wizardKey, setWizardKey] = useState(0);
 
   const available = mechanic.available !== false;
   const mobile = isMobileMechanic(mechanic);
@@ -98,12 +102,23 @@ export default function MechanicProfile({
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  function openBooking(service?: string) {
+    if (service) setServiceType(service);
+    if (isPhone) {
+      setWizardKey((n) => n + 1);
+      setBookingOpen(true);
+    } else {
+      scrollToBooking();
+    }
+  }
+
   return (
-    <PageSidebarLayout
-      active="mechanics"
+    <>
+      <PageSidebarLayout
+        active="mechanics"
       sections={[
         { href: "#profile", label: "Profile" },
-        { href: "#book", label: "Book a slot" },
+        { href: "#book", label: "Book" },
         { href: "#reviews", label: "Reviews" },
       ]}
     >
@@ -157,10 +172,10 @@ export default function MechanicProfile({
           <button
             type="button"
             className="btn-primary"
-            onClick={scrollToBooking}
+            onClick={() => openBooking()}
             disabled={!available}
           >
-            {available ? "Book a slot ↗" : "Not accepting bookings"}
+            {available ? "Request a booking" : "Not accepting bookings"}
           </button>
           <a href={`tel:${phoneTel}`} className="btn-outline">
             Call {mechanic.phone ?? SITE.phoneDisplay}
@@ -187,10 +202,7 @@ export default function MechanicProfile({
               key={s}
               type="button"
               className={`mech-service${serviceType === s ? " mech-service--on" : ""}`}
-              onClick={() => {
-                setServiceType(s);
-                scrollToBooking();
-              }}
+              onClick={() => openBooking(s)}
               aria-pressed={serviceType === s}
             >
               {s}
@@ -198,45 +210,52 @@ export default function MechanicProfile({
           ))}
         </div>
         <p className="sell-note">
-          Tap a service to book it. No payment now — you pay the garage after the
-          service. &ldquo;From&rdquo; prices are estimates; the mechanic confirms
-          the final quote before starting.
+          Tap a service to start a request. No payment now — you pay the garage
+          after the service. &ldquo;From&rdquo; prices are estimates; the mechanic
+          confirms the final quote before starting.
         </p>
       </section>
 
-      <section className="mech-booking" id="book">
-        {available ? (
-          <MechanicBookingForm
-            mechanics={[mechanic]}
-            selectedMechanic={mechanic.id}
-            onSelectMechanic={() => {}}
-            serviceType={serviceType}
-            onServiceTypeChange={setServiceType}
-            lockMechanic
-            title={`Book ${mechanic.name}`}
-            blurb="Pick a service, date and slot — the garage confirms the price and time before any work starts."
-          />
-        ) : (
-          <>
-            <div className="mech-block__head">
-              <h2>Not accepting bookings right now</h2>
-              <p>
-                {mechanic.name} at {mechanic.garage} isn&apos;t taking online
-                bookings at the moment — call to check availability or pick
-                another verified mechanic.
-              </p>
-            </div>
-            <div className="mech-profile__cta">
-              <a href={`tel:${phoneTel}`} className="btn-outline">
-                Call {mechanic.phone ?? SITE.phoneDisplay}
-              </a>
-              <Link href="/mechanics" className="btn-outline">
-                Browse other mechanics
-              </Link>
-            </div>
-          </>
-        )}
-      </section>
+      {(!isPhone || !available) && (
+        <section className="mech-booking" id="book">
+          {available ? (
+            <>
+              <div className="mech-block__head">
+                <h2>Request a booking</h2>
+                <p>
+                  Pick a service, date and slot — {mechanic.name} confirms the
+                  price and time before any work starts.
+                </p>
+              </div>
+              <BookingWizard
+                mechanics={[mechanic]}
+                lockMechanic
+                initialMechanicId={mechanic.id}
+                initialServiceType={serviceType}
+              />
+            </>
+          ) : (
+            <>
+              <div className="mech-block__head">
+                <h2>Not accepting bookings right now</h2>
+                <p>
+                  {mechanic.name} at {mechanic.garage} isn&apos;t taking online
+                  bookings at the moment — call to check availability or pick
+                  another verified mechanic.
+                </p>
+              </div>
+              <div className="mech-profile__cta">
+                <a href={`tel:${phoneTel}`} className="btn-outline">
+                  Call {mechanic.phone ?? SITE.phoneDisplay}
+                </a>
+                <Link href="/mechanics" className="btn-outline">
+                  Browse other mechanics
+                </Link>
+              </div>
+            </>
+          )}
+        </section>
+      )}
 
       <section className="mech-profile__about" id="reviews">
         <h2>Reviews{reviews.length ? ` (${reviews.length})` : ""}</h2>
@@ -312,5 +331,34 @@ export default function MechanicProfile({
         </div>
       </section>
     </PageSidebarLayout>
+
+      {isPhone && available && (
+        <>
+          <ActionBar label="Booking actions">
+            <button
+              type="button"
+              className="btn-primary action-bar__primary"
+              onClick={() => openBooking()}
+            >
+              Request a booking
+            </button>
+          </ActionBar>
+          <BottomSheet
+            open={bookingOpen}
+            onClose={() => setBookingOpen(false)}
+            title="Request a booking"
+          >
+            <BookingWizard
+              key={wizardKey}
+              mechanics={[mechanic]}
+              lockMechanic
+              initialMechanicId={mechanic.id}
+              initialServiceType={serviceType}
+              onClose={() => setBookingOpen(false)}
+            />
+          </BottomSheet>
+        </>
+      )}
+    </>
   );
 }

@@ -245,6 +245,10 @@ export type MechanicBooking = {
   preferredTime: string; // e.g. "8am-10am"
   serviceLocation: "drop_off" | "pickup";
   notes?: string;
+  /** Partner-set quote (UGX) when the mechanic confirms a request. */
+  quotedPrice?: number;
+  /** Partner's note to the customer (e.g. alternate slot / what to bring). */
+  partnerNote?: string;
   status: MechanicBookingStatus;
   repairReport?: RepairReport;
   createdAt: string;

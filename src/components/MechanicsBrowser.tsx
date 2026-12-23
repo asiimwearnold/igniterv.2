@@ -8,7 +8,7 @@ import { formatUGX } from "@/lib/pricing";
 import { mechanicHref } from "@/lib/slug";
 import { initials } from "@/lib/mechanic-display";
 import { fetchJsonCached } from "@/lib/client-cache";
-import MechanicBookingForm from "./MechanicBookingForm";
+import BookingWizard from "./mechanic/BookingWizard";
 import SidebarExplore from "./SidebarExplore";
 
 const PRICE_BANDS = [
@@ -388,15 +388,18 @@ export default function MechanicsBrowser({
 
       {/* Booking */}
       <div className="mech-booking" id="book" ref={bookingRef}>
-        <MechanicBookingForm
+        <div className="mech-block__head">
+          <h2>Book a mechanic</h2>
+          <p>
+            Pick a mechanic and service, tell us what you drive and when works —
+            the garage confirms the price and time before any work starts.
+          </p>
+        </div>
+        <BookingWizard
+          key={bookingResetToken}
           mechanics={mechanics}
-          selectedMechanic={selectedMechanic}
-          onSelectMechanic={setSelectedMechanic}
-          serviceType={serviceType}
-          onServiceTypeChange={setServiceType}
-          resetSignal={bookingResetToken}
-          title="Book a mechanic"
-          blurb="Tell us what you drive and when works — we confirm the slot and price before any work starts."
+          initialMechanicId={selectedMechanic}
+          initialServiceType={serviceType}
         />
       </div>
 

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import {
   IconChevronRight,
+  IconClipboardList,
   IconCoin,
   IconLayoutDashboard,
   IconLogout,
@@ -25,14 +26,16 @@ import { setScreenOverride } from "@/components/shell/screen-store";
 import ResellerListings from "./partner/ResellerListings";
 import ResellerOrders from "./partner/ResellerOrders";
 import ResellerPayouts from "./partner/ResellerPayouts";
+import MechanicRequests from "./partner/MechanicRequests";
 
-type TabKey = "overview" | "listings" | "orders" | "payouts" | "profile";
+type TabKey = "overview" | "listings" | "orders" | "payouts" | "requests" | "profile";
 
 const TAB_LABELS: Record<TabKey, string> = {
   overview: "Overview",
   listings: "Listings",
   orders: "Orders",
   payouts: "Payouts",
+  requests: "Requests",
   profile: "Profile",
 };
 
@@ -41,6 +44,7 @@ const TAB_ICONS: Record<TabKey, typeof IconLayoutDashboard> = {
   listings: IconPackage,
   orders: IconReceipt,
   payouts: IconCoin,
+  requests: IconClipboardList,
   profile: IconUserCircle,
 };
 
@@ -60,7 +64,9 @@ export default function PartnerPortal({
 
   const tabs: TabKey[] = isReseller
     ? ["overview", "listings", "orders", "payouts", "profile"]
-    : ["overview", "profile"];
+    : initial.kind === "mechanic"
+      ? ["overview", "requests", "profile"]
+      : ["overview", "profile"];
 
   // Phone: an open section takes over the AppBar (back + section title) and
   // hides the tab bar, matching the account screens.
@@ -102,6 +108,7 @@ export default function PartnerPortal({
     if (current === "profile") {
       return <ProfilePanel provider={provider} onUpdated={setProvider} />;
     }
+    if (current === "requests") return <MechanicRequests />;
     if (current === "listings") return <ResellerListings />;
     if (current === "orders") return <ResellerOrders />;
     if (current === "payouts") return <ResellerPayouts />;
@@ -284,10 +291,19 @@ function OverviewPanel({
             <>
               <p>
                 <strong>{provider.businessName}</strong> is now live in the mechanics
-                directory. Customers can find you, see your services and book slots — and
-                any profile edits you save here update your listing.
+                directory. Customers can find you, see your services and send
+                booking requests — new requests appear in your{" "}
+                <strong>Requests</strong> tab (and we email you), and any profile
+                edits you save here update your listing.
               </p>
               <div className="car-modal__cta-row">
+                <button
+                  type="button"
+                  className="btn-primary car-modal__cta-btn"
+                  onClick={() => onOpen("requests")}
+                >
+                  View booking requests
+                </button>
                 {provider.publishedId && (
                   <Link
                     href={mechanicHref(provider.contactName, provider.publishedId)}

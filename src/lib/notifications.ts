@@ -141,7 +141,7 @@ function appUrl(): string {
  * `{ sent: false, reason }` when SMTP is not configured or the send fails, so
  * callers never fail because of email.
  */
-export async function sendCustomerEmail(input: {
+export async function sendEmail(input: {
   to: string;
   subject: string;
   text: string;
@@ -168,9 +168,91 @@ export async function sendCustomerEmail(input: {
     });
     return { sent: true };
   } catch (err) {
-    console.error("[notifications] Customer email failed:", err);
+    console.error("[notifications] Email failed:", err);
     return { sent: false, reason: "smtp_error" };
   }
+}
+
+export function sendCustomerEmail(input: {
+  to: string;
+  subject: string;
+  text: string;
+}): Promise<{ sent: boolean; reason?: string }> {
+  return sendEmail(input);
+}
+
+/** WhatsApp via Twilio to an arbitrary number (used to alert a mechanic). */
+export async function sendWhatsApp(
+  to: string,
+  text: string,
+): Promise<{ sent: boolean; reason?: string }> {
+  if (!(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_WHATSAPP_FROM)) {
+    return { sent: false, reason: "not_configured" };
+  }
+  try {
+    const auth = Buffer.from(
+      `${process.env.TWILIO_ACCOUNT_SID}:${process.env.TWILIO_AUTH_TOKEN}`,
+    ).toString("base64");
+    const res = await fetch(
+      `https://api.twilio.com/2010-04-01/Accounts/${process.env.TWILIO_ACCOUNT_SID}/Messages.json`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Basic ${auth}`,
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({
+          From: process.env.TWILIO_WHATSAPP_FROM,
+          To: `whatsapp:+${to.replace(/\D/g, "")}`,
+          Body: text.slice(0, 1500),
+        }),
+      },
+    );
+    if (!res.ok) {
+      console.error("[notifications] Twilio WhatsApp failed", await res.text());
+      return { sent: false, reason: "twilio_error" };
+    }
+    return { sent: true };
+  } catch (err) {
+    console.error("[notifications] WhatsApp failed:", err);
+    return { sent: false, reason: "twilio_error" };
+  }
+}
+
+export function buildMechanicBookingRequestEmail(input: {
+  mechanicName: string;
+  garage: string;
+  customerName: string;
+  phone: string;
+  vehicle: string;
+  serviceType: string;
+  preferredDate: string;
+  preferredTime: string;
+  serviceLocation: string;
+  notes?: string;
+  reference: string;
+}): { subject: string; text: string } {
+  const lines = [
+    `Hi ${input.mechanicName || "there"},`,
+    ``,
+    `You have a new booking request ${input.reference} on Ignite RV.`,
+    ``,
+    `Customer: ${input.customerName} (${input.phone})`,
+    `Vehicle: ${input.vehicle}`,
+    `Service: ${input.serviceType}`,
+    `When: ${input.preferredDate} (${input.preferredTime})`,
+    `Location: ${input.serviceLocation}`,
+    input.notes ? `Notes: ${input.notes}` : null,
+    ``,
+    `Open the Requests tab in your partner portal to confirm the price and time, or decline:`,
+    `${appUrl()}/partner`,
+    ``,
+    `Ignite RV · ${SITE.phoneDisplay}`,
+  ].filter((line): line is string => line !== null);
+  return {
+    subject: `New booking request ${input.reference} — ${input.serviceType}`,
+    text: lines.join("\n"),
+  };
 }
 
 export function buildOrderConfirmationEmail(input: {
