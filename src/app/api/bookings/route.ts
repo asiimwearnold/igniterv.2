@@ -120,6 +120,7 @@ export async function POST(request: Request) {
     await addSubmission({
       type: "rental_booking",
       role: "customer",
+      customerId: sessionCustomer?.id,
       name: d.customerName,
       phone: d.phone,
       email: d.email || undefined,

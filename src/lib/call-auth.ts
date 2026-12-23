@@ -1,6 +1,7 @@
 import { getSessionCustomer } from "./customer-auth";
+import { phoneTail } from "./customer-link";
 import { getSessionProvider } from "./provider-auth";
-import { getCustomerById } from "./customers-store";
+import { getCustomerById, getCustomers } from "./customers-store";
 import { getMechanicById, getMechanicBookingById } from "./mechanics-store";
 import { getProviders, isDirectContactActive } from "./providers-store";
 import type { SafeProvider } from "./providers-store";
@@ -49,8 +50,25 @@ export async function resolveCustomerTarget(
   if (!booking || booking.mechanicId !== provider.publishedId) {
     callError("Booking not found", 404);
   }
-  if (!booking.customerId) callError("That customer has no Ignite RV account", 409);
-  const customer = await getCustomerById(booking.customerId);
-  if (!customer) callError("Customer account not found", 404);
+
+  let customer = booking.customerId ? await getCustomerById(booking.customerId) : null;
+
+  // A client may have booked as a guest and created their account afterwards.
+  // Resolve by the same strict email + phone-tail rule used to claim guest
+  // records, so a newly-created account is still callable.
+  if (!customer && booking.email) {
+    const email = booking.email.trim().toLowerCase();
+    const tail = phoneTail(booking.phone);
+    if (tail.length >= 9) {
+      const customers = await getCustomers();
+      customer =
+        customers.find((c) => {
+          if (c.email.trim().toLowerCase() !== email) return false;
+          return phoneTail(c.phone) === tail;
+        }) ?? null;
+    }
+  }
+
+  if (!customer) callError("That customer has no Ignite RV account", 409);
   return { role: "customer", id: customer.id, name: customer.name };
 }

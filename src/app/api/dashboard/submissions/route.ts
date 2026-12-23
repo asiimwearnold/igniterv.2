@@ -4,6 +4,46 @@ import { requireAgent, requireSales } from "@/lib/auth";
 import { apiError } from "@/lib/api";
 import { logAudit } from "@/lib/audit";
 import { statusUpdateSchema } from "@/lib/validation";
+import { resolveAccountContext } from "@/lib/account-context";
+import { getSellRequestById } from "@/lib/sell-store";
+import { getHostApplicationById } from "@/lib/host-store";
+import { getOrderById } from "@/lib/orders-store";
+import { getBookingById } from "@/lib/bookings-store";
+import { getMechanicBookingById } from "@/lib/mechanics-store";
+import {
+  bookingStatusLabels,
+  hostApplicationStatusLabels,
+  mechanicBookingStatusLabels,
+  orderStatusLabels,
+  sellRequestStatusLabels,
+  type Submission,
+} from "@/lib/types";
+
+/** The owning entity's human status, shown alongside the ticket pipeline. */
+async function requestStatusFor(s: Submission): Promise<string | undefined> {
+  const m = s.metadata ?? {};
+  if (m.sellRequestId) {
+    const r = await getSellRequestById(m.sellRequestId);
+    return r ? sellRequestStatusLabels[r.status] : undefined;
+  }
+  if (m.hostApplicationId) {
+    const r = await getHostApplicationById(m.hostApplicationId);
+    return r ? hostApplicationStatusLabels[r.status] : undefined;
+  }
+  if (m.orderId) {
+    const r = await getOrderById(m.orderId);
+    return r ? orderStatusLabels[r.status] : undefined;
+  }
+  if (m.bookingId) {
+    const r = await getBookingById(m.bookingId);
+    return r ? bookingStatusLabels[r.status] : undefined;
+  }
+  if (m.mechanicBookingId) {
+    const r = await getMechanicBookingById(m.mechanicBookingId);
+    return r ? mechanicBookingStatusLabels[r.status] : undefined;
+  }
+  return undefined;
+}
 
 export async function GET(request: Request) {
   try {
@@ -26,7 +66,15 @@ export async function GET(request: Request) {
     if (role) submissions = submissions.filter((s) => s.role === role);
     if (status) submissions = submissions.filter((s) => s.status === status);
 
-    return NextResponse.json(submissions);
+    const enriched = await Promise.all(
+      submissions.map(async (s) => ({
+        ...s,
+        account: await resolveAccountContext(s).catch(() => undefined),
+        requestStatus: await requestStatusFor(s).catch(() => undefined),
+      })),
+    );
+
+    return NextResponse.json(enriched);
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Error";
     return NextResponse.json({ error: msg }, { status: msg === "Unauthorized" ? 401 : 500 });

@@ -177,7 +177,9 @@ export default function MechanicRequests() {
                     </div>
                   )}
                 </dl>
-                {r.status === "pending" && (
+                {(r.status === "pending" ||
+                  r.status === "confirmed" ||
+                  r.status === "in_progress") && (
                   <div className="req-card__actions">
                     {canCall ? (
                       <button type="button" className="btn-outline" onClick={() => callCustomer(r.id)}>
@@ -188,23 +190,27 @@ export default function MechanicRequests() {
                         Jobs only — subscribe to call customers directly.
                       </span>
                     )}
-                    <button
-                      type="button"
-                      className="btn-outline"
-                      disabled={acting === r.id}
-                      onClick={() => respond(r.id, "decline")}
-                    >
-                      <IconX size={16} aria-hidden /> Decline
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-primary"
-                      disabled={acting === r.id}
-                      onClick={() => respond(r.id, "confirm")}
-                    >
-                      <IconCheck size={16} aria-hidden />{" "}
-                      {acting === r.id ? "Saving…" : "Accept"}
-                    </button>
+                    {r.status === "pending" && (
+                      <>
+                        <button
+                          type="button"
+                          className="btn-outline"
+                          disabled={acting === r.id}
+                          onClick={() => respond(r.id, "decline")}
+                        >
+                          <IconX size={16} aria-hidden /> Decline
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-primary"
+                          disabled={acting === r.id}
+                          onClick={() => respond(r.id, "confirm")}
+                        >
+                          <IconCheck size={16} aria-hidden />{" "}
+                          {acting === r.id ? "Saving…" : "Accept"}
+                        </button>
+                      </>
+                    )}
                   </div>
                 )}
               </li>

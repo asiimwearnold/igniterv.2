@@ -20,10 +20,92 @@ type Stats = {
 type AgentOption = { id: string; name: string };
 type ViewFilter = "all" | "students" | "sales" | "fleet" | "new";
 
+type EnrichedSubmission = Submission & {
+  account?: {
+    name?: string;
+    purposes?: string[];
+    providerKind?: string;
+    providerStatus?: string;
+    providerId?: string;
+  } | null;
+  requestStatus?: string;
+};
+
+const PARTNER_LABELS: Record<string, string> = {
+  mechanic: "Mechanic partner",
+  equipment_reseller: "Reseller partner",
+  driving_instructor: "Instructor partner",
+};
+
+const HIDDEN_META = new Set([
+  "sellRequestId",
+  "hostApplicationId",
+  "providerId",
+  "orderId",
+  "bookingId",
+  "mechanicBookingId",
+  "licenseId",
+  "test",
+  "lastNote",
+]);
+
+function accountBadge(s: EnrichedSubmission): { label: string; cls: string } {
+  const a = s.account;
+  if (a?.providerKind) {
+    return {
+      label: PARTNER_LABELS[a.providerKind] ?? "Partner",
+      cls: "badge badge--partner",
+    };
+  }
+  const purposes = a?.purposes ?? [];
+  if (purposes.includes("driving_school") || purposes.includes("license")) {
+    return { label: "Student", cls: "badge badge--student" };
+  }
+  if (a?.name) return { label: "Customer", cls: "badge badge--contacted" };
+  return { label: roleLabels[s.role], cls: "badge badge--contacted" };
+}
+
+function leadGroup(s: EnrichedSubmission): "students" | "sales" | "fleet" {
+  const purposes = s.account?.purposes ?? [];
+  if (purposes.includes("driving_school") || purposes.includes("license")) {
+    return "students";
+  }
+  if (purposes.includes("host")) return "fleet";
+  if (
+    purposes.some((p) =>
+      ["buy_car", "buy_parts", "rent", "sell", "mechanic_service"].includes(p),
+    )
+  ) {
+    return "sales";
+  }
+  if (s.role === "student") return "students";
+  if (s.role === "fleet_client" || s.role === "corporate") return "fleet";
+  return "sales";
+}
+
+function visibleMeta(s: EnrichedSubmission): [string, string][] {
+  return s.metadata
+    ? Object.entries(s.metadata).filter(([k]) => !HIDDEN_META.has(k))
+    : [];
+}
+
+function summaryLine(s: EnrichedSubmission): string | null {
+  const meta = visibleMeta(s);
+  if (!meta.length) return null;
+  return meta
+    .slice(0, 2)
+    .map(([k, v]) => `${k}: ${v}`)
+    .join(" · ");
+}
+
+function hasMore(s: EnrichedSubmission): boolean {
+  return visibleMeta(s).length > 2 || (s.message ? s.message.length > 80 : false);
+}
+
 export default function LeadsPanel() {
   const agent = useAgent();
   const [stats, setStats] = useState<Stats | null>(null);
-  const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const [submissions, setSubmissions] = useState<EnrichedSubmission[]>([]);
   const [view, setView] = useState<ViewFilter>("all");
   const [typeFilter, setTypeFilter] = useState("");
   const [agents, setAgents] = useState<AgentOption[]>([]);
@@ -87,11 +169,9 @@ export default function LeadsPanel() {
   }
 
   const filtered = submissions.filter((s) => {
-    if (view === "students") return s.role === "student";
-    if (view === "sales")
-      return s.role === "sales_prospect" || s.role === "customer";
-    if (view === "fleet")
-      return s.role === "fleet_client" || s.role === "corporate";
+    if (view === "students") return leadGroup(s) === "students";
+    if (view === "sales") return leadGroup(s) === "sales";
+    if (view === "fleet") return leadGroup(s) === "fleet";
     if (view === "new") return s.status === "new";
     if (typeFilter) return s.type === typeFilter;
     return true;
@@ -169,17 +249,15 @@ export default function LeadsPanel() {
         {filtered.length === 0 ? (
           <p className="dashboard-empty">No submissions match this filter.</p>
         ) : (
-          <table className="dashboard-table">
+          <table className="dashboard-table dashboard-table--compact">
             <thead>
               <tr>
                 <th>Date</th>
                 <th>Name</th>
                 <th>Phone</th>
-                <th>Type</th>
-                <th>Role</th>
+                <th>Request</th>
                 <th>Details</th>
-                {isAdmin && <th>Assigned to</th>}
-                <th>Status</th>
+                {isAdmin ? <th>Assign / status</th> : <th>Status</th>}
               </tr>
             </thead>
             <tbody>
@@ -204,56 +282,72 @@ export default function LeadsPanel() {
                   <td>
                     <PhoneContact phone={s.phone} name={s.name} />
                   </td>
-                  <td>{submissionTypeLabels[s.type]}</td>
                   <td>
-                    <span className="badge badge--contacted">
-                      {roleLabels[s.role]}
-                    </span>
+                    <div style={{ fontWeight: 600 }}>{submissionTypeLabels[s.type]}</div>
+                    <div style={{ marginTop: "0.2rem" }}>
+                      <span className={accountBadge(s).cls}>{accountBadge(s).label}</span>
+                    </div>
+                    {s.requestStatus && (
+                      <div className="lead-request-status">{s.requestStatus}</div>
+                    )}
                   </td>
-                  <td style={{ maxWidth: 200 }}>
-                    {s.message && <div>{s.message}</div>}
-                    {s.metadata &&
-                      Object.entries(s.metadata).map(([k, v]) => (
-                        <div key={k} style={{ fontSize: "0.8rem", color: "#888" }}>
-                          {k}: {v}
-                        </div>
-                      ))}
-                  </td>
-                  {isAdmin && (
-                    <td>
-                      {assigning === s.id ? (
-                        <span style={{ color: "#888", fontSize: "0.8rem" }}>Saving…</span>
-                      ) : (
-                        <select
-                          className="status-select"
-                          value={s.assignedAgentId ?? ""}
-                          onChange={(e) =>
-                            assignAgent(s.id, e.target.value || null)
-                          }
-                        >
-                          <option value="">Unassigned</option>
-                          {agents.map((a) => (
-                            <option key={a.id} value={a.id}>
-                              {a.name}
-                            </option>
+                  <td className="lead-details">
+                    {s.message && (
+                      <div className="lead-details__msg" title={s.message}>
+                        {s.message}
+                      </div>
+                    )}
+                    {summaryLine(s) && (
+                      <div className="lead-details__meta">{summaryLine(s)}</div>
+                    )}
+                    {hasMore(s) && (
+                      <details className="lead-more">
+                        <summary>More</summary>
+                        <div className="lead-more__body">
+                          {s.message && <div>{s.message}</div>}
+                          {visibleMeta(s).map(([k, v]) => (
+                            <div key={k}>{k}: {v}</div>
                           ))}
-                        </select>
-                      )}
-                    </td>
-                  )}
+                        </div>
+                      </details>
+                    )}
+                  </td>
                   <td>
-                    <select
-                      className="status-select"
-                      value={s.status}
-                      onChange={(e) =>
-                        updateStatus(s.id, e.target.value as SubmissionStatus)
-                      }
-                    >
-                      <option value="new">New</option>
-                      <option value="contacted">Contacted</option>
-                      <option value="qualified">Qualified</option>
-                      <option value="closed">Closed</option>
-                    </select>
+                    <div className="lead-manage">
+                      {isAdmin &&
+                        (assigning === s.id ? (
+                          <span style={{ color: "#888", fontSize: "0.8rem" }}>Saving…</span>
+                        ) : (
+                          <select
+                            className="status-select"
+                            value={s.assignedAgentId ?? ""}
+                            onChange={(e) =>
+                              assignAgent(s.id, e.target.value || null)
+                            }
+                            aria-label="Assign agent"
+                          >
+                            <option value="">Unassigned</option>
+                            {agents.map((a) => (
+                              <option key={a.id} value={a.id}>
+                                {a.name}
+                              </option>
+                            ))}
+                          </select>
+                        ))}
+                      <select
+                        className="status-select"
+                        value={s.status}
+                        onChange={(e) =>
+                          updateStatus(s.id, e.target.value as SubmissionStatus)
+                        }
+                        aria-label="Status"
+                      >
+                        <option value="new">New</option>
+                        <option value="contacted">Contacted</option>
+                        <option value="qualified">Qualified</option>
+                        <option value="closed">Closed</option>
+                      </select>
+                    </div>
                   </td>
                 </tr>
               ))}

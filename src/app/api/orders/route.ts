@@ -149,6 +149,7 @@ export async function POST(request: Request) {
     await addSubmission({
       type: "order",
       role: "customer",
+      customerId: customer.id,
       name: customer.name,
       phone: d.phone,
       email: customer.email,

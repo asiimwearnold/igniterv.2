@@ -8,6 +8,7 @@ import type {
   SubmissionStatus,
 } from "./types";
 import { submissionTypeLabels } from "./types";
+import { leadGroupFor, resolveAccountContext } from "./account-context";
 import { notifyNewLead } from "./notifications";
 import {
   audienceForSubmissionType,
@@ -189,17 +190,18 @@ export async function getDashboardStats() {
     (s) => new Date(s.createdAt) >= weekAgo,
   );
 
+  const accounts = await Promise.all(
+    submissions.map((s) => resolveAccountContext(s).catch(() => undefined)),
+  );
+  const group = (i: number) => leadGroupFor(accounts[i], submissions[i].role);
+
   return {
     total: submissions.length,
     thisWeek: thisWeek.length,
     newLeads: submissions.filter((s) => s.status === "new").length,
-    students: submissions.filter((s) => s.role === "student").length,
-    salesProspects: submissions.filter(
-      (s) => s.role === "sales_prospect" || s.role === "customer",
-    ).length,
-    fleetCorporate: submissions.filter(
-      (s) => s.role === "fleet_client" || s.role === "corporate",
-    ).length,
+    students: submissions.filter((_, i) => group(i) === "students").length,
+    salesProspects: submissions.filter((_, i) => group(i) === "sales").length,
+    fleetCorporate: submissions.filter((_, i) => group(i) === "fleet").length,
     licenseApplications: licenses.length,
     licensePending: licenses.filter((l) => l.stage !== "license_issued" && l.stage !== "rejected").length,
     byType: submissions.reduce<Record<string, number>>((acc, s) => {
@@ -224,17 +226,18 @@ export async function getAgentStats(agentId: string) {
   const now = new Date();
   const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
+  const accounts = await Promise.all(
+    mine.map((s) => resolveAccountContext(s).catch(() => undefined)),
+  );
+  const group = (i: number) => leadGroupFor(accounts[i], mine[i].role);
+
   return {
     total: mine.length,
     thisWeek: mine.filter((s) => new Date(s.createdAt) >= weekAgo).length,
     newLeads: mine.filter((s) => s.status === "new").length,
-    students: mine.filter((s) => s.role === "student").length,
-    salesProspects: mine.filter(
-      (s) => s.role === "sales_prospect" || s.role === "customer",
-    ).length,
-    fleetCorporate: mine.filter(
-      (s) => s.role === "fleet_client" || s.role === "corporate",
-    ).length,
+    students: mine.filter((_, i) => group(i) === "students").length,
+    salesProspects: mine.filter((_, i) => group(i) === "sales").length,
+    fleetCorporate: mine.filter((_, i) => group(i) === "fleet").length,
     licenseApplications: licenses.length,
     licensePending: licenses.filter(
       (l) => l.stage !== "license_issued" && l.stage !== "rejected",
