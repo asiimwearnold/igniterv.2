@@ -1,27 +1,18 @@
-import { promises as fs } from "fs";
-import path from "path";
+import { readJson, writeJson } from "./json-db";
 import type { InspectionReport, SellRequest, SellRequestStatus } from "./types";
 
-const SELL_PATH = path.join(process.cwd(), "data", "sell-requests.json");
+const FILE = "sell-requests.json";
 
 type SellRequestsFile = { sellRequests: SellRequest[] };
+const empty = (): SellRequestsFile => ({ sellRequests: [] });
 
 async function ensureSellRequests(): Promise<SellRequestsFile> {
-  try {
-    const raw = await fs.readFile(SELL_PATH, "utf-8");
-    const parsed = JSON.parse(raw) as SellRequestsFile;
-    return { sellRequests: parsed.sellRequests ?? [] };
-  } catch {
-    const empty: SellRequestsFile = { sellRequests: [] };
-    await fs.mkdir(path.dirname(SELL_PATH), { recursive: true });
-    await fs.writeFile(SELL_PATH, JSON.stringify(empty, null, 2));
-    return empty;
-  }
+  const data = await readJson(FILE, empty);
+  return { sellRequests: data.sellRequests ?? [] };
 }
 
 async function writeSellRequests(data: SellRequestsFile) {
-  await fs.mkdir(path.dirname(SELL_PATH), { recursive: true });
-  await fs.writeFile(SELL_PATH, JSON.stringify(data, null, 2));
+  await writeJson(FILE, data);
 }
 
 export async function getSellRequests(): Promise<SellRequest[]> {

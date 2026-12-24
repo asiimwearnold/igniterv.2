@@ -1,5 +1,4 @@
-import { promises as fs } from "fs";
-import path from "path";
+import { updateJson } from "./json-db";
 
 export type CallParty = {
   role: "customer" | "provider";
@@ -46,8 +45,9 @@ const MAX_AGE_MS = 2 * 60 * 60 * 1000;
 /** In-memory signaling sessions. Single-instance, matching the JSON file DB. */
 const sessions = new Map<string, CallSession>();
 
-const LOG_PATH = path.join(process.cwd(), "data", "calls.json");
+const CALLS_FILE = "calls.json";
 type CallLogFile = { calls: CallLogEntry[] };
+const emptyLog = (): CallLogFile => ({ calls: [] });
 
 export type CallLogEntry = {
   id: string;
@@ -120,11 +120,17 @@ export function patchCallSession(
   return next;
 }
 
-/** First ringing call where `party` is the callee. */
-export function incomingFor(party: CallParty): CallSession | null {
+/** First ringing call where `party` is the callee (matched by role + id). */
+export function incomingFor(party: Pick<CallParty, "role" | "id">): CallSession | null {
   prune();
   for (const s of sessions.values()) {
-    if (s.status === "ringing" && sameParty(s.callee, party)) return s;
+    if (
+      s.status === "ringing" &&
+      s.callee.role === party.role &&
+      s.callee.id === party.id
+    ) {
+      return s;
+    }
   }
   return null;
 }
@@ -132,10 +138,6 @@ export function incomingFor(party: CallParty): CallSession | null {
 function logCall(s: CallSession): Promise<void> {
   return (async () => {
     try {
-      await fs.mkdir(path.dirname(LOG_PATH), { recursive: true });
-      const raw = await fs.readFile(LOG_PATH, "utf-8").catch(() => "{}");
-      const parsed = JSON.parse(raw) as CallLogFile;
-      const calls = parsed.calls ?? [];
       const entry: CallLogEntry = {
         id: s.id,
         bookingId: s.bookingId,
@@ -146,10 +148,13 @@ function logCall(s: CallSession): Promise<void> {
         endedAt: s.endedAt,
         durationSec: s.acceptedAt && s.endedAt ? Math.round((s.endedAt - s.acceptedAt) / 1000) : undefined,
       };
-      const idx = calls.findIndex((c) => c.id === s.id);
-      if (idx >= 0) calls[idx] = entry;
-      else calls.push(entry);
-      await fs.writeFile(LOG_PATH, JSON.stringify({ calls }, null, 2));
+      await updateJson(CALLS_FILE, emptyLog, (data) => {
+        const calls = data.calls ?? [];
+        const idx = calls.findIndex((c) => c.id === s.id);
+        if (idx >= 0) calls[idx] = entry;
+        else calls.push(entry);
+        return { calls };
+      });
     } catch {
       /* call log is best-effort */
     }

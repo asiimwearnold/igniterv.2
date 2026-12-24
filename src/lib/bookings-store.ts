@@ -1,30 +1,21 @@
-import { promises as fs } from "fs";
-import path from "path";
+import { readJson, writeJson } from "./json-db";
 import type { Booking, BookingStatus, PaymentStatus } from "./types";
 
-const BOOKINGS_PATH = path.join(process.cwd(), "data", "bookings.json");
+const FILE = "bookings.json";
 
 type BookingsFile = { bookings: Booking[] };
+const empty = (): BookingsFile => ({ bookings: [] });
 
 /** Statuses that physically hold the item and therefore block overlapping dates. */
 const BLOCKING_STATUSES: BookingStatus[] = ["confirmed", "active"];
 
 async function ensureBookings(): Promise<BookingsFile> {
-  try {
-    const raw = await fs.readFile(BOOKINGS_PATH, "utf-8");
-    const parsed = JSON.parse(raw) as BookingsFile;
-    return { bookings: parsed.bookings ?? [] };
-  } catch {
-    const empty: BookingsFile = { bookings: [] };
-    await fs.mkdir(path.dirname(BOOKINGS_PATH), { recursive: true });
-    await fs.writeFile(BOOKINGS_PATH, JSON.stringify(empty, null, 2));
-    return empty;
-  }
+  const data = await readJson(FILE, empty);
+  return { bookings: data.bookings ?? [] };
 }
 
 async function writeBookings(data: BookingsFile) {
-  await fs.mkdir(path.dirname(BOOKINGS_PATH), { recursive: true });
-  await fs.writeFile(BOOKINGS_PATH, JSON.stringify(data, null, 2));
+  await writeJson(FILE, data);
 }
 
 export async function getBookings(): Promise<Booking[]> {

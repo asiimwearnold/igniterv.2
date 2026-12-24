@@ -27,11 +27,16 @@ export async function clearCustomerSessionCookie() {
   cookieStore.delete(CUSTOMER_COOKIE);
 }
 
-export async function getSessionCustomer(): Promise<Customer | null> {
+/** Resolve the signed-in customer id from the session cookie (no DB read). */
+export async function getCustomerSessionId(): Promise<string | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(CUSTOMER_COOKIE)?.value;
   if (!(await verifySessionToken(token, CUSTOMER_SESSION_MS))) return null;
-  const id = getCustomerIdFromToken(token);
+  return getCustomerIdFromToken(token);
+}
+
+export async function getSessionCustomer(): Promise<Customer | null> {
+  const id = await getCustomerSessionId();
   if (!id) return null;
   return getCustomerById(id);
 }

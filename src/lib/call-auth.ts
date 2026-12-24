@@ -1,6 +1,6 @@
-import { getSessionCustomer } from "./customer-auth";
+import { getCustomerSessionId, getSessionCustomer } from "./customer-auth";
 import { phoneTail } from "./customer-link";
-import { getSessionProvider } from "./provider-auth";
+import { getProviderSessionId, getSessionProvider } from "./provider-auth";
 import { getCustomerById, getCustomers } from "./customers-store";
 import { getMechanicById, getMechanicBookingById } from "./mechanics-store";
 import { getProviders, isDirectContactActive } from "./providers-store";
@@ -22,6 +22,21 @@ export async function getCustomerParty(): Promise<CallParty | null> {
 export async function getProviderParty(): Promise<CallParty | null> {
   const p = await getSessionProvider().catch(() => null);
   return p ? { role: "provider", id: p.id, name: p.businessName } : null;
+}
+
+/**
+ * Poll-friendly identity: role + id straight from the session token, no DB read.
+ * The incoming-call poller only needs to match a ringing session to a party, so
+ * resolving the full customer/provider record every 3s is wasted work.
+ */
+export async function getSessionPartyId(): Promise<
+  { role: "customer" | "provider"; id: string } | null
+> {
+  const cid = await getCustomerSessionId();
+  if (cid) return { role: "customer", id: cid };
+  const pid = await getProviderSessionId();
+  if (pid) return { role: "provider", id: pid };
+  return null;
 }
 
 /** Customer → mechanic: only for a subscribed, live mechanic partner. */

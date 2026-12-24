@@ -1,30 +1,21 @@
-import { promises as fs } from "fs";
-import path from "path";
+import { readJson, writeJson } from "./json-db";
 import type { CarRecord } from "./types";
 import catalog from "@/data/cars-catalog.json";
 
-const CARS_PATH = path.join(process.cwd(), "data", "cars.json");
+const FILE = "cars.json";
 
 type CarsFile = { cars: CarRecord[] };
 
 /** Canonical vehicle catalog, used when data/cars.json is missing. */
 const DEFAULT_CARS = catalog.cars as CarRecord[];
+const empty = (): CarsFile => ({ cars: DEFAULT_CARS });
 
 async function ensureCars(): Promise<CarsFile> {
-  try {
-    const raw = await fs.readFile(CARS_PATH, "utf-8");
-    return JSON.parse(raw) as CarsFile;
-  } catch {
-    const seed: CarsFile = { cars: DEFAULT_CARS };
-    await fs.mkdir(path.dirname(CARS_PATH), { recursive: true });
-    await fs.writeFile(CARS_PATH, JSON.stringify(seed, null, 2));
-    return seed;
-  }
+  return readJson(FILE, empty);
 }
 
 async function writeCars(data: CarsFile) {
-  await fs.mkdir(path.dirname(CARS_PATH), { recursive: true });
-  await fs.writeFile(CARS_PATH, JSON.stringify(data, null, 2));
+  await writeJson(FILE, data);
 }
 
 export async function getCars(): Promise<CarRecord[]> {
