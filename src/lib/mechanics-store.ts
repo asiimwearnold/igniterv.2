@@ -1,5 +1,4 @@
-import { promises as fs } from "fs";
-import path from "path";
+import { readJson, writeJson } from "./json-db";
 import type {
   Mechanic,
   MechanicBooking,
@@ -7,8 +6,8 @@ import type {
   RepairReport,
 } from "./types";
 
-const MECHANICS_PATH = path.join(process.cwd(), "data", "mechanics.json");
-const BOOKINGS_PATH = path.join(process.cwd(), "data", "mechanic-bookings.json");
+const MECHANICS_FILE = "mechanics.json";
+const BOOKINGS_FILE = "mechanic-bookings.json";
 
 type MechanicsFile = { mechanics: Mechanic[] };
 type MechanicBookingsFile = { bookings: MechanicBooking[] };
@@ -120,40 +119,26 @@ const DEFAULT_MECHANICS: Mechanic[] = [
   },
 ];
 
+const emptyMechanics = (): MechanicsFile => ({ mechanics: DEFAULT_MECHANICS });
+
 async function ensureMechanics(): Promise<MechanicsFile> {
-  try {
-    const raw = await fs.readFile(MECHANICS_PATH, "utf-8");
-    const parsed = JSON.parse(raw) as MechanicsFile;
-    return { mechanics: parsed.mechanics ?? [] };
-  } catch {
-    const seed: MechanicsFile = { mechanics: DEFAULT_MECHANICS };
-    await fs.mkdir(path.dirname(MECHANICS_PATH), { recursive: true });
-    await fs.writeFile(MECHANICS_PATH, JSON.stringify(seed, null, 2));
-    return seed;
-  }
+  const data = await readJson(MECHANICS_FILE, emptyMechanics);
+  return { mechanics: data.mechanics ?? [] };
 }
 
 async function writeMechanics(data: MechanicsFile) {
-  await fs.mkdir(path.dirname(MECHANICS_PATH), { recursive: true });
-  await fs.writeFile(MECHANICS_PATH, JSON.stringify(data, null, 2));
+  await writeJson(MECHANICS_FILE, data);
 }
 
+const emptyBookings = (): MechanicBookingsFile => ({ bookings: [] });
+
 async function ensureMechanicBookings(): Promise<MechanicBookingsFile> {
-  try {
-    const raw = await fs.readFile(BOOKINGS_PATH, "utf-8");
-    const parsed = JSON.parse(raw) as MechanicBookingsFile;
-    return { bookings: parsed.bookings ?? [] };
-  } catch {
-    const empty: MechanicBookingsFile = { bookings: [] };
-    await fs.mkdir(path.dirname(BOOKINGS_PATH), { recursive: true });
-    await fs.writeFile(BOOKINGS_PATH, JSON.stringify(empty, null, 2));
-    return empty;
-  }
+  const data = await readJson(BOOKINGS_FILE, emptyBookings);
+  return { bookings: data.bookings ?? [] };
 }
 
 async function writeMechanicBookings(data: MechanicBookingsFile) {
-  await fs.mkdir(path.dirname(BOOKINGS_PATH), { recursive: true });
-  await fs.writeFile(BOOKINGS_PATH, JSON.stringify(data, null, 2));
+  await writeJson(BOOKINGS_FILE, data);
 }
 
 export async function getMechanics(): Promise<Mechanic[]> {

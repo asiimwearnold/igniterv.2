@@ -1,59 +1,69 @@
-import { promises as fs } from "fs";
-import path from "path";
 import bcrypt from "bcryptjs";
+import { readJson, updateJson, writeJson } from "./json-db";
 import type { Agent, AgentRole } from "./types";
 
-const AGENTS_PATH = path.join(process.cwd(), "data", "agents.json");
+const FILE = "agents.json";
 
 type AgentsFile = { agents: Agent[] };
+const empty = (): AgentsFile => ({ agents: [] });
 
 const DEFAULT_ADMIN_HASH =
   "$2b$10$veZ9LkIlY4z.CqzEltIurOamULwq5cVJoBxbzXlFSKE9uWyDqJiz.";
 
-async function ensureAgents(): Promise<AgentsFile> {
-  try {
-    const raw = await fs.readFile(AGENTS_PATH, "utf-8");
-    return JSON.parse(raw) as AgentsFile;
-  } catch {
-    // Production never auto-seeds a known password. The first admin comes from
-    // explicit bootstrap env vars (ADMIN_BOOTSTRAP_EMAIL / _PASSWORD) or from
-    // `npm run seed:test-accounts` in QA. Development keeps a convenience admin.
-    const agents: Agent[] = [];
-    const bootstrapEmail = process.env.ADMIN_BOOTSTRAP_EMAIL?.trim().toLowerCase();
-    const bootstrapPassword = process.env.ADMIN_BOOTSTRAP_PASSWORD;
-    if (bootstrapEmail && bootstrapPassword) {
-      agents.push({
-        id: crypto.randomUUID(),
-        name: process.env.ADMIN_BOOTSTRAP_NAME?.trim() || "Admin",
-        email: bootstrapEmail,
-        passwordHash: await bcrypt.hash(bootstrapPassword, 10),
-        role: "admin",
-        phone: process.env.ADMIN_BOOTSTRAP_PHONE?.trim() || undefined,
-        active: true,
-        createdAt: new Date().toISOString(),
-      });
-    } else if (process.env.NODE_ENV !== "production") {
-      agents.push({
-        id: crypto.randomUUID(),
-        name: "Admin",
-        email: "admin@igniterv.co.ug",
-        passwordHash: DEFAULT_ADMIN_HASH,
-        role: "admin",
-        phone: "+256772436362",
-        active: true,
-        createdAt: new Date().toISOString(),
-      });
-    }
-    const seed: AgentsFile = { agents };
-    await fs.mkdir(path.dirname(AGENTS_PATH), { recursive: true });
-    await fs.writeFile(AGENTS_PATH, JSON.stringify(seed, null, 2));
-    return seed;
+/**
+ * Seed the first admin(s) when the store is empty. Production never seeds a
+ * known password — the first admin comes from the ADMIN_BOOTSTRAP_* env vars
+ * or `npm run seed:test-accounts` in QA. Development keeps a convenience admin.
+ */
+async function buildSeedAgents(): Promise<Agent[]> {
+  const agents: Agent[] = [];
+  const bootstrapEmail = process.env.ADMIN_BOOTSTRAP_EMAIL?.trim().toLowerCase();
+  const bootstrapPassword = process.env.ADMIN_BOOTSTRAP_PASSWORD;
+  if (bootstrapEmail && bootstrapPassword) {
+    agents.push({
+      id: crypto.randomUUID(),
+      name: process.env.ADMIN_BOOTSTRAP_NAME?.trim() || "Admin",
+      email: bootstrapEmail,
+      passwordHash: await bcrypt.hash(bootstrapPassword, 10),
+      role: "admin",
+      phone: process.env.ADMIN_BOOTSTRAP_PHONE?.trim() || undefined,
+      active: true,
+      createdAt: new Date().toISOString(),
+    });
+  } else if (process.env.NODE_ENV !== "production") {
+    agents.push({
+      id: crypto.randomUUID(),
+      name: "Admin",
+      email: "admin@igniterv.co.ug",
+      passwordHash: DEFAULT_ADMIN_HASH,
+      role: "admin",
+      phone: "+256772436362",
+      active: true,
+      createdAt: new Date().toISOString(),
+    });
   }
+  return agents;
+}
+
+async function ensureAgents(): Promise<AgentsFile> {
+  const data = await readJson(FILE, empty);
+  if (data.agents.length > 0) return data;
+  const seed = await buildSeedAgents();
+  if (seed.length === 0) return data;
+  let result: AgentsFile = data;
+  await updateJson(FILE, empty, (current) => {
+    if (current.agents.length > 0) {
+      result = current;
+      return current;
+    }
+    result = { agents: [...current.agents, ...seed] };
+    return result;
+  });
+  return result;
 }
 
 async function writeAgents(data: AgentsFile) {
-  await fs.mkdir(path.dirname(AGENTS_PATH), { recursive: true });
-  await fs.writeFile(AGENTS_PATH, JSON.stringify(data, null, 2));
+  await writeJson(FILE, data);
 }
 
 export async function getAgents(): Promise<Agent[]> {

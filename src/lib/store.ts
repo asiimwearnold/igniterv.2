@@ -1,5 +1,4 @@
-import { promises as fs } from "fs";
-import path from "path";
+import { readJson, writeJson } from "./json-db";
 import type {
   LicenseApplication,
   LicenseStage,
@@ -16,27 +15,20 @@ import {
   hrefForSubmissionType,
 } from "./notifications-store";
 
-const STORE_PATH = path.join(process.cwd(), "data", "store.json");
+const FILE = "store.json";
+
+const emptyStore = (): Store => ({ submissions: [], licenseApplications: [] });
 
 async function ensureStore(): Promise<Store> {
-  try {
-    const raw = await fs.readFile(STORE_PATH, "utf-8");
-    const parsed = JSON.parse(raw) as Store;
-    return {
-      submissions: parsed.submissions ?? [],
-      licenseApplications: parsed.licenseApplications ?? [],
-    };
-  } catch {
-    const empty: Store = { submissions: [], licenseApplications: [] };
-    await fs.mkdir(path.dirname(STORE_PATH), { recursive: true });
-    await fs.writeFile(STORE_PATH, JSON.stringify(empty, null, 2));
-    return empty;
-  }
+  const data = await readJson(FILE, emptyStore);
+  return {
+    submissions: data.submissions ?? [],
+    licenseApplications: data.licenseApplications ?? [],
+  };
 }
 
 async function writeStore(store: Store) {
-  await fs.mkdir(path.dirname(STORE_PATH), { recursive: true });
-  await fs.writeFile(STORE_PATH, JSON.stringify(store, null, 2));
+  await writeJson(FILE, store);
 }
 
 export async function getSubmissions(): Promise<Submission[]> {

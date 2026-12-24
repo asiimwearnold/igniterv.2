@@ -1,31 +1,22 @@
-import { promises as fs } from "fs";
-import path from "path";
+import { readJson, updateJson, writeJson } from "./json-db";
 import type { EquipmentRecord } from "./types";
 import catalog from "@/data/equipment-catalog.json";
 
-const EQUIPMENT_PATH = path.join(process.cwd(), "data", "equipment.json");
+const FILE = "equipment.json";
 
 type EquipmentFile = { equipment: EquipmentRecord[] };
 
 /** Canonical parts & accessories catalog, used when data/equipment.json is missing. */
 const DEFAULT_EQUIPMENT = catalog.equipment as EquipmentRecord[];
+const empty = (): EquipmentFile => ({ equipment: DEFAULT_EQUIPMENT });
 
 async function ensureEquipment(): Promise<EquipmentFile> {
-  try {
-    const raw = await fs.readFile(EQUIPMENT_PATH, "utf-8");
-    const parsed = JSON.parse(raw) as EquipmentFile;
-    return { equipment: parsed.equipment ?? [] };
-  } catch {
-    const seed: EquipmentFile = { equipment: DEFAULT_EQUIPMENT };
-    await fs.mkdir(path.dirname(EQUIPMENT_PATH), { recursive: true });
-    await fs.writeFile(EQUIPMENT_PATH, JSON.stringify(seed, null, 2));
-    return seed;
-  }
+  const data = await readJson(FILE, empty);
+  return { equipment: data.equipment ?? [] };
 }
 
 async function writeEquipment(data: EquipmentFile) {
-  await fs.mkdir(path.dirname(EQUIPMENT_PATH), { recursive: true });
-  await fs.writeFile(EQUIPMENT_PATH, JSON.stringify(data, null, 2));
+  await writeJson(FILE, data);
 }
 
 export async function getEquipment(): Promise<EquipmentRecord[]> {
@@ -83,21 +74,19 @@ export async function updateEquipmentImage(id: string, imageUrl: string) {
 }
 
 /**
- * Serializes stock mutations so two concurrent orders can never oversell the
- * same unit (read-check-write happens inside one queued task).
- */
-let stockQueue: Promise<unknown> = Promise.resolve();
-
-/**
  * Atomically validate + decrement stock for equipment order lines.
  * Items without a numeric `stock` are treated as unlimited (legacy rows).
  * When stock reaches 0 the item is marked unavailable (sold out).
+ *
+ * Runs inside `updateJson` so concurrent writers — including across serverless
+ * instances — serialize on the store's row lock (or in-process queue locally).
  */
 export async function reserveEquipmentStock(
   lines: { listingId: string; quantity: number }[],
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  const run = stockQueue.catch(() => undefined).then(async () => {
-    const data = await ensureEquipment();
+  let outcome: { ok: true } | { ok: false; error: string } = { ok: true };
+
+  await updateJson(FILE, empty, (data) => {
     const updates: { idx: number; stock: number; available: boolean }[] = [];
 
     for (const line of lines) {
@@ -106,13 +95,15 @@ export async function reserveEquipmentStock(
       const item = data.equipment[idx];
       if (typeof item.stock !== "number") continue;
       if (item.stock <= 0) {
-        return { ok: false as const, error: `${item.name} is out of stock.` };
+        outcome = { ok: false, error: `${item.name} is out of stock.` };
+        return data;
       }
       if (item.stock < line.quantity) {
-        return {
-          ok: false as const,
+        outcome = {
+          ok: false,
           error: `Only ${item.stock} × ${item.name} left in stock.`,
         };
+        return data;
       }
       const next = item.stock - line.quantity;
       updates.push({
@@ -122,7 +113,7 @@ export async function reserveEquipmentStock(
       });
     }
 
-    if (updates.length === 0) return { ok: true as const };
+    if (updates.length === 0) return data;
     const stamp = new Date().toISOString();
     for (const update of updates) {
       data.equipment[update.idx] = {
@@ -132,11 +123,10 @@ export async function reserveEquipmentStock(
         updatedAt: stamp,
       };
     }
-    await writeEquipment(data);
-    return { ok: true as const };
+    return data;
   });
-  stockQueue = run.catch(() => ({ ok: true as const }));
-  return run;
+
+  return outcome;
 }
 
 /**
@@ -146,9 +136,7 @@ export async function reserveEquipmentStock(
 export async function restoreEquipmentStock(
   lines: { listingId: string; quantity: number }[],
 ): Promise<void> {
-  const run = stockQueue.catch(() => undefined).then(async () => {
-    const data = await ensureEquipment();
-    let changed = false;
+  await updateJson(FILE, empty, (data) => {
     const stamp = new Date().toISOString();
     for (const line of lines) {
       const idx = data.equipment.findIndex((e) => e.id === line.listingId);
@@ -162,11 +150,7 @@ export async function restoreEquipmentStock(
         available: wasSoldOut && item.available === false ? true : item.available,
         updatedAt: stamp,
       };
-      changed = true;
     }
-    if (changed) await writeEquipment(data);
-    return { ok: true as const };
+    return data;
   });
-  stockQueue = run.catch(() => ({ ok: true as const }));
-  await run;
 }
