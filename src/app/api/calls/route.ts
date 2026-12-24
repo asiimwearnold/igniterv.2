@@ -24,7 +24,7 @@ export async function POST(request: Request) {
       const gate = rateLimit(`call:c:${customer.id}`, 10, 60_000);
       if (!gate.ok) return tooManyRequests(gate.retryAfterSeconds);
       const callee = await resolveMechanicTarget(parsed.data.mechanicId);
-      const call = createCallSession({
+      const call = await createCallSession({
         caller: customer,
         callee,
         bookingId: parsed.data.bookingId,
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
       const gate = rateLimit(`call:p:${provider.id}`, 10, 60_000);
       if (!gate.ok) return tooManyRequests(gate.retryAfterSeconds);
       const callee = await resolveCustomerTarget(provider, parsed.data.bookingId);
-      const call = createCallSession({
+      const call = await createCallSession({
         caller: { role: "provider", id: provider.id, name: provider.businessName },
         callee,
         bookingId: parsed.data.bookingId,

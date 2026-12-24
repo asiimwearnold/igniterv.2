@@ -29,6 +29,14 @@ export async function clearSessionCookie() {
   cookieStore.delete(COOKIE_NAME);
 }
 
+/** Resolve the signed-in agent id from the session cookie (no DB read). */
+export async function getAgentSessionId(): Promise<string | null> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(COOKIE_NAME)?.value;
+  if (!(await verifySessionToken(token, AGENT_SESSION_MS))) return null;
+  return getAgentIdFromToken(token);
+}
+
 export async function getSessionAgent(): Promise<Agent | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(COOKIE_NAME)?.value;

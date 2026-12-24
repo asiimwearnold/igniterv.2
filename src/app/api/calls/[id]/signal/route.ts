@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { apiError } from "@/lib/api";
-import { getCallSession, patchCallSession, sameParty } from "@/lib/calls-store";
-import { getCustomerParty, getProviderParty } from "@/lib/call-auth";
+import { appendCallIce, getCallSession, patchCallSession, sameParty } from "@/lib/calls-store";
+import { getRequestParties } from "@/lib/call-auth";
 import { callSignalSchema } from "@/lib/validation";
 
 /** POST — exchange offer / answer / ICE candidates during call setup. */
@@ -10,14 +10,14 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const party = (await getCustomerParty()) ?? (await getProviderParty());
-    if (!party) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const parties = await getRequestParties();
+    if (parties.length === 0) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const { id } = await params;
-    const call = getCallSession(id);
+    const call = await getCallSession(id);
     if (!call) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-    const isCaller = sameParty(call.caller, party);
-    const isCallee = sameParty(call.callee, party);
+    const isCaller = parties.some((p) => sameParty(call.caller, p));
+    const isCallee = parties.some((p) => sameParty(call.callee, p));
     if (!isCaller && !isCallee) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
@@ -31,20 +31,16 @@ export async function POST(
         return NextResponse.json({ error: "Only the caller sends an offer" }, { status: 403 });
       }
       if (!d.sdp) return NextResponse.json({ error: "Missing sdp" }, { status: 400 });
-      patchCallSession(id, { offer: { type: "offer", sdp: d.sdp } });
+      await patchCallSession(id, { offer: { type: "offer", sdp: d.sdp } });
     } else if (d.kind === "answer") {
       if (!isCallee) {
         return NextResponse.json({ error: "Only the callee sends an answer" }, { status: 403 });
       }
       if (!d.sdp) return NextResponse.json({ error: "Missing sdp" }, { status: 400 });
-      patchCallSession(id, { answer: { type: "answer", sdp: d.sdp } });
+      await patchCallSession(id, { answer: { type: "answer", sdp: d.sdp } });
     } else {
       if (!d.candidate) return NextResponse.json({ error: "Missing candidate" }, { status: 400 });
-      if (isCaller) {
-        patchCallSession(id, { callerIce: [...call.callerIce, d.candidate] });
-      } else {
-        patchCallSession(id, { calleeIce: [...call.calleeIce, d.candidate] });
-      }
+      await appendCallIce(id, isCaller ? "caller" : "callee", d.candidate);
     }
     return NextResponse.json({ ok: true });
   } catch (e) {

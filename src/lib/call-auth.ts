@@ -1,6 +1,7 @@
 import { getCustomerSessionId, getSessionCustomer } from "./customer-auth";
 import { phoneTail } from "./customer-link";
 import { getProviderSessionId, getSessionProvider } from "./provider-auth";
+import { getAgentSessionId, getSessionAgent } from "./auth";
 import { getCustomerById, getCustomers } from "./customers-store";
 import { getMechanicById, getMechanicBookingById } from "./mechanics-store";
 import { getProviders, isDirectContactActive } from "./providers-store";
@@ -24,19 +25,47 @@ export async function getProviderParty(): Promise<CallParty | null> {
   return p ? { role: "provider", id: p.id, name: p.businessName } : null;
 }
 
+export async function getStaffParty(): Promise<CallParty | null> {
+  const a = await getSessionAgent().catch(() => null);
+  return a ? { role: "staff", id: a.id, name: a.name } : null;
+}
+
 /**
- * Poll-friendly identity: role + id straight from the session token, no DB read.
- * The incoming-call poller only needs to match a ringing session to a party, so
- * resolving the full customer/provider record every 3s is wasted work.
+ * Poll-friendly identities: role + id straight from the session tokens, no DB
+ * read. The incoming-call poller only needs to match a ringing session to a
+ * party, so resolving the full customer/provider/agent record every 3s is
+ * wasted work. Returns every identity present (a browser may hold several).
  */
-export async function getSessionPartyId(): Promise<
-  { role: "customer" | "provider"; id: string } | null
+export async function getSessionPartyIds(): Promise<
+  { role: "customer" | "provider" | "staff"; id: string }[]
 > {
+  const ids: { role: "customer" | "provider" | "staff"; id: string }[] = [];
   const cid = await getCustomerSessionId();
-  if (cid) return { role: "customer", id: cid };
+  if (cid) ids.push({ role: "customer", id: cid });
   const pid = await getProviderSessionId();
-  if (pid) return { role: "provider", id: pid };
-  return null;
+  if (pid) ids.push({ role: "provider", id: pid });
+  const aid = await getAgentSessionId();
+  if (aid) ids.push({ role: "staff", id: aid });
+  return ids;
+}
+
+/** Fully resolve every identity present on the request (used by call [id] routes). */
+export async function getRequestParties(): Promise<CallParty[]> {
+  const parties: CallParty[] = [];
+  const c = await getCustomerParty().catch(() => null);
+  if (c) parties.push(c);
+  const p = await getProviderParty().catch(() => null);
+  if (p) parties.push(p);
+  const a = await getStaffParty().catch(() => null);
+  if (a) parties.push(a);
+  return parties;
+}
+
+/** Staff → customer: any registered customer account. */
+export async function resolveClientTarget(customerId: string): Promise<CallParty> {
+  const customer = await getCustomerById(customerId);
+  if (!customer) callError("Customer not found", 404);
+  return { role: "customer", id: customer.id, name: customer.name };
 }
 
 /** Customer → mechanic: only for a subscribed, live mechanic partner. */

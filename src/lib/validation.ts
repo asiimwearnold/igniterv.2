@@ -493,6 +493,10 @@ export const callSignalSchema = z.object({
     .optional(),
 });
 
+export const staffCallCreateSchema = z.object({
+  customerId: z.string().min(1).max(80),
+});
+
 export const licenseApplicationSchema = z.object({
   name: z.string().min(2).max(120),
   phone: z.string().min(9).max(20),
