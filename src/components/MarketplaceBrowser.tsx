@@ -4,10 +4,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
+  IconAdjustmentsHorizontal,
   IconCalendar,
   IconCar,
+  IconCheck,
+  IconChevronDown,
   IconGitCompare,
   IconHeart,
+  IconSearch,
+  IconX,
 } from "@tabler/icons-react";
 import type {
   CarRecord,
@@ -29,6 +34,8 @@ import {
   invalidateClientCache,
 } from "@/lib/client-cache";
 import { useCompare } from "@/context/CompareContext";
+import { useIsPhone } from "@/hooks/useIsPhone";
+import BottomSheet from "./shell/BottomSheet";
 
 type RatingSummary = { average: number; count: number };
 
@@ -73,6 +80,31 @@ type MarketplaceListing = {
 };
 
 type SortKey = "featured" | "price-asc" | "price-desc" | "rate-asc" | "import-desc";
+
+const SORT_LABELS: Record<SortKey, string> = {
+  featured: "Featured first",
+  "price-asc": "Price: low → high",
+  "price-desc": "Price: high → low",
+  "rate-asc": "Daily rate: low → high",
+  "import-desc": "Newest imports",
+};
+
+const DEPARTMENTS: [MarketplaceView, string][] = [
+  ["all", "All listings"],
+  ["buy", "Buy cars"],
+  ["rent", "Rent cars"],
+  ["equipment", "Car parts & accessories"],
+];
+
+/** Short labels for the phone segmented control (4 equal segments at 360px). */
+const DEPARTMENT_SEGS: [MarketplaceView, string][] = [
+  ["all", "All"],
+  ["buy", "Buy"],
+  ["rent", "Rent"],
+  ["equipment", "Parts"],
+];
+
+type ActiveChip = { id: string; label: string; clear: () => void };
 
 type ImportAge = "all" | "3m" | "6m" | "older";
 
@@ -247,6 +279,7 @@ export default function MarketplaceBrowser({
   initialCars?: CarRecord[];
   initialEquipment?: EquipmentRecord[];
 }) {
+  const isPhone = useIsPhone();
   const seeded =
     Array.isArray(initialEquipment) &&
     (Array.isArray(initialCars) || initialView === "equipment");
@@ -753,6 +786,335 @@ export default function MarketplaceBrowser({
 
   const hasFilters = activeFilterCount > 0;
 
+  const sortOptions: { key: SortKey; label: string }[] = [
+    { key: "featured", label: SORT_LABELS.featured },
+    { key: "price-asc", label: SORT_LABELS["price-asc"] },
+    { key: "price-desc", label: SORT_LABELS["price-desc"] },
+    view === "equipment"
+      ? { key: "import-desc", label: SORT_LABELS["import-desc"] }
+      : { key: "rate-asc", label: SORT_LABELS["rate-asc"] },
+  ];
+
+  // One removable chip per facet selection (search stays in the field). Drives
+  // the phone chip row and the count badge on the filter button.
+  const activeChips = useMemo<ActiveChip[]>(() => {
+    const chips: ActiveChip[] = [];
+    for (const key of categories) {
+      const def = categoryDefs.find((c) => c.key === key);
+      chips.push({
+        id: `cat:${key}`,
+        label: def?.label ?? key,
+        clear: () => setCategories((prev) => prev.filter((k) => k !== key)),
+      });
+    }
+    for (const c of conditions) {
+      chips.push({
+        id: `cond:${c}`,
+        label: c === "new" ? "New" : "Used",
+        clear: () => setConditions((prev) => prev.filter((x) => x !== c)),
+      });
+    }
+    if (view !== "rent") {
+      for (const key of budgets) {
+        const band = ALL_BUDGET_BANDS.find((b) => b.key === key);
+        chips.push({
+          id: `budget:${key}`,
+          label: band?.label ?? key,
+          clear: () => setBudgets((prev) => prev.filter((k) => k !== key)),
+        });
+      }
+    }
+    if ((view === "equipment" || view === "all") && rentFilter !== "all") {
+      chips.push({
+        id: "listing-type",
+        label: rentFilter === "sale" ? "For sale" : "For rent",
+        clear: () => setRentFilter("all"),
+      });
+    }
+    if (inspectedOnly) {
+      chips.push({
+        id: "inspected",
+        label: "Inspected",
+        clear: () => setInspectedOnly(false),
+      });
+    }
+    if (view === "equipment") {
+      for (const key of eqTypes) {
+        chips.push({
+          id: `eqtype:${key}`,
+          label: key,
+          clear: () => setEqTypes((prev) => prev.filter((k) => k !== key)),
+        });
+      }
+      for (const key of eqMakes) {
+        chips.push({
+          id: `eqmake:${key}`,
+          label: key === "Universal" ? "Universal fit" : key,
+          clear: () => setEqMakes((prev) => prev.filter((k) => k !== key)),
+        });
+      }
+      for (const key of eqModels) {
+        chips.push({
+          id: `eqmodel:${key}`,
+          label: key,
+          clear: () => setEqModels((prev) => prev.filter((k) => k !== key)),
+        });
+      }
+      for (const key of eqYears) {
+        const band = EQUIPMENT_YEAR_BANDS.find((b) => b.key === key);
+        chips.push({
+          id: `eqyear:${key}`,
+          label: band?.label ?? key,
+          clear: () => setEqYears((prev) => prev.filter((k) => k !== key)),
+        });
+      }
+      if (importAge !== "all") {
+        const opt = IMPORT_AGE_OPTIONS.find((o) => o.key === importAge);
+        chips.push({
+          id: "import-age",
+          label: `Imported: ${opt?.label ?? importAge}`,
+          clear: () => setImportAge("all"),
+        });
+      }
+    }
+    return chips;
+  }, [
+    categories,
+    conditions,
+    budgets,
+    rentFilter,
+    inspectedOnly,
+    eqTypes,
+    eqMakes,
+    eqModels,
+    eqYears,
+    importAge,
+    view,
+    categoryDefs,
+  ]);
+
+  const activeFacetCount = activeChips.length;
+
+  /**
+   * Facet panel shared by the desktop sidebar (all groups open) and the phone
+   * filter sheet (sort radios on top; groups with selections open — or just
+   * Category when nothing is chosen yet, so the sheet stays short).
+   */
+  function renderFacets(compact: boolean) {
+    const openFor = (selected: boolean, first = false) =>
+      compact ? { open: selected || (first && activeFacetCount === 0) } : { open: true };
+
+    return (
+      <>
+        {compact && (
+          <div className="mp-sortgroup" role="radiogroup" aria-label="Sort listings">
+            <span className="mp-sortgroup__title">Sort by</span>
+            {sortOptions.map((opt) => (
+              <label key={opt.key} className="mp-check mp-check--radio">
+                <input
+                  type="radio"
+                  name="mp-sort"
+                  checked={sort === opt.key}
+                  onChange={() => setSort(opt.key)}
+                />
+                <span className="mp-check__label">{opt.label}</span>
+                {sort === opt.key && (
+                  <IconCheck size={17} stroke={2.2} className="mp-check__tick" aria-hidden />
+                )}
+              </label>
+            ))}
+          </div>
+        )}
+
+        <details className="mp-filter" {...openFor(categories.length > 0, true)}>
+          <summary>Category</summary>
+          <div className="mp-filter__list">
+            {categoryOptions.map((opt) => (
+              <label key={opt.key} className="mp-check">
+                <input
+                  type="checkbox"
+                  checked={categories.includes(opt.key)}
+                  onChange={() => toggleCategory(opt.key)}
+                />
+                <span className="mp-check__label">{opt.label}</span>
+                <span className="mp-check__count">{opt.count}</span>
+              </label>
+            ))}
+          </div>
+        </details>
+
+        {view === "equipment" && (
+          <>
+            <details className="mp-filter" {...openFor(eqTypes.length > 0)}>
+              <summary>Vehicle type</summary>
+              <div className="mp-filter__list">
+                {eqTypeOptions.map((opt) => (
+                  <label key={opt.key} className="mp-check">
+                    <input
+                      type="checkbox"
+                      checked={eqTypes.includes(opt.key)}
+                      onChange={() => setEqTypes((prev) => toggleIn(prev, opt.key))}
+                    />
+                    <span className="mp-check__label">{opt.label}</span>
+                    <span className="mp-check__count">{opt.count}</span>
+                  </label>
+                ))}
+              </div>
+            </details>
+
+            <details className="mp-filter" {...openFor(eqMakes.length > 0)}>
+              <summary>Car make</summary>
+              <div className="mp-filter__list">
+                {eqMakeOptions.map((opt) => (
+                  <label key={opt.key} className="mp-check">
+                    <input
+                      type="checkbox"
+                      checked={eqMakes.includes(opt.key)}
+                      onChange={() => setEqMakes((prev) => toggleIn(prev, opt.key))}
+                    />
+                    <span className="mp-check__label">{opt.label}</span>
+                    <span className="mp-check__count">{opt.count}</span>
+                  </label>
+                ))}
+              </div>
+            </details>
+
+            <details className="mp-filter" {...openFor(eqModels.length > 0)}>
+              <summary>Model</summary>
+              <div className="mp-filter__list">
+                {eqModelOptions.map((opt) => (
+                  <label key={opt.key} className="mp-check">
+                    <input
+                      type="checkbox"
+                      checked={eqModels.includes(opt.key)}
+                      onChange={() => setEqModels((prev) => toggleIn(prev, opt.key))}
+                    />
+                    <span className="mp-check__label">{opt.label}</span>
+                    <span className="mp-check__count">{opt.count}</span>
+                  </label>
+                ))}
+              </div>
+            </details>
+
+            <details className="mp-filter" {...openFor(eqYears.length > 0)}>
+              <summary>Model year</summary>
+              <div className="mp-filter__list">
+                {eqYearOptions.map((opt) => (
+                  <label key={opt.key} className="mp-check">
+                    <input
+                      type="checkbox"
+                      checked={eqYears.includes(opt.key)}
+                      onChange={() => setEqYears((prev) => toggleIn(prev, opt.key))}
+                    />
+                    <span className="mp-check__label">{opt.label}</span>
+                    <span className="mp-check__count">{opt.count}</span>
+                  </label>
+                ))}
+              </div>
+            </details>
+          </>
+        )}
+        <details className="mp-filter" {...openFor(conditions.length > 0)}>
+          <summary>Condition</summary>
+          <div className="mp-filter__list">
+            {(["new", "used"] as const).map((c) => (
+              <label key={c} className="mp-check">
+                <input
+                  type="checkbox"
+                  checked={conditions.includes(c)}
+                  onChange={() => toggleCondition(c)}
+                />
+                <span className="mp-check__label">{c === "new" ? "New" : "Used"}</span>
+                <span className="mp-check__count">{conditionCounts[c]}</span>
+              </label>
+            ))}
+          </div>
+        </details>
+
+        {view !== "rent" && (
+          <details className="mp-filter" {...openFor(budgets.length > 0)}>
+            <summary>Price</summary>
+            <div className="mp-filter__list">
+              {budgetOptions.map((band) => (
+                <label key={band.key} className="mp-check">
+                  <input
+                    type="checkbox"
+                    checked={budgets.includes(band.key)}
+                    onChange={() => toggleBudget(band.key)}
+                  />
+                  <span className="mp-check__label">{band.label}</span>
+                </label>
+              ))}
+            </div>
+          </details>
+        )}
+
+        {view === "equipment" && (
+          <details className="mp-filter" {...openFor(importAge !== "all")}>
+            <summary>Import date</summary>
+            <div className="mp-filter__list">
+              {importAgeOptions.map((opt) => (
+                <label key={opt.key} className="mp-check">
+                  <input
+                    type="radio"
+                    name="import-age"
+                    checked={importAge === opt.key}
+                    onChange={() => setImportAge(opt.key)}
+                  />
+                  <span className="mp-check__label">{opt.label}</span>
+                  <span className="mp-check__count">{opt.count}</span>
+                </label>
+              ))}
+            </div>
+          </details>
+        )}
+
+        {view === "all" && (
+          <details className="mp-filter" {...openFor(rentFilter !== "all")}>
+            <summary>Listing type</summary>
+            <div className="mp-filter__list">
+              <label className="mp-check">
+                <input
+                  type="checkbox"
+                  checked={rentFilter === "all" || rentFilter === "sale"}
+                  onChange={() => toggleMode("sale")}
+                />
+                <span className="mp-check__label">For sale</span>
+              </label>
+              <label className="mp-check">
+                <input
+                  type="checkbox"
+                  checked={rentFilter === "all" || rentFilter === "rent"}
+                  onChange={() => toggleMode("rent")}
+                />
+                <span className="mp-check__label">For rent</span>
+              </label>
+            </div>
+          </details>
+        )}
+
+        {view !== "equipment" && (
+          <details className="mp-filter" {...openFor(inspectedOnly)}>
+            <summary>Quality &amp; trust</summary>
+            <div className="mp-filter__list">
+              <label className="mp-check">
+                <input
+                  type="checkbox"
+                  checked={inspectedOnly}
+                  onChange={(e) => setInspectedOnly(e.target.checked)}
+                />
+                <span className="mp-check__label">Inspected cars only</span>
+              </label>
+            </div>
+            <p className="mp-filter__hint">
+              Only show cars that passed the Ignite RV inspection standard.
+            </p>
+          </details>
+        )}
+      </>
+    );
+  }
+
   // Phones browse by category shelves; searching, filtering, sorting or tapping
   // "View all" switches to the 2-up results grid. Desktop always shows the grid.
   const isBrowsing =
@@ -839,53 +1201,119 @@ export default function MarketplaceBrowser({
 
   return (
     <section className="marketplace-section" id="marketplace">
-      {/* Prominent search bar */}
+      {/* Prominent search bar. On phones it becomes the sticky app header row:
+          search pill (with its own clear button) + filter button with a count. */}
       <form
         className="mp-searchbar"
         role="search"
         onSubmit={(e) => e.preventDefault()}
       >
+        {isPhone && (
+          <span className="mp-searchbar__icon" aria-hidden>
+            <IconSearch size={19} stroke={2} />
+          </span>
+        )}
         <input
           type="search"
           className="mp-searchbar__input"
           placeholder={searchPlaceholder}
           aria-label="Search listings"
+          enterKeyHint="search"
+          autoComplete="off"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <button type="submit" className="mp-searchbar__btn">
-          Search
-        </button>
+        {isPhone && search && (
+          <button
+            type="button"
+            className="mp-searchbar__clear"
+            aria-label="Clear search"
+            onClick={() => setSearch("")}
+          >
+            <IconX size={18} stroke={2} aria-hidden />
+          </button>
+        )}
+        {isPhone ? (
+          <button
+            type="button"
+            className="mp-filters-btn mp-filters-btn--icon"
+            onClick={() => setFiltersOpen(true)}
+            aria-label={
+              activeFacetCount > 0 ? `Filters, ${activeFacetCount} active` : "Filters"
+            }
+            aria-haspopup="dialog"
+          >
+            <IconAdjustmentsHorizontal size={21} stroke={1.9} aria-hidden />
+            {activeFacetCount > 0 && (
+              <span className="mp-filters-badge">{activeFacetCount}</span>
+            )}
+          </button>
+        ) : (
+          <button type="submit" className="mp-searchbar__btn">
+            Search
+          </button>
+        )}
       </form>
 
-      {/* Department tabs (full marketplace only) */}
-      {!locked && (
-        <div className="mp-tabs" role="tablist" aria-label="Marketplace departments">
-          {(
-            [
-              ["all", "All listings"],
-              ["buy", "Buy cars"],
-              ["rent", "Rent cars"],
-              ["equipment", "Car parts & accessories"],
-            ] as [MarketplaceView, string][]
-          ).map(([value, label]) => (
+      {/* Departments: segmented control on phones, pill tabs on desktop */}
+      {!locked &&
+        (isPhone ? (
+          <div className="mp-segs" role="tablist" aria-label="Marketplace departments">
+            {DEPARTMENT_SEGS.map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                aria-selected={view === value}
+                className={`mp-seg${view === value ? " active" : ""}`}
+                onClick={() => switchView(value)}
+              >
+                {label}
+                <span className="mp-seg__count">{counts[value]}</span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="mp-tabs" role="tablist" aria-label="Marketplace departments">
+            {DEPARTMENTS.map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                aria-selected={view === value}
+                className={`mp-tab${view === value ? " active" : ""}`}
+                onClick={() => switchView(value)}
+              >
+                {label}
+                <span className="mp-tab__count">{counts[value]}</span>
+              </button>
+            ))}
+          </div>
+        ))}
+
+      {/* Phones: one removable chip per active facet (search stays in the field) */}
+      {isPhone && activeChips.length > 0 && (
+        <div className="mp-afchips" aria-label="Active filters">
+          {activeChips.map((chip) => (
             <button
-              key={value}
+              key={chip.id}
               type="button"
-              role="tab"
-              aria-selected={view === value}
-              className={`mp-tab${view === value ? " active" : ""}`}
-              onClick={() => switchView(value)}
+              className="mp-afchip"
+              onClick={chip.clear}
+              aria-label={`Remove filter: ${chip.label}`}
             >
-              {label}
-              <span className="mp-tab__count">{counts[value]}</span>
+              {chip.label}
+              <IconX size={13} stroke={2.4} aria-hidden />
             </button>
           ))}
+          <button type="button" className="mp-afchips__clear" onClick={clearFilters}>
+            Clear all
+          </button>
         </div>
       )}
 
       <div className="mp-layout">
-        {filtersOpen && (
+        {filtersOpen && !isPhone && (
           <div
             className="mp-sidebar-overlay"
             onClick={() => setFiltersOpen(false)}
@@ -893,9 +1321,9 @@ export default function MarketplaceBrowser({
           />
         )}
 
-        {/* Filter sidebar (eBay-style facets) */}
+        {/* Filter sidebar (desktop + tablet; phones use the bottom sheet below) */}
         <aside
-          className={`mp-sidebar${filtersOpen ? " mp-sidebar--open" : ""}`}
+          className={`mp-sidebar${filtersOpen && !isPhone ? " mp-sidebar--open" : ""}`}
           aria-label="Filter listings"
         >
           <div className="mp-sidebar__head">
@@ -915,197 +1343,13 @@ export default function MarketplaceBrowser({
             </button>
           </div>
 
-          <details className="mp-filter" open>
-            <summary>Category</summary>
-            <div className="mp-filter__list">
-              {categoryOptions.map((opt) => (
-                <label key={opt.key} className="mp-check">
-                  <input
-                    type="checkbox"
-                    checked={categories.includes(opt.key)}
-                    onChange={() => toggleCategory(opt.key)}
-                  />
-                  <span className="mp-check__label">{opt.label}</span>
-                  <span className="mp-check__count">{opt.count}</span>
-                </label>
-              ))}
-            </div>
-          </details>
+          {renderFacets(false)}
 
-          {view === "equipment" && (
-            <>
-              <details className="mp-filter" open>
-                <summary>Vehicle type</summary>
-                <div className="mp-filter__list">
-                  {eqTypeOptions.map((opt) => (
-                    <label key={opt.key} className="mp-check">
-                      <input
-                        type="checkbox"
-                        checked={eqTypes.includes(opt.key)}
-                        onChange={() => setEqTypes((prev) => toggleIn(prev, opt.key))}
-                      />
-                      <span className="mp-check__label">{opt.label}</span>
-                      <span className="mp-check__count">{opt.count}</span>
-                    </label>
-                  ))}
-                </div>
-              </details>
-
-              <details className="mp-filter" open>
-                <summary>Car make</summary>
-                <div className="mp-filter__list">
-                  {eqMakeOptions.map((opt) => (
-                    <label key={opt.key} className="mp-check">
-                      <input
-                        type="checkbox"
-                        checked={eqMakes.includes(opt.key)}
-                        onChange={() => setEqMakes((prev) => toggleIn(prev, opt.key))}
-                      />
-                      <span className="mp-check__label">{opt.label}</span>
-                      <span className="mp-check__count">{opt.count}</span>
-                    </label>
-                  ))}
-                </div>
-              </details>
-
-              <details className="mp-filter" open>
-                <summary>Model</summary>
-                <div className="mp-filter__list">
-                  {eqModelOptions.map((opt) => (
-                    <label key={opt.key} className="mp-check">
-                      <input
-                        type="checkbox"
-                        checked={eqModels.includes(opt.key)}
-                        onChange={() => setEqModels((prev) => toggleIn(prev, opt.key))}
-                      />
-                      <span className="mp-check__label">{opt.label}</span>
-                      <span className="mp-check__count">{opt.count}</span>
-                    </label>
-                  ))}
-                </div>
-              </details>
-
-              <details className="mp-filter" open>
-                <summary>Model year</summary>
-                <div className="mp-filter__list">
-                  {eqYearOptions.map((opt) => (
-                    <label key={opt.key} className="mp-check">
-                      <input
-                        type="checkbox"
-                        checked={eqYears.includes(opt.key)}
-                        onChange={() => setEqYears((prev) => toggleIn(prev, opt.key))}
-                      />
-                      <span className="mp-check__label">{opt.label}</span>
-                      <span className="mp-check__count">{opt.count}</span>
-                    </label>
-                  ))}
-                </div>
-              </details>
-            </>
-          )}
-
-          <details className="mp-filter" open>
-            <summary>Condition</summary>
-            <div className="mp-filter__list">
-              {(["new", "used"] as const).map((c) => (
-                <label key={c} className="mp-check">
-                  <input
-                    type="checkbox"
-                    checked={conditions.includes(c)}
-                    onChange={() => toggleCondition(c)}
-                  />
-                  <span className="mp-check__label">{c === "new" ? "New" : "Used"}</span>
-                  <span className="mp-check__count">{conditionCounts[c]}</span>
-                </label>
-              ))}
-            </div>
-          </details>
-
-          {view !== "rent" && (
-            <details className="mp-filter" open>
-              <summary>Price</summary>
-              <div className="mp-filter__list">
-                {budgetOptions.map((band) => (
-                  <label key={band.key} className="mp-check">
-                    <input
-                      type="checkbox"
-                      checked={budgets.includes(band.key)}
-                      onChange={() => toggleBudget(band.key)}
-                    />
-                    <span className="mp-check__label">{band.label}</span>
-                  </label>
-                ))}
-              </div>
-            </details>
-          )}
-
-          {view === "equipment" && (
-            <details className="mp-filter" open>
-              <summary>Import date</summary>
-              <div className="mp-filter__list">
-                {importAgeOptions.map((opt) => (
-                  <label key={opt.key} className="mp-check">
-                    <input
-                      type="radio"
-                      name="import-age"
-                      checked={importAge === opt.key}
-                      onChange={() => setImportAge(opt.key)}
-                    />
-                    <span className="mp-check__label">{opt.label}</span>
-                    <span className="mp-check__count">{opt.count}</span>
-                  </label>
-                ))}
-              </div>
-            </details>
-          )}
-
-          {view === "all" && (
-            <details className="mp-filter" open>
-              <summary>Listing type</summary>
-              <div className="mp-filter__list">
-                <label className="mp-check">
-                  <input
-                    type="checkbox"
-                    checked={rentFilter === "all" || rentFilter === "sale"}
-                    onChange={() => toggleMode("sale")}
-                  />
-                  <span className="mp-check__label">For sale</span>
-                </label>
-                <label className="mp-check">
-                  <input
-                    type="checkbox"
-                    checked={rentFilter === "all" || rentFilter === "rent"}
-                    onChange={() => toggleMode("rent")}
-                  />
-                  <span className="mp-check__label">For rent</span>
-                </label>
-              </div>
-            </details>
-          )}
-
-          {view !== "equipment" && (
-            <details className="mp-filter" open>
-              <summary>Quality &amp; trust</summary>
-              <div className="mp-filter__list">
-                <label className="mp-check">
-                  <input
-                    type="checkbox"
-                    checked={inspectedOnly}
-                    onChange={(e) => setInspectedOnly(e.target.checked)}
-                  />
-                  <span className="mp-check__label">Inspected cars only</span>
-                </label>
-              </div>
-              <p className="mp-filter__hint">
-                Only show cars that passed the Ignite RV inspection standard.
-              </p>
-            </details>
-          )}
-
-          <SidebarExplore active={department} />
+          {!isPhone && <SidebarExplore active={department} />}
         </aside>
 
         <div className={`mp-results${isBrowsing ? " is-browsing" : ""}`}>
+          {!isPhone && (
           <div className="mp-toolbar">
             {!hasFilters && (gridView || sort !== "featured") && (
               <button
@@ -1148,8 +1392,68 @@ export default function MarketplaceBrowser({
               </button>
             )}
           </div>
+          )}
 
-      {!loading && (
+          {/* Phones: compact meta row — back to shelves, count, save search, sort chip */}
+          {isPhone && !loading && (
+            <div className="mp-phonemeta">
+              {!hasFilters && (gridView || sort !== "featured") ? (
+                <button
+                  type="button"
+                  className="mp-browse-back"
+                  onClick={() => {
+                    setGridView(false);
+                    setSort("featured");
+                  }}
+                >
+                  ← Categories
+                </button>
+              ) : (
+                <span className="mp-phonemeta__count">
+                  {isBrowsing ? (
+                    <>
+                      <strong>{filtered.length}</strong> {resultsNoun}
+                      {filtered.length === 1 ? "" : "s"}
+                    </>
+                  ) : (
+                    <>
+                      Showing <strong>{filtered.length}</strong> {resultsNoun}
+                      {filtered.length === 1 ? "" : "s"}
+                    </>
+                  )}
+                </span>
+              )}
+              <span className="mp-phonemeta__spacer" />
+              {hasFilters && (
+                <button
+                  type="button"
+                  className="mp-save-search mp-save-search--chip"
+                  onClick={saveSearch}
+                  disabled={savingSearch}
+                >
+                  {savingSearch ? "Saving…" : "Save search"}
+                </button>
+              )}
+              <button
+                type="button"
+                className="mp-sortchip"
+                onClick={() => setFiltersOpen(true)}
+                aria-haspopup="dialog"
+                aria-label={`Sort and filter. Sort: ${SORT_LABELS[sort]}`}
+              >
+                {SORT_LABELS[sort]}
+                <IconChevronDown size={15} stroke={2} aria-hidden />
+              </button>
+            </div>
+          )}
+
+          {isPhone && saveMsg && (
+            <p className="mp-save-msg mp-save-msg--phone" role="status">
+              {saveMsg}
+            </p>
+          )}
+
+      {!isPhone && !loading && (
         <div className="mp-results-line">
           <span>
             Showing <strong>{filtered.length}</strong> {resultsNoun}
@@ -1260,6 +1564,38 @@ export default function MarketplaceBrowser({
       )}
         </div>
       </div>
+
+      {/* Phones: sort + facets live in an app bottom sheet (drag/Back closes) */}
+      {isPhone && (
+        <BottomSheet
+          open={filtersOpen}
+          onClose={() => setFiltersOpen(false)}
+          title="Filters"
+          headerAction={
+            hasFilters ? (
+              <button
+                type="button"
+                className="sheet-head__action"
+                onClick={clearFilters}
+              >
+                Clear all
+              </button>
+            ) : undefined
+          }
+          footer={
+            <button
+              type="button"
+              className="btn-primary sheet-foot__btn"
+              onClick={() => setFiltersOpen(false)}
+            >
+              Show {filtered.length} {resultsNoun}
+              {filtered.length === 1 ? "" : "s"}
+            </button>
+          }
+        >
+          {renderFacets(true)}
+        </BottomSheet>
+      )}
     </section>
   );
 }

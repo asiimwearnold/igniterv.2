@@ -153,6 +153,8 @@ export type EquipmentRecord = {
   stock?: number;
   featured?: boolean;
   available?: boolean;
+  /** Reseller partner that owns this listing (set when published from their request). */
+  providerId?: string;
   createdAt: string;
   updatedAt: string;
 };
@@ -183,6 +185,8 @@ export type Booking = {
   pickupLocation?: string;
   notes?: string;
   status: BookingStatus;
+  /** Mirrors the linked payment's status (set when a payment record exists). */
+  paymentStatus?: PaymentStatus;
   createdAt: string;
   updatedAt: string;
 };
@@ -205,6 +209,8 @@ export type Mechanic = {
   name: string;
   garage: string;
   specialty: string;
+  /** Short "About" copy shown on the public mechanic profile. */
+  bio?: string;
   services: string[];
   location: string;
   rating: number;        // out of 5
@@ -214,6 +220,8 @@ export type Mechanic = {
   phone?: string;
   available: boolean;
   featured?: boolean;
+  /** True when the linked partner holds an active "Direct" subscription. */
+  directContact?: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -239,6 +247,10 @@ export type MechanicBooking = {
   preferredTime: string; // e.g. "8am-10am"
   serviceLocation: "drop_off" | "pickup";
   notes?: string;
+  /** Partner-set quote (UGX) when the mechanic confirms a request. */
+  quotedPrice?: number;
+  /** Partner's note to the customer (e.g. alternate slot / what to bring). */
+  partnerNote?: string;
   status: MechanicBookingStatus;
   repairReport?: RepairReport;
   createdAt: string;
@@ -332,6 +344,8 @@ export type OrderItem = {
   unitPrice: number;
   quantity: number;
   lineTotal: number;
+  /** Reseller partner owning the listing — drives the vendor payout ledger. */
+  providerId?: string;
 };
 
 export type OrderStatus =
@@ -354,8 +368,101 @@ export type Order = {
   deliveryAddress?: string;
   notes?: string;
   status: OrderStatus;
+  /** Mirrors the linked payment's status (set when a payment record exists). */
+  paymentStatus?: PaymentStatus;
   createdAt: string;
   updatedAt: string;
+};
+
+// ── Payments (provider-agnostic: manual by default, Stripe when keys are set) ──
+
+export type PaymentStatus =
+  | "pending"
+  | "paid"
+  | "failed"
+  | "expired"
+  | "refunded";
+
+export type PaymentMethod =
+  | "manual"
+  | "stripe"
+  | "mtn_momo"
+  | "airtel_money";
+
+export type PaymentEntityType = "order" | "booking" | "car_reservation";
+
+export type Payment = {
+  id: string;
+  /** Human reference shown to the customer, e.g. "PAY-8F3K2A". */
+  ref: string;
+  entityType: PaymentEntityType;
+  entityId: string;
+  customerId: string;
+  customerName: string;
+  /** Whole shillings — UGX has no minor unit. */
+  amount: number;
+  currency: "UGX";
+  method: PaymentMethod;
+  status: PaymentStatus;
+  description?: string;
+  /** Id from the payment provider (Stripe Checkout Session id, MoMo txn id). */
+  providerRef?: string;
+  /** Hosted checkout URL for redirect providers (Stripe). Never for manual. */
+  checkoutUrl?: string;
+  /** What the customer should do next in manual mode. */
+  instructions?: string;
+  paidAt?: string;
+  refundedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export const paymentStatusLabels: Record<PaymentStatus, string> = {
+  pending: "Awaiting payment",
+  paid: "Paid",
+  failed: "Failed",
+  expired: "Expired",
+  refunded: "Refunded",
+};
+
+export const paymentMethodLabels: Record<PaymentMethod, string> = {
+  manual: "Pay on collection",
+  stripe: "Card / online (Stripe)",
+  mtn_momo: "MTN Mobile Money",
+  airtel_money: "Airtel Money",
+};
+
+// ── Vendor payouts (reseller earnings ledger; rates await §4.6 sign-off) ──
+
+export type PayoutStatus = "pending" | "approved" | "paid";
+
+export type Payout = {
+  id: string;
+  /** Human reference, e.g. "PO-8F3K2A". */
+  ref: string;
+  providerId: string;
+  providerName: string;
+  orderId: string;
+  /** Order id prefix shown in both portals. */
+  orderRef: string;
+  description: string;
+  gross: number;
+  commissionPct: number;
+  commission: number;
+  net: number;
+  /** Payout due date (YYYY-MM-DD) — T+2 business days after completion. */
+  dueDate: string;
+  status: PayoutStatus;
+  approvedAt?: string;
+  paidAt?: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export const payoutStatusLabels: Record<PayoutStatus, string> = {
+  pending: "Scheduled",
+  approved: "Approved",
+  paid: "Paid",
 };
 
 export type HostApplicationStatus = "pending" | "approved" | "rejected";
@@ -415,10 +522,16 @@ export type SellRequest = {
   warranty?: string;
   description?: string;
   imageUrl?: string;
+  /** Photos uploaded with the request (phone sell flow, up to 6). */
+  imageUrls?: string[];
   sellerName: string;
   phone: string;
   email?: string;
   customerId?: string;
+  /** Reseller partner that submitted this item (lists it in their portal). */
+  providerId?: string;
+  /** Units available when published (equipment only; defaults to 1). */
+  stock?: number;
   status: SellRequestStatus;
   publishedId?: string;
   /** Reason recorded when staff reject the request. */
@@ -623,6 +736,17 @@ export type ProviderKind =
 
 export type ProviderStatus = "pending" | "approved" | "rejected";
 
+/** Mechanic "Direct" plan: paid monthly, unlocks direct customer contact. */
+export type ProviderSubscriptionStatus = "active" | "inactive" | "past_due";
+
+export type ProviderSubscription = {
+  plan: "direct";
+  status: ProviderSubscriptionStatus;
+  /** ISO date the paid period runs through (exclusive). */
+  currentPeriodEnd?: string;
+  startedAt?: string;
+};
+
 export const providerKinds: ProviderKind[] = [
   "mechanic",
   "equipment_reseller",
@@ -681,6 +805,10 @@ export type ProviderAccount = {
   reviewNote?: string;
   /** Linked directory record (mechanics.json) once an approved mechanic goes live. */
   publishedId?: string;
+  /** Customer account linked to this partner (created while signed in as a customer). */
+  customerId?: string;
+  /** Active "Direct" subscription for mechanics (unlocks direct contact). */
+  subscription?: ProviderSubscription;
   reviewedAt?: string;
   createdAt: string;
   updatedAt: string;

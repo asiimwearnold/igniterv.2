@@ -1,6 +1,6 @@
 import { promises as fs } from "fs";
 import path from "path";
-import type { Booking, BookingStatus } from "./types";
+import type { Booking, BookingStatus, PaymentStatus } from "./types";
 
 const BOOKINGS_PATH = path.join(process.cwd(), "data", "bookings.json");
 
@@ -116,6 +116,23 @@ export async function updateBookingStatus(
   data.bookings[index] = {
     ...current,
     status,
+    updatedAt: new Date().toISOString(),
+  };
+  await writeBookings(data);
+  return data.bookings[index];
+}
+
+/** Mirror the linked payment's status onto the booking. */
+export async function updateBookingPaymentStatus(
+  id: string,
+  paymentStatus: PaymentStatus,
+): Promise<Booking | null> {
+  const data = await ensureBookings();
+  const index = data.bookings.findIndex((b) => b.id === id);
+  if (index === -1) return null;
+  data.bookings[index] = {
+    ...data.bookings[index],
+    paymentStatus,
     updatedAt: new Date().toISOString(),
   };
   await writeBookings(data);

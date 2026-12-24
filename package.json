@@ -15,6 +15,12 @@
     "smoke:compare": "node scripts/smoke-compare.mjs",
     "smoke:pwa": "node scripts/smoke-pwa.mjs",
     "smoke:mobile": "node scripts/smoke-mobile.mjs",
+    "smoke:payments": "node scripts/smoke-payments.mjs",
+    "smoke:reseller": "node scripts/smoke-reseller.mjs",
+    "smoke:stock": "node scripts/smoke-stock-bookings.mjs",
+    "smoke:mechanics": "node scripts/smoke-mechanics.mjs",
+    "smoke:accounts": "node scripts/smoke-accounts.mjs",
+    "backup": "node scripts/backup-data.mjs",
     "reset-password": "node --env-file-if-exists=.env.local scripts/reset-password.mjs",
     "seed:test-accounts": "node --env-file-if-exists=.env.local scripts/seed-test-accounts.mjs"
   },

@@ -1,5 +1,5 @@
 import { readJson, updateJson } from "./json-db";
-import type { Order, OrderStatus } from "./types";
+import type { Order, OrderStatus, PaymentStatus } from "./types";
 
 const FILE = "orders.json";
 
@@ -49,6 +49,27 @@ export async function updateOrderStatus(
     updated = {
       ...data.orders[idx],
       status,
+      updatedAt: new Date().toISOString(),
+    };
+    const orders = [...data.orders];
+    orders[idx] = updated;
+    return { orders };
+  });
+  return updated;
+}
+
+/** Mirror the linked payment's status onto the order. */
+export async function updateOrderPaymentStatus(
+  id: string,
+  paymentStatus: PaymentStatus,
+): Promise<Order | null> {
+  let updated: Order | null = null;
+  await updateJson(FILE, empty, (data) => {
+    const idx = data.orders.findIndex((o) => o.id === id);
+    if (idx === -1) return data;
+    updated = {
+      ...data.orders[idx],
+      paymentStatus,
       updatedAt: new Date().toISOString(),
     };
     const orders = [...data.orders];

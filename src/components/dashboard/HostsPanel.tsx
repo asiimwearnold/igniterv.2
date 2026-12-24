@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import PhoneContact from "./PhoneContact";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import type { HostApplication } from "@/lib/types";
 import { hostApplicationStatusLabels } from "@/lib/types";
@@ -247,7 +248,7 @@ export default function HostsPanel() {
                     <td>
                       <strong>{a.ownerName}</strong>
                       <div style={{ color: "#888", fontSize: "0.8rem" }}>
-                        <a href={`tel:${a.phone.replace(/\s/g, "")}`}>{a.phone}</a>
+                        <PhoneContact phone={a.phone} name={a.ownerName} />
                         {a.email ? ` · ${a.email}` : ""}
                       </div>
                     </td>

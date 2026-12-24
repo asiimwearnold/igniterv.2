@@ -4,10 +4,25 @@ import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import {
+  IconArrowsMaximize,
+  IconBrandWhatsapp,
+  IconCalendarEvent,
+  IconCalendarStats,
+  IconCar,
+  IconChevronRight,
+  IconGauge,
   IconGitCompare,
   IconHeart,
+  IconPalette,
+  IconPhone,
+  IconShieldCheck,
   IconShoppingCart,
+  IconSparkles,
+  IconStarFilled,
+  IconTag,
+  IconX,
 } from "@tabler/icons-react";
+import type { Icon } from "@tabler/icons-react";
 import type { ListingDetailData } from "@/lib/listing-detail";
 import type { Review } from "@/lib/types";
 import { useSubmitForm } from "@/hooks/useSubmitForm";
@@ -35,16 +50,96 @@ import {
 import { useCart } from "@/context/CartContext";
 import { useCompare } from "@/context/CompareContext";
 import FormToast from "./FormToast";
+import ReviewForm from "./ReviewForm";
+import { useIsPhone } from "@/hooks/useIsPhone";
+import ActionBar from "./shell/ActionBar";
+import BottomSheet from "./shell/BottomSheet";
+import { setScreenOverride } from "./shell/screen-store";
+import { toast } from "./shell/Toast";
 
 type Tab = "overview" | "buy" | "rent" | "reviews";
 
+type KeySpec = { icon: Icon; label: string; value: string };
+
+/** Icon tiles under the price on phones (the full list stays in Specifications). */
+function keySpecs(listing: ListingDetailData): KeySpec[] {
+  if (listing.kind === "equipment") {
+    const specs: KeySpec[] = [];
+    const fits = [listing.vehicleMake, listing.vehicleModel].filter(Boolean).join(" ");
+    if (fits) specs.push({ icon: IconCar, label: "Fits", value: fits });
+    const years = equipmentYearRange(listing);
+    if (years) specs.push({ icon: IconCalendarStats, label: "Years", value: years });
+    if (listing.brand) specs.push({ icon: IconTag, label: "Brand", value: listing.brand });
+    if (listing.condition) {
+      specs.push({
+        icon: IconSparkles,
+        label: "Condition",
+        value: listing.condition === "new" ? "Brand new" : "Pre-owned",
+      });
+    }
+    return specs;
+  }
+  const specs: KeySpec[] = [];
+  if (listing.year) specs.push({ icon: IconCalendarEvent, label: "Year", value: String(listing.year) });
+  if (listing.mileage) specs.push({ icon: IconGauge, label: "Mileage", value: listing.mileage });
+  if (listing.categoryLabel) specs.push({ icon: IconCar, label: "Type", value: listing.categoryLabel });
+  if (listing.color) specs.push({ icon: IconPalette, label: "Colour", value: listing.color });
+  return specs.slice(0, 4);
+}
+
+/** Every specification row: boxed grid on desktop, definition list on phones. */
+function specEntries(listing: ListingDetailData): { label: string; value: string }[] {
+  const rows: { label: string; value: string }[] = [];
+  const add = (label: string, value: string | number | undefined | null) => {
+    if (value === undefined || value === null || value === "") return;
+    rows.push({ label, value: String(value) });
+  };
+  if (listing.kind === "equipment") {
+    add("Fits", [listing.vehicleMake, listing.vehicleModel].filter(Boolean).join(" "));
+    add("Vehicle type", listing.vehicleType);
+    add("Model years", equipmentYearRange(listing));
+    add("Brand", listing.brand);
+    add("Part no.", listing.partNumber);
+    add("Imported", listing.importDate ? formatImportDate(listing.importDate) : undefined);
+    add("Origin", listing.countryOfOrigin);
+    add("Warranty", listing.warranty);
+  }
+  add("Year", listing.year);
+  add("Colour", listing.color);
+  add("Mileage", listing.mileage);
+  add("Type", listing.categoryLabel);
+  if (typeof listing.stock === "number") {
+    add("In stock", `${listing.stock} unit${listing.stock !== 1 ? "s" : ""}`);
+  }
+  for (const spec of listing.specs) rows.push({ label: "Spec", value: spec });
+  return rows;
+}
+
+type RateTile = { label: string; value: string };
+
+/** Rental rates for the phone price card: only the rates that exist. */
+function rentTiles(listing: ListingDetailData): RateTile[] {
+  if (!listing.forRent || !listing.dailyRate) return [];
+  const tiles: RateTile[] = [{ label: "Daily rate", value: formatUGX(listing.dailyRate) }];
+  if (listing.weeklyRate) tiles.push({ label: "7-day rate", value: formatUGX(listing.weeklyRate) });
+  if (listing.rentalDeposit) tiles.push({ label: "Deposit", value: formatUGX(listing.rentalDeposit) });
+  return tiles;
+}
+
 export default function ListingDetail({ listing }: { listing: ListingDetailData }) {
+  const isPhone = useIsPhone();
   const [activeImg, setActiveImg] = useState(0);
   const [tab, setTab] = useState<Tab>("overview");
   const [saved, setSaved] = useState(false);
   const [cartMsg, setCartMsg] = useState("");
   const [reviews, setReviews] = useState<Review[]>([]);
   const [meName, setMeName] = useState<string | null>(null);
+  /** Phone: buy inquiry, booking and review forms open in bottom sheets. */
+  const [sheet, setSheet] = useState<"buy" | "rent" | "review" | null>(null);
+  /** Phone: full-screen photo viewer, opened at this image index. */
+  const [lightbox, setLightbox] = useState<number | null>(null);
+  const pagerRef = useRef<HTMLDivElement>(null);
+  const pagerRaf = useRef(0);
   const { addItem } = useCart();
   const {
     has: inCompareList,
@@ -61,6 +156,34 @@ export default function ListingDetail({ listing }: { listing: ListingDetailData 
     ...(listing.forRent ? (["rent"] as Tab[]) : []),
     "reviews",
   ];
+  const facts = keySpecs(listing);
+  const specRows = specEntries(listing);
+  const rateTiles = rentTiles(listing);
+  const inspectionEval = listing.inspection
+    ? evaluateInspection(listing.inspection)
+    : null;
+
+  // Phone: the pushed AppBar shows the listing name instead of "Listing".
+  useEffect(() => {
+    if (!isPhone) return;
+    setScreenOverride({ back: true, hideTabBar: false, title: listing.name });
+    return () => setScreenOverride(null);
+  }, [isPhone, listing.name]);
+
+  useEffect(() => () => {
+    if (pagerRaf.current) cancelAnimationFrame(pagerRaf.current);
+  }, []);
+
+  function onPagerScroll() {
+    if (pagerRaf.current) return;
+    pagerRaf.current = requestAnimationFrame(() => {
+      pagerRaf.current = 0;
+      const el = pagerRef.current;
+      if (!el || el.clientWidth <= 0) return;
+      const next = Math.round(el.scrollLeft / el.clientWidth);
+      setActiveImg(Math.max(0, Math.min(images.length - 1, next)));
+    });
+  }
 
   useEffect(() => {
     let active = true;
@@ -106,6 +229,13 @@ export default function ListingDetail({ listing }: { listing: ListingDetailData 
     window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname)}`);
   }
 
+  /** Phone: the rating line under the title jumps to the Reviews section. */
+  function scrollToReviews() {
+    document
+      .getElementById("listing-reviews")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   async function toggleSaved() {
     if (saved) {
       const res = await fetch(
@@ -143,7 +273,8 @@ export default function ListingDetail({ listing }: { listing: ListingDetailData 
       imageUrl: listing.imageUrl,
       href,
     });
-    setCartMsg("Added to cart.");
+    if (isPhone) toast("Added to cart", "success");
+    else setCartMsg("Added to cart.");
   }
 
   const whatsappText = `Hi Ignite RV, I'm interested in the ${listing.name} on your marketplace.`;
@@ -156,106 +287,222 @@ export default function ListingDetail({ listing }: { listing: ListingDetailData 
         : "/marketplace";
 
   return (
-    <div className="listing-page">
+    <div className={`listing-page${isPhone ? " listing-page--app" : ""}`}>
       <PageSidebarLayout
         active={listing.kind === "equipment" ? "equipment" : "marketplace"}
       >
-      <Link href={backHref} className="listing-back">
-        {listing.kind === "equipment"
-          ? "← Back to parts store"
-          : "← Back to marketplace"}
-      </Link>
+      {!isPhone && (
+        <Link href={backHref} className="listing-back">
+          {listing.kind === "equipment"
+            ? "← Back to parts store"
+            : "← Back to marketplace"}
+        </Link>
+      )}
 
       <div className="listing-grid">
-        {/* ── Gallery ── */}
-        <div className="listing-gallery">
-          <div className="listing-main-img">
-            <Image
-              src={images[activeImg]}
-              alt={`${listing.name} — photo ${activeImg + 1}`}
-              fill
-              sizes="(max-width: 960px) 100vw, 55vw"
-              priority
-            />
-          </div>
-          {images.length > 1 && (
-            <div className="listing-thumbs">
+        {/* ── Gallery: swipeable pager on phones, main image + thumbs on desktop ── */}
+        {isPhone ? (
+          <div className="listing-pager">
+            <div
+              className="listing-pager__track"
+              ref={pagerRef}
+              onScroll={onPagerScroll}
+              role="group"
+              aria-label={`${listing.name} photos`}
+            >
               {images.map((src, i) => (
                 <button
                   key={src}
                   type="button"
-                  className={`listing-thumb${activeImg === i ? " active" : ""}`}
-                  onClick={() => setActiveImg(i)}
-                  aria-label={`Photo ${i + 1}`}
+                  className="listing-pager__slide"
+                  onClick={() => setLightbox(i)}
+                  aria-label={`Open photo ${i + 1} of ${images.length}`}
                 >
-                  <Image src={src} alt="" fill sizes="84px" />
+                  <Image
+                    src={src}
+                    alt={`${listing.name} — photo ${i + 1}`}
+                    fill
+                    sizes="100vw"
+                    priority={i === 0}
+                  />
                 </button>
               ))}
             </div>
-          )}
-        </div>
+            <div className="listing-pager__tags">
+              {listing.featured && <span className="ld-tag ld-tag--fire">Featured</span>}
+              <span className="ld-tag">
+                {listing.condition === "new" ? "Brand new" : "Pre-owned"}
+              </span>
+              {!listing.available && <span className="ld-tag ld-tag--sold">Sold</span>}
+            </div>
+            <span className="listing-pager__expand" aria-hidden>
+              <IconArrowsMaximize size={15} stroke={1.9} />
+            </span>
+            {inspectionEval && (
+              <span className="listing-pager__inspect">
+                <IconShieldCheck size={14} stroke={1.9} aria-hidden />
+                {inspectionEval.score}/100 ·{" "}
+                {inspectionGradeLabels[inspectionEval.grade]}
+              </span>
+            )}
+            {images.length > 1 && (
+              <span className="listing-pager__count">
+                {activeImg + 1} / {images.length}
+              </span>
+            )}
+            {images.length > 1 && images.length <= 8 && (
+              <span className="listing-pager__dots" aria-hidden>
+                {images.map((src, i) => (
+                  <i key={src} className={i === activeImg ? "is-active" : undefined} />
+                ))}
+              </span>
+            )}
+          </div>
+        ) : (
+          <div className="listing-gallery">
+            <div className="listing-main-img">
+              <Image
+                src={images[activeImg]}
+                alt={`${listing.name} — photo ${activeImg + 1}`}
+                fill
+                sizes="(max-width: 960px) 100vw, 55vw"
+                priority
+              />
+            </div>
+            {images.length > 1 && (
+              <div className="listing-thumbs">
+                {images.map((src, i) => (
+                  <button
+                    key={src}
+                    type="button"
+                    className={`listing-thumb${activeImg === i ? " active" : ""}`}
+                    onClick={() => setActiveImg(i)}
+                    aria-label={`Photo ${i + 1}`}
+                  >
+                    <Image src={src} alt="" fill sizes="84px" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* ── Info ── */}
         <div className="listing-info">
-          <div className="listing-badges">
-            <span className="mp-badge">
-              {listing.kind === "car" ? "Car" : "Parts"} · {listing.categoryLabel}
-            </span>
-            <span className="mp-badge">
-              {listing.condition === "new" ? "Brand New" : "Pre-owned"}
-            </span>
-            {listing.kind === "equipment" ? (
-              listing.available && (
-                <span className="mp-badge mp-badge--sale">In Stock</span>
-              )
-            ) : (
-              listing.forSale && <span className="mp-badge mp-badge--sale">For Sale</span>
-            )}
-            {listing.forRent && <span className="mp-badge mp-badge--rent">For Rent</span>}
-            {listing.featured && <span className="mp-badge">Featured</span>}
-            {!listing.available && (
-              <span className="mp-badge mp-badge--sold">Sold / Unavailable</span>
-            )}
-          </div>
-
-          <div>
-            <h1 className="listing-title">{listing.name}</h1>
-            <p className="listing-sub">{listing.subtitle}</p>
-          </div>
-
-          <div className="listing-price-row">
-            {listing.forSale ? (
-              <>
-                <span className="listing-price">{listing.price}</span>
-                <span className="listing-price__note">Buy outright</span>
-              </>
-            ) : (
-              <span className="listing-price">Available to rent</span>
-            )}
-          </div>
-
-          {listing.forRent && listing.dailyRate ? (
-            <div className="listing-rates">
-              <div className="listing-rate-card">
-                <strong>{formatRate(listing.dailyRate)}</strong>
-                <span>Daily rate</span>
+          {isPhone ? (
+            <>
+              <div className="ld-head">
+                <span className="ld-eyebrow">
+                  {listing.kind === "car" ? "Car" : "Parts"} · {listing.categoryLabel}
+                </span>
+                <h1 className="listing-title">{listing.name}</h1>
+                <p className="listing-sub">{listing.subtitle}</p>
+                {reviews.length > 0 && (
+                  <button type="button" className="ld-rating" onClick={scrollToReviews}>
+                    <IconStarFilled size={14} aria-hidden />
+                    <strong>{reviewAverage.toFixed(1)}</strong>
+                    <span>
+                      · {reviews.length} review{reviews.length !== 1 ? "s" : ""}
+                    </span>
+                    <IconChevronRight size={15} aria-hidden />
+                  </button>
+                )}
               </div>
-              {listing.weeklyRate ? (
-                <div className="listing-rate-card">
-                  <strong>{formatRate(listing.weeklyRate, "/week")}</strong>
-                  <span>7-day rate</span>
-                </div>
-              ) : null}
-              {listing.rentalDeposit ? (
-                <div className="listing-rate-card">
-                  <strong>{formatUGX(listing.rentalDeposit)}</strong>
-                  <span>Refundable deposit</span>
-                </div>
-              ) : null}
-            </div>
-          ) : null}
 
-          {/* Quick actions */}
+              <PhonePriceCard listing={listing} rates={rateTiles} />
+
+              {facts.length > 0 && (
+                <ul className="listing-facts" aria-label="Key specs">
+                  {facts.map((fact) => (
+                    <li key={fact.label} className="listing-fact">
+                      <fact.icon size={16} stroke={1.8} aria-hidden />
+                      <span>{fact.label}</span>
+                      <strong>{fact.value}</strong>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <div className="listing-contact">
+                <a
+                  href={whatsappMessage(whatsappText)}
+                  className="listing-contact__wa"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <IconBrandWhatsapp size={18} stroke={1.9} aria-hidden />
+                  WhatsApp us
+                </a>
+                <a href={`tel:${SITE.phoneTel}`} className="listing-contact__call">
+                  <IconPhone size={17} stroke={1.9} aria-hidden />
+                  {SITE.phoneDisplay}
+                </a>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="listing-badges">
+                <span className="mp-badge">
+                  {listing.kind === "car" ? "Car" : "Parts"} · {listing.categoryLabel}
+                </span>
+                <span className="mp-badge">
+                  {listing.condition === "new" ? "Brand New" : "Pre-owned"}
+                </span>
+                {listing.kind === "equipment" ? (
+                  listing.available && (
+                    <span className="mp-badge mp-badge--sale">In Stock</span>
+                  )
+                ) : (
+                  listing.forSale && <span className="mp-badge mp-badge--sale">For Sale</span>
+                )}
+                {listing.forRent && <span className="mp-badge mp-badge--rent">For Rent</span>}
+                {listing.featured && <span className="mp-badge">Featured</span>}
+                {!listing.available && (
+                  <span className="mp-badge mp-badge--sold">Sold / Unavailable</span>
+                )}
+              </div>
+
+              <div>
+                <h1 className="listing-title">{listing.name}</h1>
+                <p className="listing-sub">{listing.subtitle}</p>
+              </div>
+
+              <div className="listing-price-row">
+                {listing.forSale ? (
+                  <>
+                    <span className="listing-price">{listing.price}</span>
+                    <span className="listing-price__note">Buy outright</span>
+                  </>
+                ) : (
+                  <span className="listing-price">Available to rent</span>
+                )}
+              </div>
+
+              {listing.forRent && listing.dailyRate ? (
+                <div className="listing-rates">
+                  <div className="listing-rate-card">
+                    <strong>{formatRate(listing.dailyRate)}</strong>
+                    <span>Daily rate</span>
+                  </div>
+                  {listing.weeklyRate ? (
+                    <div className="listing-rate-card">
+                      <strong>{formatRate(listing.weeklyRate, "/week")}</strong>
+                      <span>7-day rate</span>
+                    </div>
+                  ) : null}
+                  {listing.rentalDeposit ? (
+                    <div className="listing-rate-card">
+                      <strong>{formatUGX(listing.rentalDeposit)}</strong>
+                      <span>Refundable deposit</span>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+            </>
+          )}
+
+          {/* Quick actions (desktop; phones get the fixed ActionBar) */}
+          {!isPhone && (
           <div className="listing-actions">
             {listing.kind === "equipment" && listing.forSale && (
               <button
@@ -296,7 +543,8 @@ export default function ListingDetail({ listing }: { listing: ListingDetailData 
               {inCompare ? "In compare" : "Compare"}
             </button>
           </div>
-          {cartMsg && (
+          )}
+          {!isPhone && cartMsg && (
             <p className="listing-cart-msg" role="status">
               {cartMsg}{" "}
               <Link href="/cart" className="service-link" style={{ marginTop: 0 }}>
@@ -305,83 +553,391 @@ export default function ListingDetail({ listing }: { listing: ListingDetailData 
             </p>
           )}
 
-          {/* Tabs */}
-          <div className="listing-tabs" role="tablist">
-            {tabs.map((t) => (
-              <button
-                key={t}
-                type="button"
-                role="tab"
-                aria-selected={tab === t}
-                className={`listing-tab${tab === t ? " active" : ""}`}
-                onClick={() => setTab(t)}
+          {isPhone ? (
+            <>
+              {/* Stacked sections replace the desktop tabs; the buy inquiry,
+                  booking and review forms open in bottom sheets. */}
+              <section className="listing-section">
+                <h2 className="listing-section__title">Overview</h2>
+                <OverviewText listing={listing} />
+              </section>
+
+              {listing.inspection && inspectionEval && (
+                <section className="listing-section">
+                  <h2 className="listing-section__title">Inspection report</h2>
+                  <InspectionCard listing={listing} />
+                </section>
+              )}
+
+              {specRows.length > 0 && (
+                <section className="listing-section">
+                  <h2 className="listing-section__title">Specifications</h2>
+                  <dl className="ld-rows">
+                    {specRows.map((row, i) => (
+                      <div key={`${row.label}-${i}`} className="ld-rows__row">
+                        <dt>{row.label}</dt>
+                        <dd>{row.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              )}
+
+              <section className="listing-section" id="listing-reviews">
+                <h2 className="listing-section__title">
+                  Reviews{reviews.length ? ` (${reviews.length})` : ""}
+                </h2>
+                <ReviewsSection
+                  listing={listing}
+                  reviews={reviews}
+                  average={reviewAverage}
+                  meName={meName}
+                  onReviews={setReviews}
+                  onLogin={loginRedirect}
+                  onWrite={meName ? () => setSheet("review") : loginRedirect}
+                />
+              </section>
+            </>
+          ) : (
+            <>
+              {/* Tabs */}
+              <div className="listing-tabs" role="tablist">
+                {tabs.map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === t}
+                    className={`listing-tab${tab === t ? " active" : ""}`}
+                    onClick={() => setTab(t)}
+                  >
+                    {t === "overview"
+                      ? "Overview"
+                      : t === "buy"
+                        ? listing.kind === "equipment"
+                          ? "Ask about this part"
+                          : "Buy inquiry"
+                        : t === "rent"
+                          ? "Book rental"
+                          : `Reviews${reviews.length ? ` (${reviews.length})` : ""}`}
+                  </button>
+                ))}
+              </div>
+
+              <div className="listing-panel">
+                {tab === "overview" && (
+                  <OverviewPanel
+                    listing={listing}
+                    onBuy={() => listing.forSale && setTab("buy")}
+                    onRent={() => listing.forRent && setTab("rent")}
+                  />
+                )}
+                {tab === "buy" && <BuyTab listing={listing} />}
+                {tab === "rent" && listing.forRent && <BookingForm listing={listing} />}
+                {tab === "reviews" && (
+                  <ReviewsSection
+                    listing={listing}
+                    reviews={reviews}
+                    average={reviewAverage}
+                    meName={meName}
+                    onReviews={setReviews}
+                    onLogin={loginRedirect}
+                  />
+                )}
+              </div>
+
+              <a
+                href={whatsappMessage(whatsappText)}
+                className="car-modal__wa-btn"
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                {t === "overview"
-                  ? "Overview"
-                  : t === "buy"
-                    ? listing.kind === "equipment"
-                      ? "Ask about this part"
-                      : "Buy inquiry"
-                    : t === "rent"
-                      ? "Book rental"
-                      : `Reviews${reviews.length ? ` (${reviews.length})` : ""}`}
-              </button>
-            ))}
-          </div>
-
-          <div className="listing-panel">
-            {tab === "overview" && (
-              <OverviewPanel
-                listing={listing}
-                onBuy={() => listing.forSale && setTab("buy")}
-                onRent={() => listing.forRent && setTab("rent")}
-              />
-            )}
-            {tab === "buy" && <BuyTab listing={listing} />}
-            {tab === "rent" && listing.forRent && <BookingForm listing={listing} />}
-            {tab === "reviews" && (
-              <ReviewsSection
-                listing={listing}
-                reviews={reviews}
-                average={reviewAverage}
-                meName={meName}
-                onReviews={setReviews}
-                onLogin={loginRedirect}
-              />
-            )}
-          </div>
-
-          <a
-            href={whatsappMessage(whatsappText)}
-            className="car-modal__wa-btn"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span aria-hidden>💬</span>
-            WhatsApp about this {listing.kind === "car" ? "car" : "item"}
-          </a>
-          <p className="car-modal__phone-line">
-            Or call us: <a href={`tel:${SITE.phoneTel}`}>{SITE.phoneDisplay}</a>
-          </p>
+                <span aria-hidden>💬</span>
+                WhatsApp about this {listing.kind === "car" ? "car" : "item"}
+              </a>
+              <p className="car-modal__phone-line">
+                Or call us: <a href={`tel:${SITE.phoneTel}`}>{SITE.phoneDisplay}</a>
+              </p>
+            </>
+          )}
         </div>
       </div>
       </PageSidebarLayout>
+
+      {/* Phones: fixed CTA bar + the buy / book sheets + full-screen photos */}
+      {isPhone && (
+        <>
+          <ActionBar label="Listing actions">
+            <button
+              type="button"
+              className={`listing-toggle listing-toggle--icon${saved ? " active" : ""}`}
+              aria-label={saved ? "Remove from saved" : "Save listing"}
+              aria-pressed={saved}
+              onClick={toggleSaved}
+            >
+              <IconHeart size={19} stroke={2} aria-hidden />
+            </button>
+            <button
+              type="button"
+              className={`listing-toggle listing-toggle--icon${inCompare ? " active" : ""}`}
+              aria-label={inCompare ? "Remove from compare" : "Add to compare"}
+              aria-pressed={inCompare}
+              disabled={!inCompare && isFull}
+              onClick={() =>
+                toggleCompare({
+                  id: listing.id,
+                  kind: listing.kind,
+                  name: listing.name,
+                  imageUrl: listing.imageUrl,
+                  href,
+                })
+              }
+            >
+              <IconGitCompare size={19} stroke={2} aria-hidden />
+            </button>
+
+            {listing.kind === "equipment" ? (
+              listing.forSale ? (
+                <button
+                  type="button"
+                  className="btn-primary action-bar__primary"
+                  onClick={addToCart}
+                  disabled={!listing.available}
+                >
+                  <IconShoppingCart size={17} stroke={2} aria-hidden />
+                  {listing.available ? "Add to cart" : "Out of stock"}
+                </button>
+              ) : null
+            ) : listing.forSale && listing.forRent ? (
+              <>
+                <button
+                  type="button"
+                  className="btn-outline"
+                  onClick={() => setSheet("buy")}
+                >
+                  Buy
+                </button>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={() => setSheet("rent")}
+                >
+                  Book
+                </button>
+              </>
+            ) : listing.forRent ? (
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() => setSheet("rent")}
+              >
+                Book rental
+              </button>
+            ) : listing.forSale ? (
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() => setSheet("buy")}
+              >
+                Inquire to buy
+              </button>
+            ) : null}
+          </ActionBar>
+
+          <BottomSheet
+            open={sheet === "buy"}
+            onClose={() => setSheet(null)}
+            title={
+              listing.kind === "equipment" ? "Ask about this part" : "Buy inquiry"
+            }
+          >
+            <BuyTab listing={listing} />
+          </BottomSheet>
+
+          <BottomSheet
+            open={sheet === "rent" && listing.forRent}
+            onClose={() => setSheet(null)}
+            title="Book rental"
+          >
+            {listing.forRent && <BookingForm listing={listing} />}
+          </BottomSheet>
+
+          <BottomSheet
+            open={sheet === "review"}
+            onClose={() => setSheet(null)}
+            title="Write a review"
+          >
+            {meName && (
+              <ReviewForm
+                targetType="listing"
+                targetId={listing.id}
+                targetName={listing.name}
+                reviews={reviews}
+                meName={meName}
+                onReviews={setReviews}
+                onLogin={loginRedirect}
+                onSuccess={() => {
+                  setSheet(null);
+                  toast("Review published", "success");
+                }}
+              />
+            )}
+          </BottomSheet>
+
+          {lightbox !== null && (
+            <BottomSheet
+              open
+              onClose={() => setLightbox(null)}
+              bare
+              size="full"
+              label={`${listing.name} photos`}
+            >
+              <PhotoLightbox
+                images={images}
+                startIndex={lightbox}
+                name={listing.name}
+                onClose={() => setLightbox(null)}
+              />
+            </BottomSheet>
+          )}
+        </>
+      )}
     </div>
   );
 }
 
-function OverviewPanel({
+/** Full-screen photo viewer: swipe between photos, ✕ or Back closes it. */
+function PhotoLightbox({
+  images,
+  startIndex,
+  name,
+  onClose,
+}: {
+  images: string[];
+  startIndex: number;
+  name: string;
+  onClose: () => void;
+}) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef(0);
+  const [index, setIndex] = useState(startIndex);
+
+  // Open on the photo that was tapped (DOM scroll, no state cascade).
+  useEffect(() => {
+    const el = trackRef.current;
+    if (el) el.scrollLeft = startIndex * el.clientWidth;
+  }, [startIndex]);
+
+  useEffect(() => () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+  }, []);
+
+  function onScroll() {
+    if (rafRef.current) return;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = 0;
+      const el = trackRef.current;
+      if (!el || el.clientWidth <= 0) return;
+      const next = Math.round(el.scrollLeft / el.clientWidth);
+      setIndex(Math.max(0, Math.min(images.length - 1, next)));
+    });
+  }
+
+  return (
+    <div className="lightbox">
+      <div className="lightbox__bar">
+        <span className="lightbox__count">
+          {index + 1} / {images.length}
+        </span>
+        <button
+          type="button"
+          className="lightbox__close"
+          onClick={onClose}
+          aria-label="Close photos"
+        >
+          <IconX size={22} stroke={2} aria-hidden />
+        </button>
+      </div>
+      <div className="lightbox__track" ref={trackRef} onScroll={onScroll}>
+        {images.map((src, i) => (
+          <div key={src} className="lightbox__slide">
+            <Image src={src} alt={`${name} — photo ${i + 1}`} fill sizes="100vw" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Phone price card: hero price + status chips + adaptive rental-rate tiles. */
+function PhonePriceCard({
   listing,
-  onBuy,
-  onRent,
+  rates,
 }: {
   listing: ListingDetailData;
-  onBuy: () => void;
-  onRent: () => void;
+  rates: RateTile[];
 }) {
-  const inspectionEval = listing.inspection
-    ? evaluateInspection(listing.inspection)
-    : null;
+  const isPart = listing.kind === "equipment";
+  const chips: { label: string; tone: "sale" | "rent" }[] = [];
+  if (isPart) {
+    chips.push({
+      label: listing.available ? "In stock" : "Out of stock",
+      tone: listing.available ? "rent" : "sale",
+    });
+  } else {
+    if (listing.forSale) chips.push({ label: "For sale", tone: "sale" });
+    if (listing.forRent) chips.push({ label: "For rent", tone: "rent" });
+    if (!listing.available) chips.push({ label: "Sold", tone: "sale" });
+  }
+  const label = listing.forSale ? (isPart ? "Price" : "Sale price") : "Rental";
+  const amount =
+    !listing.forSale && listing.forRent && listing.dailyRate
+      ? `From ${formatRate(listing.dailyRate)}`
+      : listing.forSale
+        ? listing.price
+        : "Available to rent";
+
+  return (
+    <div className="ld-price">
+      <div className="ld-price__hero">
+        <div className="ld-price__fig">
+          <span className="ld-price__label">{label}</span>
+          <strong className="ld-price__amount">{amount}</strong>
+        </div>
+        <div className="ld-price__chips">
+          {chips.map((chip) => (
+            <span key={chip.label} className={`ld-chip ld-chip--${chip.tone}`}>
+              {chip.label}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {rates.length > 0 && (
+        <>
+          {listing.forSale && <span className="ld-price__caption">Rental rates</span>}
+          <div className="ld-rates">
+            {rates.map((rate) => (
+              <div key={rate.label} className="ld-rate">
+                <span>{rate.label}</span>
+                <strong>{rate.value}</strong>
+              </div>
+            ))}
+          </div>
+          {listing.rentalDeposit ? (
+            <p className="ld-price__foot">
+              Deposit is refunded when the {isPart ? "item" : "car"} is returned in
+              good condition.
+            </p>
+          ) : null}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Description, highlight list and (parts) fitment note. */
+function OverviewText({ listing }: { listing: ListingDetailData }) {
   return (
     <>
       {listing.description && <p className="listing-desc">{listing.description}</p>}
@@ -402,126 +958,68 @@ function OverviewPanel({
           <strong>Fitment:</strong> {listing.fitmentNotes}
         </p>
       )}
+    </>
+  );
+}
 
-      {listing.inspection && inspectionEval && (
-        <div className="inspection-card">
-          <div className="inspection-card__head">
-            <div>
-              <span className="inspection-card__label">Ignite RV inspection</span>
-              <strong className="inspection-card__score">
-                {inspectionEval.score}/100
-              </strong>{" "}
-              <span
-                className={`inspection-grade inspection-grade--${inspectionEval.grade}`}
-              >
-                {inspectionGradeLabels[inspectionEval.grade]}
-              </span>
-            </div>
-            <span className="inspection-card__meta">
-              {listing.inspection.inspectedBy} · {listing.inspection.inspectedAt}
-            </span>
-          </div>
-          <ul className="inspection-list">
-            {listing.inspection.items.map((item) => (
-              <li key={item.label} className={item.passed ? "passed" : "failed"}>
-                <span aria-hidden>{item.passed ? "✓" : "✕"}</span>
-                {item.label}
-              </li>
-            ))}
-          </ul>
-          {listing.inspection.notes && (
-            <p className="inspection-note">{listing.inspection.notes}</p>
-          )}
+/** Ignite RV inspection report: score, grade pill, per-item pass/fail list. */
+function InspectionCard({ listing }: { listing: ListingDetailData }) {
+  const inspection = listing.inspection;
+  if (!inspection) return null;
+  const evaluation = evaluateInspection(inspection);
+  return (
+    <div className="inspection-card">
+      <div className="inspection-card__head">
+        <div>
+          <span className="inspection-card__label">Ignite RV inspection</span>
+          <strong className="inspection-card__score">
+            {evaluation.score}/100
+          </strong>{" "}
+          <span
+            className={`inspection-grade inspection-grade--${evaluation.grade}`}
+          >
+            {inspectionGradeLabels[evaluation.grade]}
+          </span>
         </div>
-      )}
+        <span className="inspection-card__meta">
+          {inspection.inspectedBy} · {inspection.inspectedAt}
+        </span>
+      </div>
+      <ul className="inspection-list">
+        {inspection.items.map((item) => (
+          <li key={item.label} className={item.passed ? "passed" : "failed"}>
+            <span aria-hidden>{item.passed ? "✓" : "✕"}</span>
+            {item.label}
+          </li>
+        ))}
+      </ul>
+      {inspection.notes && <p className="inspection-note">{inspection.notes}</p>}
+    </div>
+  );
+}
+
+/** Desktop Overview tab: text + inspection + boxed spec grid + CTA row. */
+function OverviewPanel({
+  listing,
+  onBuy,
+  onRent,
+}: {
+  listing: ListingDetailData;
+  onBuy: () => void;
+  onRent: () => void;
+}) {
+  const specRows = specEntries(listing);
+  return (
+    <>
+      <OverviewText listing={listing} />
+
+      {listing.inspection && <InspectionCard listing={listing} />}
 
       <div className="listing-spec-grid">
-        {listing.kind === "equipment" && (
-          <>
-            {(listing.vehicleMake || listing.vehicleModel) && (
-              <div className="listing-spec">
-                <span>Fits</span>
-                {[listing.vehicleMake, listing.vehicleModel]
-                  .filter(Boolean)
-                  .join(" ")}
-              </div>
-            )}
-            {listing.vehicleType && (
-              <div className="listing-spec">
-                <span>Vehicle type</span>
-                {listing.vehicleType}
-              </div>
-            )}
-            {equipmentYearRange(listing) && (
-              <div className="listing-spec">
-                <span>Model years</span>
-                {equipmentYearRange(listing)}
-              </div>
-            )}
-            {listing.brand && (
-              <div className="listing-spec">
-                <span>Brand</span>
-                {listing.brand}
-              </div>
-            )}
-            {listing.partNumber && (
-              <div className="listing-spec">
-                <span>Part no.</span>
-                {listing.partNumber}
-              </div>
-            )}
-            {listing.importDate && (
-              <div className="listing-spec">
-                <span>Imported</span>
-                {formatImportDate(listing.importDate)}
-              </div>
-            )}
-            {listing.countryOfOrigin && (
-              <div className="listing-spec">
-                <span>Origin</span>
-                {listing.countryOfOrigin}
-              </div>
-            )}
-            {listing.warranty && (
-              <div className="listing-spec">
-                <span>Warranty</span>
-                {listing.warranty}
-              </div>
-            )}
-          </>
-        )}
-        {listing.year && (
-          <div className="listing-spec">
-            <span>Year</span>
-            {listing.year}
-          </div>
-        )}
-        {listing.color && (
-          <div className="listing-spec">
-            <span>Colour</span>
-            {listing.color}
-          </div>
-        )}
-        {listing.mileage && (
-          <div className="listing-spec">
-            <span>Mileage</span>
-            {listing.mileage}
-          </div>
-        )}
-        <div className="listing-spec">
-          <span>Type</span>
-          {listing.categoryLabel}
-        </div>
-        {typeof listing.stock === "number" && (
-          <div className="listing-spec">
-            <span>In stock</span>
-            {listing.stock} unit{listing.stock !== 1 ? "s" : ""}
-          </div>
-        )}
-        {listing.specs.map((s) => (
-          <div className="listing-spec" key={s}>
-            <span>Spec</span>
-            {s}
+        {specRows.map((row, i) => (
+          <div className="listing-spec" key={`${row.label}-${i}`}>
+            <span>{row.label}</span>
+            {row.value}
           </div>
         ))}
       </div>
@@ -629,6 +1127,12 @@ function BookingForm({ listing }: { listing: ListingDetailData }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [confirmed, setConfirmed] = useState<BookingResult | null>(null);
+  const [payment, setPayment] = useState<{
+    ref: string;
+    amount: number;
+    instructions?: string;
+    redirectUrl?: string;
+  } | null>(null);
 
   const days = calcRentalDays(startDate, endDate);
   const estimate = calcRentalTotal(days, dailyRate, listing.weeklyRate);
@@ -669,6 +1173,14 @@ function BookingForm({ listing }: { listing: ListingDetailData }) {
         return;
       }
       setConfirmed(json.booking as BookingResult);
+      setPayment(
+        (json.payment as {
+          ref: string;
+          amount: number;
+          instructions?: string;
+          redirectUrl?: string;
+        } | null) ?? null,
+      );
     } catch {
       setError("Network error. Please try again.");
     } finally {
@@ -693,12 +1205,28 @@ function BookingForm({ listing }: { listing: ListingDetailData }) {
             ? ` + ${formatUGX(confirmed.deposit)} refundable deposit`
             : ""}
         </div>
+        {payment && (
+          <p>
+            Payment reference <strong>{payment.ref}</strong> ·{" "}
+            <strong>{formatUGX(payment.amount)}</strong>
+          </p>
+        )}
+        {payment?.redirectUrl ? (
+          <div className="car-modal__cta-row">
+            <a href={payment.redirectUrl} className="btn-primary car-modal__cta-btn">
+              Pay now · {formatUGX(payment.amount)}
+            </a>
+          </div>
+        ) : payment?.instructions ? (
+          <p className="sell-note">{payment.instructions}</p>
+        ) : null}
         <div className="car-modal__cta-row">
           <button
             type="button"
             className="btn-primary car-modal__cta-btn"
             onClick={() => {
               setConfirmed(null);
+              setPayment(null);
               setStartDate(today);
               setEndDate(today);
             }}
@@ -818,6 +1346,7 @@ function ReviewsSection({
   meName,
   onReviews,
   onLogin,
+  onWrite,
 }: {
   listing: ListingDetailData;
   reviews: Review[];
@@ -825,45 +1354,11 @@ function ReviewsSection({
   meName: string | null;
   onReviews: (reviews: Review[]) => void;
   onLogin: () => void;
+  /** Phone: the form lives in a bottom sheet, so the section shows a button. */
+  onWrite?: () => void;
 }) {
-  const [rating, setRating] = useState(5);
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState("");
-
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setMsg("");
-    setBusy(true);
-    const res = await fetch("/api/reviews", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        targetType: "listing",
-        targetId: listing.id,
-        rating,
-        title: title.trim() || undefined,
-        body: body.trim(),
-      }),
-    });
-    setBusy(false);
-    if (res.status === 401) {
-      onLogin();
-      return;
-    }
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      setMsg(typeof json.error === "string" ? json.error : "Could not save your review.");
-      return;
-    }
-    const saved = json.review as Review;
-    invalidateClientCache("/api/reviews");
-    onReviews([saved, ...reviews.filter((r) => r.customerId !== saved.customerId)]);
-    setTitle("");
-    setBody("");
-    setMsg("Review published — thank you.");
-  }
+  const [showAll, setShowAll] = useState(false);
+  const visible = showAll ? reviews : reviews.slice(0, onWrite ? 3 : reviews.length);
 
   return (
     <div className="reviews-panel">
@@ -882,73 +1377,55 @@ function ReviewsSection({
           No reviews yet — be the first to share your experience.
         </p>
       ) : (
-        <ul className="reviews-list">
-          {reviews.map((review) => (
-            <li key={review.id} className="review-item">
-              <div className="review-item__head">
-                <strong>{review.customerName}</strong>
-                <span className="mech-stars" aria-hidden>
-                  {"★".repeat(review.rating)}
-                </span>
-                <span>
-                  {new Date(review.createdAt).toLocaleDateString("en-UG", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  })}
-                </span>
-              </div>
-              {review.title && <p className="review-item__title">{review.title}</p>}
-              <p className="review-item__body">{review.body}</p>
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="reviews-list">
+            {visible.map((review) => (
+              <li key={review.id} className="review-item">
+                <div className="review-item__head">
+                  <strong>{review.customerName}</strong>
+                  <span className="mech-stars" aria-hidden>
+                    {"★".repeat(review.rating)}
+                  </span>
+                  <span>
+                    {new Date(review.createdAt).toLocaleDateString("en-UG", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </span>
+                </div>
+                {review.title && <p className="review-item__title">{review.title}</p>}
+                <p className="review-item__body">{review.body}</p>
+              </li>
+            ))}
+          </ul>
+          {onWrite && reviews.length > 3 && (
+            <button
+              type="button"
+              className="ld-more"
+              aria-expanded={showAll}
+              onClick={() => setShowAll((prev) => !prev)}
+            >
+              {showAll ? "Show fewer reviews" : `Show all ${reviews.length} reviews`}
+            </button>
+          )}
+        </>
       )}
 
-      {meName ? (
-        <form className="car-modal__form review-form" onSubmit={submit}>
-          <p className="car-modal__form-intro">
-            Reviewing as <strong>{meName}</strong>. Submitting again updates your review.
-          </p>
-          <label className="sell-field">
-            <span>Rating</span>
-            <select value={rating} onChange={(e) => setRating(Number(e.target.value))}>
-              {[5, 4, 3, 2, 1].map((n) => (
-                <option key={n} value={n}>
-                  {n} star{n > 1 ? "s" : ""}
-                </option>
-              ))}
-            </select>
-          </label>
-          <input
-            type="text"
-            name="title"
-            placeholder="Headline (optional)"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            maxLength={120}
-          />
-          <textarea
-            name="body"
-            rows={3}
-            placeholder={`Share your experience with the ${listing.name}…`}
-            required
-            minLength={2}
-            value={body}
-            onChange={(e) => setBody(e.target.value)}
-          />
-          {msg && (
-            <p
-              className={msg.startsWith("Review") ? "sell-note" : "sell-form-error"}
-              role="status"
-            >
-              {msg}
-            </p>
-          )}
-          <button type="submit" className="btn-primary" disabled={busy}>
-            {busy ? "Saving…" : "Publish review ↗"}
-          </button>
-        </form>
+      {onWrite ? (
+        <button type="button" className="btn-outline ld-write" onClick={onWrite}>
+          {meName ? "Write a review" : "Sign in to review"}
+        </button>
+      ) : meName ? (
+        <ReviewForm
+          targetType="listing"
+          targetId={listing.id}
+          targetName={listing.name}
+          reviews={reviews}
+          meName={meName}
+          onReviews={onReviews}
+          onLogin={onLogin}
+        />
       ) : (
         <div className="review-signin">
           <p className="car-modal__form-intro">Sign in to write a review.</p>
@@ -960,5 +1437,6 @@ function ReviewsSection({
     </div>
   );
 }
+
 
 

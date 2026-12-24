@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import {
+  CUSTOMER_SESSION_MS,
   createCustomerSessionToken,
   getCustomerIdFromToken,
   verifySessionToken,
@@ -29,7 +30,7 @@ export async function clearCustomerSessionCookie() {
 export async function getSessionCustomer(): Promise<Customer | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(CUSTOMER_COOKIE)?.value;
-  if (!(await verifySessionToken(token))) return null;
+  if (!(await verifySessionToken(token, CUSTOMER_SESSION_MS))) return null;
   const id = getCustomerIdFromToken(token);
   if (!id) return null;
   return getCustomerById(id);

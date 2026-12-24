@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import {
+  AGENT_SESSION_MS,
+  CUSTOMER_SESSION_MS,
+  PROVIDER_SESSION_MS,
   getCustomerIdFromToken,
   getProviderIdFromToken,
   verifySessionToken,
@@ -48,7 +51,7 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/api/dashboard")
   ) {
     const token = request.cookies.get(AGENT_COOKIE)?.value;
-    if (!(await verifySessionToken(token))) {
+    if (!(await verifySessionToken(token, AGENT_SESSION_MS))) {
       if (pathname.startsWith("/api/")) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }
@@ -65,7 +68,8 @@ export async function proxy(request: NextRequest) {
   ) {
     const token = request.cookies.get(CUSTOMER_COOKIE)?.value;
     const valid =
-      (await verifySessionToken(token)) && Boolean(getCustomerIdFromToken(token));
+      (await verifySessionToken(token, CUSTOMER_SESSION_MS)) &&
+      Boolean(getCustomerIdFromToken(token));
     if (!valid) {
       if (pathname.startsWith("/api/")) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -79,7 +83,8 @@ export async function proxy(request: NextRequest) {
   if (pathname.startsWith("/partner") && pathname !== "/partner/login") {
     const token = request.cookies.get(PARTNER_COOKIE)?.value;
     const valid =
-      (await verifySessionToken(token)) && Boolean(getProviderIdFromToken(token));
+      (await verifySessionToken(token, PROVIDER_SESSION_MS)) &&
+      Boolean(getProviderIdFromToken(token));
     if (!valid) {
       const loginUrl = new URL("/partner/login", request.url);
       if (pathname !== "/partner") loginUrl.searchParams.set("next", pathname);
@@ -90,7 +95,8 @@ export async function proxy(request: NextRequest) {
   if (pathname.startsWith("/api/partner/account")) {
     const token = request.cookies.get(PARTNER_COOKIE)?.value;
     const valid =
-      (await verifySessionToken(token)) && Boolean(getProviderIdFromToken(token));
+      (await verifySessionToken(token, PROVIDER_SESSION_MS)) &&
+      Boolean(getProviderIdFromToken(token));
     if (!valid) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }

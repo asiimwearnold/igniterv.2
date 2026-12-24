@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { drivingPackages } from "@/data/packages";
 import FormToast from "./FormToast";
@@ -132,7 +133,18 @@ export default function SchoolPage() {
                 We&apos;ll confirm your slot within 24 hours.
               </p>
               {toast && (
-                <FormToast type={toast.type} message={toast.message} onDismiss={dismissToast} />
+                <FormToast
+                  type={toast.type}
+                  message={toast.message}
+                  onDismiss={dismissToast}
+                  action={
+                    toast.type === "success" && !customer ? (
+                      <Link href="/register?intent=driving_school">
+                        Create an account to track your enrolment ↗
+                      </Link>
+                    ) : undefined
+                  }
+                />
               )}
               <form className="enroll-form" key={customer?.id ?? "guest"} onSubmit={handleEnroll}>
                 <input type="text" name="name" placeholder="Full name" defaultValue={customer?.name ?? ""} required />

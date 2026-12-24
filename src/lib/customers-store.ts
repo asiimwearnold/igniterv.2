@@ -32,6 +32,11 @@ export async function getCustomerById(id: string): Promise<Customer | null> {
   return data.customers.find((c) => c.id === id) ?? null;
 }
 
+export async function getCustomers(): Promise<Customer[]> {
+  const data = await readJson(FILE, empty);
+  return data.customers;
+}
+
 export async function getCustomerByEmail(email: string): Promise<Customer | null> {
   const data = await readJson(FILE, empty);
   const normalized = email.trim().toLowerCase();

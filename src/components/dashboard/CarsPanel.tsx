@@ -18,6 +18,7 @@ export default function CarsPanel() {
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
   const [msgType, setMsgType] = useState<"ok" | "err">("ok");
+  const [query, setQuery] = useState("");
 
   const load = useCallback(async () => {
     const res = await fetch("/api/dashboard/cars");
@@ -334,8 +335,23 @@ export default function CarsPanel() {
         </div>
       )}
 
+      <div className="dashboard-search">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search inventory by name, model…"
+          aria-label="Search inventory"
+        />
+      </div>
+
       <div className="cars-admin-grid">
-        {cars.map((car) => (
+        {cars
+          .filter((car) => {
+            const q = query.trim().toLowerCase();
+            return !q || `${car.name} ${car.subtitle}`.toLowerCase().includes(q);
+          })
+          .map((car) => (
           <article key={car.id} className="cars-admin-card">
             <div className="cars-admin-card__img">
               <Image

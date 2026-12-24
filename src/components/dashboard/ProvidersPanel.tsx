@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import PhoneContact from "./PhoneContact";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { SafeProvider } from "@/lib/providers-store";
 import {
@@ -8,6 +9,14 @@ import {
   providerStatusLabels,
 } from "@/lib/types";
 import { formatUGX } from "@/lib/pricing";
+
+/** Mirrors the server's isDirectContactActive() without pulling in server code. */
+function directActive(p: SafeProvider): boolean {
+  const s = p.subscription;
+  if (!s || s.status !== "active") return false;
+  if (!s.currentPeriodEnd) return true;
+  return new Date(s.currentPeriodEnd).getTime() > Date.now();
+}
 
 export default function ProvidersPanel() {
   const [providers, setProviders] = useState<SafeProvider[]>([]);
@@ -70,6 +79,37 @@ export default function ProvidersPanel() {
       load();
     } else {
       setMsg("Delete failed.");
+      setMsgType("err");
+    }
+  }
+
+  async function toggleSub(p: SafeProvider) {
+    const active = directActive(p);
+    setBusy(p.id);
+    setMsg("");
+    const res = await fetch("/api/dashboard/providers/subscription", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(
+        active
+          ? { id: p.id, action: "cancel" }
+          : { id: p.id, action: "activate", months: 1 },
+      ),
+    });
+    const json = await res.json().catch(() => ({}));
+    setBusy(null);
+    if (res.ok) {
+      setMsg(
+        active
+          ? "Direct subscription cancelled."
+          : "Direct subscription activated for 1 month.",
+      );
+      setMsgType("ok");
+      load();
+    } else {
+      setMsg(
+        typeof json.error === "string" ? json.error : "Subscription update failed.",
+      );
       setMsgType("err");
     }
   }
@@ -154,8 +194,7 @@ export default function ProvidersPanel() {
                   <td>
                     <strong>{p.businessName}</strong>
                     <div style={{ color: "#888", fontSize: "0.8rem" }}>
-                      {p.contactName} ·{" "}
-                      <a href={`tel:${p.phone.replace(/\s/g, "")}`}>{p.phone}</a>
+                      {p.contactName} · <PhoneContact phone={p.phone} name={p.contactName} />
                     </div>
                     <div style={{ color: "#888", fontSize: "0.8rem" }}>
                       <a href={`mailto:${p.email}`}>{p.email}</a>
@@ -184,6 +223,19 @@ export default function ProvidersPanel() {
                     <span className={`badge badge--${p.status}`}>
                       {providerStatusLabels[p.status]}
                     </span>
+                    {p.kind === "mechanic" && p.status === "approved" && (
+                      <div
+                        style={{
+                          fontSize: "0.76rem",
+                          marginTop: "0.35rem",
+                          color: directActive(p) ? "#7ee2a0" : "#888",
+                        }}
+                      >
+                        {directActive(p)
+                          ? "Direct contact active"
+                          : "Direct contact off"}
+                      </div>
+                    )}
                     {p.publishedId && (
                       <div style={{ marginTop: "0.35rem" }}>
                         <Link
@@ -225,6 +277,20 @@ export default function ProvidersPanel() {
                           }}
                         >
                           Reject
+                        </button>
+                      )}
+                      {p.status === "approved" && p.kind === "mechanic" && (
+                        <button
+                          type="button"
+                          className="upload-btn upload-btn--ok"
+                          disabled={busy === p.id}
+                          onClick={() => toggleSub(p)}
+                        >
+                          {busy === p.id
+                            ? "Working…"
+                            : directActive(p)
+                              ? "Cancel Direct"
+                              : "Activate Direct"}
                         </button>
                       )}
                       <button

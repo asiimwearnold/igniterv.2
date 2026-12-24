@@ -1,89 +1,14 @@
 import { promises as fs } from "fs";
 import path from "path";
 import type { CarRecord } from "./types";
+import catalog from "@/data/cars-catalog.json";
 
 const CARS_PATH = path.join(process.cwd(), "data", "cars.json");
 
 type CarsFile = { cars: CarRecord[] };
 
-const DEFAULT_CARS: CarRecord[] = [
-  {
-    id: "rav4",
-    name: "Toyota RAV4",
-    subtitle: "2024 · Petrol · Automatic",
-    price: "UGX 85,000,000",
-    priceValue: 85_000_000,
-    specs: ["2.5L", "5 Seats", "AWD"],
-    condition: "new",
-    category: "suv",
-    imageUrl:
-      "/uploads/seed/1519641471654-76ce0107ad1b.jpg",
-    listingMode: "sale_and_rent",
-    dailyRate: 250_000,
-    weeklyRate: 1_500_000,
-    rentalDeposit: 500_000,
-    featured: true,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: "premio",
-    name: "Toyota Premio",
-    subtitle: "2019 · Petrol · Automatic",
-    price: "UGX 28,500,000",
-    priceValue: 28_500_000,
-    specs: ["1.8L", "5 Seats", "2WD"],
-    condition: "used",
-    category: "sedan",
-    imageUrl:
-      "/uploads/seed/1621007947412-b84aacddff6d.jpg",
-    listingMode: "sale_and_rent",
-    dailyRate: 150_000,
-    weeklyRate: 900_000,
-    rentalDeposit: 300_000,
-    featured: true,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: "hilux",
-    name: "Toyota Hilux",
-    subtitle: "2023 · Diesel · Manual",
-    price: "UGX 110,000,000",
-    priceValue: 110_000_000,
-    specs: ["2.8L", "5 Seats", "4WD"],
-    condition: "new",
-    category: "truck",
-    imageUrl:
-      "/uploads/seed/1533478716837-73109c1f7ddf.jpg",
-    listingMode: "sale_and_rent",
-    dailyRate: 350_000,
-    weeklyRate: 2_100_000,
-    rentalDeposit: 700_000,
-    featured: true,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: "forester",
-    name: "Subaru Forester",
-    subtitle: "2020 · Petrol · Auto CVT",
-    price: "UGX 42,000,000",
-    priceValue: 42_000_000,
-    specs: ["2.0L", "5 Seats", "AWD"],
-    condition: "used",
-    category: "suv",
-    imageUrl:
-      "/uploads/seed/1606664515524-ed2f786a0bd6.jpg",
-    listingMode: "sale_and_rent",
-    dailyRate: 200_000,
-    weeklyRate: 1_200_000,
-    rentalDeposit: 400_000,
-    featured: true,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-];
+/** Canonical vehicle catalog, used when data/cars.json is missing. */
+const DEFAULT_CARS = catalog.cars as CarRecord[];
 
 async function ensureCars(): Promise<CarsFile> {
   try {

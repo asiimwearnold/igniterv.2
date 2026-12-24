@@ -4,6 +4,7 @@ import type {
   ProviderAccount,
   ProviderKind,
   ProviderStatus,
+  ProviderSubscription,
 } from "./types";
 
 const FILE = "providers.json";
@@ -65,6 +66,14 @@ export async function getProviderByEmail(email: string): Promise<ProviderAccount
   return data.providers.find((p) => p.email.toLowerCase() === normalized) ?? null;
 }
 
+/** The partner account linked to a signed-in customer (reseller attribution). */
+export async function getProviderByCustomerId(
+  customerId: string,
+): Promise<ProviderAccount | null> {
+  const data = await readJson(FILE, empty);
+  return data.providers.find((p) => p.customerId === customerId) ?? null;
+}
+
 export async function getApprovedProviders(): Promise<PublicProvider[]> {
   const providers = await getProviders();
   return providers
@@ -83,6 +92,8 @@ export async function registerProvider(input: {
   services: string[];
   priceFrom?: number;
   password: string;
+  /** Signed-in customer creating this partner account (links the two). */
+  customerId?: string;
 }): Promise<ProviderAccount> {
   const email = input.email.trim().toLowerCase();
   const now = new Date().toISOString();
@@ -108,6 +119,7 @@ export async function registerProvider(input: {
       priceFrom: input.priceFrom,
       passwordHash,
       status: "pending",
+      customerId: input.customerId,
       createdAt: now,
       updatedAt: now,
     };
@@ -203,5 +215,36 @@ export async function deleteProvider(id: string): Promise<boolean> {
     return { providers: next };
   });
   return removed;
+}
+
+/** Whether a provider currently holds an active "Direct" subscription. */
+export function isDirectContactActive(
+  provider: Pick<ProviderAccount, "subscription">,
+): boolean {
+  const s = provider.subscription;
+  if (!s || s.status !== "active") return false;
+  if (!s.currentPeriodEnd) return true;
+  return new Date(s.currentPeriodEnd).getTime() > Date.now();
+}
+
+/** Set or clear a provider's subscription (admin/ops). */
+export async function setProviderSubscription(
+  id: string,
+  subscription: ProviderSubscription | undefined,
+): Promise<SafeProvider | null> {
+  let updated: ProviderAccount | null = null;
+  await updateJson(FILE, empty, (data) => {
+    const idx = data.providers.findIndex((p) => p.id === id);
+    if (idx === -1) return data;
+    updated = {
+      ...data.providers[idx],
+      subscription,
+      updatedAt: new Date().toISOString(),
+    };
+    const providers = [...data.providers];
+    providers[idx] = updated;
+    return { providers };
+  });
+  return updated ? toSafeProvider(updated) : null;
 }
 

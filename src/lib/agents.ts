@@ -15,20 +15,36 @@ async function ensureAgents(): Promise<AgentsFile> {
     const raw = await fs.readFile(AGENTS_PATH, "utf-8");
     return JSON.parse(raw) as AgentsFile;
   } catch {
-    const seed: AgentsFile = {
-      agents: [
-        {
-          id: crypto.randomUUID(),
-          name: "Admin",
-          email: "admin@igniterv.co.ug",
-          passwordHash: DEFAULT_ADMIN_HASH,
-          role: "admin",
-          phone: "+256772436362",
-          active: true,
-          createdAt: new Date().toISOString(),
-        },
-      ],
-    };
+    // Production never auto-seeds a known password. The first admin comes from
+    // explicit bootstrap env vars (ADMIN_BOOTSTRAP_EMAIL / _PASSWORD) or from
+    // `npm run seed:test-accounts` in QA. Development keeps a convenience admin.
+    const agents: Agent[] = [];
+    const bootstrapEmail = process.env.ADMIN_BOOTSTRAP_EMAIL?.trim().toLowerCase();
+    const bootstrapPassword = process.env.ADMIN_BOOTSTRAP_PASSWORD;
+    if (bootstrapEmail && bootstrapPassword) {
+      agents.push({
+        id: crypto.randomUUID(),
+        name: process.env.ADMIN_BOOTSTRAP_NAME?.trim() || "Admin",
+        email: bootstrapEmail,
+        passwordHash: await bcrypt.hash(bootstrapPassword, 10),
+        role: "admin",
+        phone: process.env.ADMIN_BOOTSTRAP_PHONE?.trim() || undefined,
+        active: true,
+        createdAt: new Date().toISOString(),
+      });
+    } else if (process.env.NODE_ENV !== "production") {
+      agents.push({
+        id: crypto.randomUUID(),
+        name: "Admin",
+        email: "admin@igniterv.co.ug",
+        passwordHash: DEFAULT_ADMIN_HASH,
+        role: "admin",
+        phone: "+256772436362",
+        active: true,
+        createdAt: new Date().toISOString(),
+      });
+    }
+    const seed: AgentsFile = { agents };
     await fs.mkdir(path.dirname(AGENTS_PATH), { recursive: true });
     await fs.writeFile(AGENTS_PATH, JSON.stringify(seed, null, 2));
     return seed;

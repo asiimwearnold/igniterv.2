@@ -249,9 +249,10 @@ export async function PATCH(request: Request) {
           ...(fitment ? [`Fits ${fitment}`] : []),
           req.condition === "new" ? "Brand new" : "Pre-owned",
         ],
-        stock: 1,
+        stock: req.stock ?? 1,
         available: true,
         featured: false,
+        providerId: req.providerId,
       });
     }
 

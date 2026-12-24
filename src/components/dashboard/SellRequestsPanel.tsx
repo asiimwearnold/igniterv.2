@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import PhoneContact from "./PhoneContact";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import type { SellRequest } from "@/lib/types";
 import { sellRequestStatusLabels } from "@/lib/types";
@@ -235,7 +236,7 @@ export default function SellRequestsPanel() {
                   <td>
                     <strong>{r.sellerName}</strong>
                     <div style={{ color: "#888", fontSize: "0.8rem" }}>
-                      <a href={`tel:${r.phone.replace(/\s/g, "")}`}>{r.phone}</a>
+                      <PhoneContact phone={r.phone} name={r.sellerName} />
                       {r.email ? ` · ${r.email}` : ""}
                     </div>
                   </td>

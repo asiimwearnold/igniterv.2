@@ -7,6 +7,8 @@ import {
 import { requireAgent, requireOps } from "@/lib/auth";
 import { apiError } from "@/lib/api";
 import { logAudit } from "@/lib/audit";
+import { getPaymentForEntity } from "@/lib/payments-store";
+import { applyPaymentEvent } from "@/lib/payments-service";
 import { syncTicket, ticketStatusForBooking } from "@/lib/tickets";
 import { bookingStatusSchema } from "@/lib/validation";
 
@@ -41,6 +43,15 @@ export async function PATCH(request: Request) {
         `Booking status: ${updated.status}`,
       );
       await logAudit(agent, `booking.${updated.status}`, "booking", updated.id);
+
+      // Cancelling a booking expires an unpaid payment; a paid one stays for
+      // the team to refund from Dashboard → Payments.
+      if (updated.status === "cancelled") {
+        const payment = await getPaymentForEntity("booking", updated.id);
+        if (payment && payment.status === "pending") {
+          await applyPaymentEvent({ type: "expired", paymentId: payment.id }, agent);
+        }
+      }
       return NextResponse.json(updated);
     } catch (err) {
       if (err instanceof BookingConflictError) {

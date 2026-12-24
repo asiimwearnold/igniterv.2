@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import {
+  PROVIDER_SESSION_MS,
   createProviderSessionToken,
   getProviderIdFromToken,
   verifySessionToken,
@@ -28,7 +29,7 @@ export async function clearProviderSessionCookie() {
 export async function getSessionProvider(): Promise<SafeProvider | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(PROVIDER_COOKIE)?.value;
-  if (!(await verifySessionToken(token))) return null;
+  if (!(await verifySessionToken(token, PROVIDER_SESSION_MS))) return null;
   const id = getProviderIdFromToken(token);
   if (!id) return null;
   const provider = await getProviderById(id);

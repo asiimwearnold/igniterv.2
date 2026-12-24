@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
+  IconArrowLeft,
   IconBrandWhatsapp,
   IconCoin,
   IconDownload,
@@ -22,6 +23,8 @@ import {
 } from "@tabler/icons-react";
 import { useCart } from "@/context/CartContext";
 import { fetchJsonCachedOptional } from "@/lib/client-cache";
+import { classifyRoute, hasInAppHistory } from "@/lib/app-shell";
+import { useScreenOverride } from "@/components/shell/screen-store";
 import { SITE, whatsappMessage } from "@/lib/site";
 
 const links = [
@@ -66,11 +69,26 @@ const drawerGroups = [
 
 export default function Nav() {
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [customerName, setCustomerName] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
   const { count: cartCount } = useCart();
+  const route = classifyRoute(pathname);
+  const override = useScreenOverride();
+  const pushed = route.kind === "pushed" || Boolean(override?.back);
+  const appTitle = override?.title ?? route.title;
+
+  /** AppBar back chevron: in-app history uses history.back(), deep links go to the parent screen. */
+  function handleBack() {
+    if (override?.onBack) {
+      override.onBack();
+      return;
+    }
+    if (hasInAppHistory()) router.back();
+    else router.replace(route.parent);
+  }
 
   useEffect(() => {
     let active = true;
@@ -129,12 +147,29 @@ export default function Nav() {
     <>
       <nav
         ref={navRef}
+        className={pushed ? "site-nav nav--pushed" : "site-nav"}
         style={{
           boxShadow: scrolled
             ? "0 1px 0 rgba(255,255,255,0.04), 0 4px 24px rgba(0,0,0,0.3)"
             : "none",
         }}
       >
+        {/* Phone pushed-screen AppBar (hidden on desktop via mobile.css) */}
+        {pushed && (
+          <div className="appbar-pushed">
+            <button
+              type="button"
+              className="appbar-back"
+              onClick={handleBack}
+              aria-label={`Back${appTitle ? ` (${appTitle})` : ""}`}
+              title="Back"
+            >
+              <IconArrowLeft size={22} stroke={1.9} aria-hidden />
+            </button>
+            <span className="appbar-title">{appTitle}</span>
+          </div>
+        )}
+
         <Link href="/" className="logo" onClick={() => setOpen(false)}>
           IGNITE <span>RV</span>
         </Link>
@@ -179,30 +214,34 @@ export default function Nav() {
 
         {/* Mobile app-bar actions (shown under 768px via mobile.css) */}
         <div className="nav-mobile-actions">
-          <Link
-            href="/cart"
-            className="nav-mobile-icon"
-            aria-label={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}`}
-          >
-            <IconShoppingCart size={21} stroke={1.8} aria-hidden />
-            {cartCount > 0 && (
-              <span className="nav-mobile-icon__badge">{cartCount}</span>
-            )}
-          </Link>
-          <button
-            type="button"
-            className="nav-toggle"
-            onClick={() => setOpen(true)}
-            aria-expanded={open}
-            aria-controls="nav-drawer"
-            aria-label="Open menu"
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <line x1="3" y1="7" x2="21" y2="7" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
-              <line x1="3" y1="12" x2="21" y2="12" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
-              <line x1="3" y1="17" x2="15" y2="17" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
-            </svg>
-          </button>
+          {route.cartAction && !override?.hideTabBar && (
+            <Link
+              href="/cart"
+              className="nav-mobile-icon"
+              aria-label={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}`}
+            >
+              <IconShoppingCart size={21} stroke={1.8} aria-hidden />
+              {cartCount > 0 && (
+                <span className="nav-mobile-icon__badge">{cartCount}</span>
+              )}
+            </Link>
+          )}
+          {!pushed && (
+            <button
+              type="button"
+              className="nav-toggle"
+              onClick={() => setOpen(true)}
+              aria-expanded={open}
+              aria-controls="nav-drawer"
+              aria-label="Open menu"
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <line x1="3" y1="7" x2="21" y2="7" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+                <line x1="3" y1="12" x2="21" y2="12" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+                <line x1="3" y1="17" x2="15" y2="17" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+              </svg>
+            </button>
+          )}
         </div>
       </nav>
 

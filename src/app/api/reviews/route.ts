@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { requireCustomer } from "@/lib/customer-auth";
 import { getReviews, upsertReview } from "@/lib/reviews-store";
 import { getCarById } from "@/lib/cars-store";
@@ -70,6 +71,10 @@ export async function POST(request: Request) {
       title: d.title || undefined,
       body: d.body,
     });
+    // Mechanic profiles server-render their reviews — refresh the cached page.
+    if (d.targetType === "mechanic") {
+      revalidatePath("/mechanics/[slug]", "page");
+    }
     return NextResponse.json({ review }, { status: 201 });
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Error";

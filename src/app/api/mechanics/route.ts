@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { getMechanics } from "@/lib/mechanics-store";
+import { getPublicMechanics } from "@/lib/mechanics-public";
 
 export const revalidate = 60;
 
 export async function GET() {
   try {
-    const mechanics = await getMechanics();
+    const mechanics = await getPublicMechanics();
     return NextResponse.json(mechanics);
   } catch {
     return NextResponse.json({ error: "Server error" }, { status: 500 });

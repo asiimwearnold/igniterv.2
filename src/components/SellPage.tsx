@@ -5,7 +5,9 @@ import { FormEvent, useState } from "react";
 import { equipmentCategoryLabels, type EquipmentCategory } from "@/lib/types";
 import { SITE, whatsappMessage } from "@/lib/site";
 import PageSidebarLayout from "./PageSidebarLayout";
+import SellFlowMobile from "./SellFlowMobile";
 import { useCustomer } from "@/hooks/useCustomer";
+import { useIsPhone } from "@/hooks/useIsPhone";
 
 type Kind = "car" | "equipment";
 
@@ -19,6 +21,8 @@ type SuccessState = { reference: string; name: string; kind: Kind };
 
 export default function SellPage() {
   const customer = useCustomer();
+  // Phones get the step-by-step app flow; desktop keeps this page as-is.
+  const isPhone = useIsPhone();
   const [kind, setKind] = useState<Kind>("car");
   const [carCategory, setCarCategory] = useState("suv");
   const [equipCategory, setEquipCategory] =
@@ -119,8 +123,20 @@ export default function SellPage() {
     setFormKey((k) => k + 1);
   }
 
+  if (isPhone) {
+    return (
+      <SellFlowMobile
+        customer={
+          customer
+            ? { name: customer.name, phone: customer.phone, email: customer.email }
+            : null
+        }
+      />
+    );
+  }
+
   return (
-    <div className="inner-page">
+    <div className="inner-page sell-page-desktop">
       <div className="inner-page__hero">
         <div className="inner-page__hero-inner">
           <div className="section-label">Sell on Ignite RV</div>

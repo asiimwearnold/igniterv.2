@@ -97,6 +97,7 @@ for (const p of [
     description: "Demo garage for testing the mechanic partner workflow.",
     services: ["Full service & oil change", "Diagnostics & inspection", "Brakes & suspension"],
     priceFrom: 60000, status: "approved", publishedId: "mech-prov-tstme1",
+    subscription: { plan: "direct", status: "active", currentPeriodEnd: new Date(Date.now() + 30 * 86400000).toISOString() },
     createdAt: now, updatedAt: now, reviewedAt: now,
   },
   {

@@ -5,6 +5,9 @@ import { FormEvent, useEffect, useState } from "react";
 import { useCart } from "@/context/CartContext";
 import { formatUGX } from "@/lib/pricing";
 import { fetchJsonCachedOptional } from "@/lib/client-cache";
+import { useIsPhone } from "@/hooks/useIsPhone";
+import ActionBar from "./shell/ActionBar";
+import FormField from "./shell/FormField";
 
 type Customer = { id: string; name: string; email: string; phone: string };
 type OrderResult = {
@@ -12,15 +15,26 @@ type OrderResult = {
   total: number;
   fulfilment: "pickup" | "delivery";
 };
+type PaymentInfo = {
+  id: string;
+  ref: string;
+  amount: number;
+  status: string;
+  method: string;
+  instructions?: string;
+  redirectUrl?: string;
+};
 
 export default function CheckoutView() {
   const { items, ready, subtotal, clear } = useCart();
+  const isPhone = useIsPhone();
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [checked, setChecked] = useState(false);
   const [fulfilment, setFulfilment] = useState<"pickup" | "delivery">("pickup");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [order, setOrder] = useState<OrderResult | null>(null);
+  const [payment, setPayment] = useState<PaymentInfo | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -73,6 +87,7 @@ export default function CheckoutView() {
       }
       const placed = json.order as OrderResult;
       setOrder(placed);
+      setPayment((json.payment as PaymentInfo | null) ?? null);
       clear();
     } catch {
       setError("Network error. Please try again.");
@@ -90,19 +105,51 @@ export default function CheckoutView() {
           <strong>{formatUGX(order.total)}</strong> ·{" "}
           {order.fulfilment === "delivery" ? "Delivery" : "Pick-up at Nakawa"}.
         </p>
-        <p>
-          Our team will call you to confirm stock, total and the{" "}
-          {order.fulfilment === "delivery" ? "delivery slot" : "pick-up time"}. You pay on
-          collection or delivery.
-        </p>
-        <div className="car-modal__cta-row" style={{ marginTop: "0.5rem" }}>
-          <Link href="/account" className="btn-primary car-modal__cta-btn">
-            View in your account
-          </Link>
-          <Link href="/equipment" className="car-modal__cta-btn car-modal__cta-btn--outline">
-            Keep shopping
-          </Link>
-        </div>
+        {payment && (
+          <p>
+            Payment reference <strong>{payment.ref}</strong> ·{" "}
+            <strong>{formatUGX(payment.amount)}</strong>
+          </p>
+        )}
+        {payment?.redirectUrl ? (
+          <>
+            <p>
+              Pay securely online now, or pay later from your account — your order is
+              reserved either way.
+            </p>
+            <div className="car-modal__cta-row" style={{ marginTop: "0.5rem" }}>
+              <a href={payment.redirectUrl} className="btn-primary car-modal__cta-btn">
+                Pay now · {formatUGX(payment.amount)}
+              </a>
+              <Link
+                href="/account?tab=orders"
+                className="car-modal__cta-btn car-modal__cta-btn--outline"
+              >
+                Pay later in your account
+              </Link>
+            </div>
+          </>
+        ) : (
+          <>
+            <p>
+              {payment?.instructions ??
+                `Our team will call you to confirm stock, total and the ${
+                  order.fulfilment === "delivery" ? "delivery slot" : "pick-up time"
+                }. You pay on collection or delivery.`}
+            </p>
+            <div className="car-modal__cta-row" style={{ marginTop: "0.5rem" }}>
+              <Link href="/account?tab=orders" className="btn-primary car-modal__cta-btn">
+                View in your account
+              </Link>
+              <Link
+                href="/equipment"
+                className="car-modal__cta-btn car-modal__cta-btn--outline"
+              >
+                Keep shopping
+              </Link>
+            </div>
+          </>
+        )}
       </div>
     );
   }
@@ -141,6 +188,100 @@ export default function CheckoutView() {
             Create account
           </Link>
         </div>
+      </div>
+    );
+  }
+
+  if (isPhone) {
+    return (
+      <div className="checkout-phone">
+        <div className="cart-summary">
+          <div className="booking-estimate">
+            {items.map((item) => (
+              <div key={item.id} className="booking-estimate__row">
+                <span>
+                  {item.name} × {item.quantity}
+                </span>
+                <strong>{formatUGX(item.priceValue * item.quantity)}</strong>
+              </div>
+            ))}
+            <div className="booking-estimate__total">
+              <span>Estimated total</span>
+              <span>{formatUGX(subtotal)}</span>
+            </div>
+          </div>
+          <Link href="/cart" className="btn-outline" style={{ width: "100%" }}>
+            Edit cart
+          </Link>
+        </div>
+
+        <form id="checkout-form" className="sell-form-card" onSubmit={handleSubmit}>
+          <h2 className="mech-form-title">Order details</h2>
+          <p className="sell-note" style={{ marginTop: 0, marginBottom: "1rem" }}>
+            Ordering as <strong>{customer.name}</strong> ({customer.email})
+          </p>
+          <div className="checkout-phone__fields">
+            <FormField id="checkout-phone" label="Phone number">
+              <input
+                id="checkout-phone"
+                type="tel"
+                name="phone"
+                defaultValue={customer.phone}
+                required
+                minLength={9}
+              />
+            </FormField>
+            <FormField id="checkout-fulfilment" label="Fulfilment">
+              <select
+                id="checkout-fulfilment"
+                value={fulfilment}
+                onChange={(e) => setFulfilment(e.target.value as "pickup" | "delivery")}
+              >
+                <option value="pickup">Pick up at Nakawa</option>
+                <option value="delivery">Deliver to my address</option>
+              </select>
+            </FormField>
+            {fulfilment === "delivery" && (
+              <FormField id="checkout-address" label="Delivery address">
+                <input
+                  id="checkout-address"
+                  name="deliveryAddress"
+                  placeholder="Area, street, landmark"
+                  required
+                  minLength={5}
+                />
+              </FormField>
+            )}
+            <FormField id="checkout-notes" label="Notes" optional>
+              <textarea
+                id="checkout-notes"
+                name="notes"
+                rows={2}
+                placeholder="Fitment notes, preferred time…"
+              />
+            </FormField>
+          </div>
+          {error && (
+            <p className="sell-form-error" role="alert">
+              {error}
+            </p>
+          )}
+          <p className="sell-note">
+            We confirm stock and the final total by phone before pick-up or delivery. Your
+            payment reference and next step appear as soon as the order is placed.
+          </p>
+        </form>
+
+        <ActionBar label="Checkout actions">
+          <button
+            type="submit"
+            form="checkout-form"
+            className="btn-primary"
+            disabled={submitting}
+          >
+            {submitting ? "Placing order…" : `Request order · ${formatUGX(subtotal)}`}
+          </button>
+        </ActionBar>
       </div>
     );
   }
@@ -200,8 +341,8 @@ export default function CheckoutView() {
           </button>
         </div>
         <p className="sell-note">
-          No payment is taken online. We confirm stock and final total by phone before
-          pick-up or delivery.
+          We confirm stock and the final total by phone before pick-up or delivery. Your
+          payment reference and next step appear as soon as the order is placed.
         </p>
       </form>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import PhoneContact from "./PhoneContact";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Order, OrderStatus } from "@/lib/types";
 import { orderFulfilmentLabels, orderStatusLabels } from "@/lib/types";
@@ -74,8 +75,8 @@ export default function OrdersPanel() {
       <div className="dashboard-page-title">
         <h2>Equipment Orders</h2>
         <p>
-          Order requests from customer accounts — confirm stock and fulfilment by phone (no
-          online payment yet)
+          Order requests from customer accounts — confirm stock and fulfilment, and track
+          payment status under Payments
         </p>
       </div>
 
@@ -143,7 +144,7 @@ export default function OrdersPanel() {
                   <td>
                     <strong>{order.customerName}</strong>
                     <div style={{ color: "#888", fontSize: "0.8rem" }}>
-                      <a href={`tel:${order.phone.replace(/\s/g, "")}`}>{order.phone}</a>
+                      <PhoneContact phone={order.phone} name={order.customerName} />
                     </div>
                   </td>
                   <td>
@@ -176,6 +177,11 @@ export default function OrdersPanel() {
                     <span className={`badge badge--${order.status}`}>
                       {orderStatusLabels[order.status]}
                     </span>
+                    {order.paymentStatus && (
+                      <div style={{ color: "#888", fontSize: "0.75rem", marginTop: "0.25rem" }}>
+                        Payment: {order.paymentStatus}
+                      </div>
+                    )}
                     <div style={{ marginTop: "0.4rem" }}>
                       {busy === order.id ? (
                         <span style={{ color: "#888", fontSize: "0.78rem" }}>Saving…</span>

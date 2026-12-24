@@ -81,3 +81,92 @@ export async function updateEquipmentImage(id: string, imageUrl: string) {
   if (!item) return null;
   return upsertEquipment({ ...item, imageUrl });
 }
+
+/**
+ * Serializes stock mutations so two concurrent orders can never oversell the
+ * same unit (read-check-write happens inside one queued task).
+ */
+let stockQueue: Promise<unknown> = Promise.resolve();
+
+/**
+ * Atomically validate + decrement stock for equipment order lines.
+ * Items without a numeric `stock` are treated as unlimited (legacy rows).
+ * When stock reaches 0 the item is marked unavailable (sold out).
+ */
+export async function reserveEquipmentStock(
+  lines: { listingId: string; quantity: number }[],
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const run = stockQueue.catch(() => undefined).then(async () => {
+    const data = await ensureEquipment();
+    const updates: { idx: number; stock: number; available: boolean }[] = [];
+
+    for (const line of lines) {
+      const idx = data.equipment.findIndex((e) => e.id === line.listingId);
+      if (idx === -1) continue; // not an equipment listing (cars live elsewhere)
+      const item = data.equipment[idx];
+      if (typeof item.stock !== "number") continue;
+      if (item.stock <= 0) {
+        return { ok: false as const, error: `${item.name} is out of stock.` };
+      }
+      if (item.stock < line.quantity) {
+        return {
+          ok: false as const,
+          error: `Only ${item.stock} × ${item.name} left in stock.`,
+        };
+      }
+      const next = item.stock - line.quantity;
+      updates.push({
+        idx,
+        stock: next,
+        available: next > 0 ? item.available !== false : false,
+      });
+    }
+
+    if (updates.length === 0) return { ok: true as const };
+    const stamp = new Date().toISOString();
+    for (const update of updates) {
+      data.equipment[update.idx] = {
+        ...data.equipment[update.idx],
+        stock: update.stock,
+        available: update.available,
+        updatedAt: stamp,
+      };
+    }
+    await writeEquipment(data);
+    return { ok: true as const };
+  });
+  stockQueue = run.catch(() => ({ ok: true as const }));
+  return run;
+}
+
+/**
+ * Put stock back when an order is cancelled. An item that sold out (stock 0,
+ * unavailable) becomes available again; a manually hidden item stays hidden.
+ */
+export async function restoreEquipmentStock(
+  lines: { listingId: string; quantity: number }[],
+): Promise<void> {
+  const run = stockQueue.catch(() => undefined).then(async () => {
+    const data = await ensureEquipment();
+    let changed = false;
+    const stamp = new Date().toISOString();
+    for (const line of lines) {
+      const idx = data.equipment.findIndex((e) => e.id === line.listingId);
+      if (idx === -1) continue;
+      const item = data.equipment[idx];
+      if (typeof item.stock !== "number") continue;
+      const wasSoldOut = item.stock <= 0;
+      data.equipment[idx] = {
+        ...item,
+        stock: item.stock + line.quantity,
+        available: wasSoldOut && item.available === false ? true : item.available,
+        updatedAt: stamp,
+      };
+      changed = true;
+    }
+    if (changed) await writeEquipment(data);
+    return { ok: true as const };
+  });
+  stockQueue = run.catch(() => ({ ok: true as const }));
+  await run;
+}

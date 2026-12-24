@@ -33,9 +33,16 @@ jobs:
         env:
           AUTH_SECRET: ci-build-secret
           NEXT_PUBLIC_APP_URL: http://localhost:3000
-      - name: Smoke — sidebar, compare flow, PWA + mobile app shell
+      - name: Smoke — sidebar
+        run: npm run smoke:sidebar
+      - name: Smoke — compare flow
+        run: npm run smoke:compare
+      - name: Smoke — PWA
+        run: npm run smoke:pwa
+      - name: Smoke — mobile app shell
+        run: npm run smoke:mobile
+      - name: Smoke — payments, reseller dashboard & payouts
         run: |
-          npm run smoke:sidebar
-          npm run smoke:compare
-          npm run smoke:pwa
-          npm run smoke:mobile
+          npm run smoke:payments
+          npm run smoke:reseller
+          npm run smoke:stock

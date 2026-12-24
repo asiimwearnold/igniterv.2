@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import {
+  AGENT_SESSION_MS,
   createSessionToken,
   getAgentIdFromToken,
   verifySessionToken,
@@ -10,7 +11,7 @@ import type { Agent } from "./types";
 const COOKIE_NAME = "igniterv_session";
 const MAX_AGE = 60 * 60 * 24 * 7;
 
-export { verifySessionToken, getAgentIdFromToken };
+export { verifySessionToken, getAgentIdFromToken, AGENT_SESSION_MS };
 
 export async function setSessionCookie(agentId: string) {
   const cookieStore = await cookies();
@@ -31,7 +32,7 @@ export async function clearSessionCookie() {
 export async function getSessionAgent(): Promise<Agent | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(COOKIE_NAME)?.value;
-  if (!(await verifySessionToken(token))) return null;
+  if (!(await verifySessionToken(token, AGENT_SESSION_MS))) return null;
   const agentId = getAgentIdFromToken(token);
   if (!agentId) return null;
   const agent = await getAgentById(agentId);

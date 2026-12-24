@@ -6,8 +6,10 @@ import "./marketplace.css";
 import "./mobile.css";
 import { CartProvider } from "@/context/CartContext";
 import { CompareProvider } from "@/context/CompareContext";
+import { CallProvider } from "@/components/call/CallProvider";
 import CompareBar from "@/components/CompareBar";
 import PwaManager from "@/components/PwaManager";
+import ShellRuntime from "@/components/ShellRuntime";
 
 // Self-hosted fonts (latin subsets): builds and page loads no longer depend on
 // fetching Google Fonts — the build failed repeatedly when that request flaked.
@@ -30,6 +32,7 @@ const dmSans = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   title: "Ignite RV — Buy, Rent & Sell Cars, Parts & Accessories | Kampala",
   description:
     "Kampala's car marketplace. Buy or rent cars, shop parts and accessories by make, model and year, sell your car free, and join the driving school at Ignite RV.",
@@ -73,16 +76,27 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    // Font variables live on <html>: globals.css defines --font-bebas/--font-dm
+    // on :root and resolves them there, so they must be in scope on <html>
+    // itself. suppressHydrationWarning covers the pre-paint `is-standalone`
+    // class the bootstrap script adds before React hydrates.
+    <html
+      lang="en"
+      className={`${bebasNeue.variable} ${dmSans.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: standaloneBootstrap }} />
       </head>
-      <body className={`${bebasNeue.variable} ${dmSans.variable}`}>
+      <body>
         <CartProvider>
           <CompareProvider>
-            {children}
-            <CompareBar />
-            <PwaManager />
+            <CallProvider>
+              {children}
+              <CompareBar />
+              <PwaManager />
+              <ShellRuntime />
+            </CallProvider>
           </CompareProvider>
         </CartProvider>
       </body>

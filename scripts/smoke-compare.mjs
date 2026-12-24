@@ -10,7 +10,7 @@
  *   CHROME_PATH=/path/to/chrome node scripts/smoke-compare.mjs
  */
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, rmSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const BASE = process.env.SMOKE_BASE ?? "http://127.0.0.1:3011";
@@ -41,12 +41,21 @@ function check(name, ok, detail = "") {
   if (!ok) failed += 1;
 }
 
+// Always start from a clean profile: on Windows the previous run's profile
+// can stay locked, and stale compare state would make the clicks toggle off.
+const PROFILE = `${process.cwd()}\\tmp-chrome-compare-profile`;
+try {
+  rmSync(PROFILE, { recursive: true, force: true });
+} catch {
+  /* best-effort */
+}
+
 const chrome = spawn(
   CHROME,
   [
     "--headless=new", "--disable-gpu", "--no-sandbox",
     `--remote-debugging-port=${PORT}`,
-    `--user-data-dir=${process.cwd()}\\tmp-chrome-compare-profile`,
+    `--user-data-dir=${PROFILE}`,
     "--window-size=1400,1000", "about:blank",
   ],
   { stdio: "ignore" },
@@ -173,7 +182,9 @@ try {
   await waitFor(".mp-card");
   await sleep(2500);
   await evaluate(`try { localStorage.removeItem("igniterv_compare_v1"); } catch {}`);
-  const sel = '.mp-card .mp-tool-btn[aria-label*="compare" i]';
+  // Visible results grid only — the phone category shelves are also in the DOM
+  // (hidden on desktop) and hold duplicate cards for the same listings.
+  const sel = '.mp-grid .mp-card .mp-tool-btn[aria-label*="compare" i]';
   await evaluate(`document.querySelectorAll(${JSON.stringify(sel)})[0].click()`);
   await sleep(700);
   await evaluate(`document.querySelectorAll(${JSON.stringify(sel)})[1].click()`);

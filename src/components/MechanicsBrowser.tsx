@@ -1,12 +1,14 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import type { Mechanic } from "@/lib/types";
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { PublicMechanic } from "@/lib/mechanics-public";
 import { mechanicServiceTypes } from "@/lib/types";
 import { formatUGX } from "@/lib/pricing";
-import { SITE } from "@/lib/site";
+import { mechanicHref } from "@/lib/slug";
+import { initials } from "@/lib/mechanic-display";
 import { fetchJsonCached } from "@/lib/client-cache";
-import { useCustomer } from "@/hooks/useCustomer";
+import BookingWizard from "./mechanic/BookingWizard";
 import SidebarExplore from "./SidebarExplore";
 
 const PRICE_BANDS = [
@@ -25,41 +27,16 @@ const RATING_OPTIONS = [
 
 type SortKey = "featured" | "rating" | "price-asc" | "price-desc" | "jobs";
 
-const TIME_SLOTS = [
-  "8am – 10am",
-  "10am – 12pm",
-  "12pm – 2pm",
-  "2pm – 4pm",
-  "4pm – 6pm",
-];
-
-type BookingSuccess = {
-  reference: string;
-  serviceType: string;
-  preferredDate: string;
-  preferredTime: string;
-  mechanicName?: string;
-};
-
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
-}
-
 export default function MechanicsBrowser({
   initialMechanics,
   department = "mechanics",
 }: {
   /** Server-rendered mechanics so the directory paints immediately. */
-  initialMechanics?: Mechanic[];
+  initialMechanics?: PublicMechanic[];
   /** Active department key for the sidebar "Explore" links. */
   department?: string;
 }) {
-  const customer = useCustomer();
-  const [mechanics, setMechanics] = useState<Mechanic[]>(initialMechanics ?? []);
+  const [mechanics, setMechanics] = useState<PublicMechanic[]>(initialMechanics ?? []);
   const [loading, setLoading] = useState(!initialMechanics);
   const [services, setServices] = useState<string[]>([]);
   const [locations, setLocations] = useState<string[]>([]);
@@ -71,16 +48,13 @@ export default function MechanicsBrowser({
   const [search, setSearch] = useState("");
   const [selectedMechanic, setSelectedMechanic] = useState("");
   const [serviceType, setServiceType] = useState<string>(mechanicServiceTypes[0]);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState<BookingSuccess | null>(null);
+  const [bookingResetToken, setBookingResetToken] = useState(0);
   const bookingRef = useRef<HTMLDivElement>(null);
-  const today = new Date().toISOString().slice(0, 10);
 
   useEffect(() => {
     if (initialMechanics) return;
     let active = true;
-    fetchJsonCached<Mechanic[]>("/api/mechanics", 120000)
+    fetchJsonCached<PublicMechanic[]>("/api/mechanics", 120000)
       .then((data) => {
         if (active) setMechanics(Array.isArray(data) ? data : []);
       })
@@ -208,58 +182,12 @@ export default function MechanicsBrowser({
     setSort("featured");
   }
 
-  function bookWith(mechanic: Mechanic) {
+  function bookWith(mechanic: PublicMechanic) {
     setSelectedMechanic(mechanic.id);
     const preferred = services.find((s) => mechanic.services.includes(s));
     setServiceType(preferred ?? mechanic.services[0] ?? serviceType);
-    setSuccess(null);
+    setBookingResetToken((n) => n + 1);
     bookingRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError("");
-    const data = new FormData(e.currentTarget);
-    setSubmitting(true);
-    try {
-      const res = await fetch("/api/mechanics/bookings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mechanicId: selectedMechanic || undefined,
-          customerName: String(data.get("name") || ""),
-          phone: String(data.get("phone") || ""),
-          email: String(data.get("email") || "") || undefined,
-          vehicle: String(data.get("vehicle") || ""),
-          serviceType,
-          preferredDate: String(data.get("preferredDate") || ""),
-          preferredTime: String(data.get("preferredTime") || TIME_SLOTS[0]),
-          serviceLocation: String(data.get("serviceLocation") || "drop_off"),
-          notes: String(data.get("notes") || "") || undefined,
-        }),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setError(
-          typeof json.error === "string"
-            ? json.error
-            : "Booking failed. Please try again.",
-        );
-        return;
-      }
-      const b = json.booking;
-      setSuccess({
-        reference: String(b.id).slice(0, 8).toUpperCase(),
-        serviceType: b.serviceType,
-        preferredDate: b.preferredDate,
-        preferredTime: b.preferredTime,
-        mechanicName: b.mechanicName,
-      });
-    } catch {
-      setError("Network error. Please try again.");
-    } finally {
-      setSubmitting(false);
-    }
   }
 
   return (
@@ -460,139 +388,19 @@ export default function MechanicsBrowser({
 
       {/* Booking */}
       <div className="mech-booking" id="book" ref={bookingRef}>
-        {success ? (
-          <div className="sell-success">
-            <h3>Mechanic booked ✓</h3>
-            <p>
-              Your <strong>{success.serviceType}</strong> is requested for{" "}
-              <strong>{success.preferredDate}</strong> ({success.preferredTime})
-              {success.mechanicName ? (
-                <>
-                  {" "}with <strong>{success.mechanicName}</strong>
-                </>
-              ) : null}
-              . We&apos;ll confirm the slot and price by phone within 2 hours.
-            </p>
-            <div className="booking-success__ref">
-              Reference: {success.reference}
-            </div>
-            <div className="car-modal__cta-row" style={{ marginTop: "1rem" }}>
-              <button
-                type="button"
-                className="btn-primary car-modal__cta-btn"
-                onClick={() => setSuccess(null)}
-              >
-                Book another service
-              </button>
-              <a
-                href={`tel:${SITE.phoneTel}`}
-                className="car-modal__cta-btn car-modal__cta-btn--outline"
-              >
-                Call {SITE.phoneDisplay}
-              </a>
-            </div>
-          </div>
-        ) : (
-          <>
-            <div className="mech-block__head">
-              <h2>Book a mechanic</h2>
-              <p>
-                Tell us what you drive and when works — we confirm the slot and
-                price before any work starts.
-              </p>
-            </div>
-            <form className="sell-form-card" key={customer?.id ?? "guest"} onSubmit={handleSubmit}>
-              <div className="sell-form-grid">
-                <label className="sell-field">
-                  <span>Your name</span>
-                  <input name="name" placeholder="Full name" defaultValue={customer?.name ?? ""} required minLength={2} />
-                </label>
-                <label className="sell-field">
-                  <span>Phone number</span>
-                  <input type="tel" name="phone" placeholder="+256 7XX XXX XXX" defaultValue={customer?.phone ?? ""} required minLength={9} />
-                </label>
-                <label className="sell-field">
-                  <span>Vehicle</span>
-                  <input name="vehicle" placeholder="e.g. Toyota RAV4 · UBA 123A" required minLength={3} />
-                </label>
-                <label className="sell-field">
-                  <span>Email (optional)</span>
-                  <input type="email" name="email" placeholder="you@example.com" defaultValue={customer?.email ?? ""} />
-                </label>
-                <label className="sell-field">
-                  <span>Service needed</span>
-                  <select value={serviceType} onChange={(e) => setServiceType(e.target.value)}>
-                    {mechanicServiceTypes.map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="sell-field">
-                  <span>Mechanic</span>
-                  <select
-                    value={selectedMechanic}
-                    onChange={(e) => setSelectedMechanic(e.target.value)}
-                  >
-                    <option value="">Any available mechanic</option>
-                    {mechanics
-                      .filter((m) => m.available !== false)
-                      .map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {m.name} — {m.garage} (from {formatUGX(m.priceFrom)})
-                        </option>
-                      ))}
-                  </select>
-                </label>
-                <label className="sell-field">
-                  <span>Preferred date</span>
-                  <input type="date" name="preferredDate" min={today} defaultValue={today} required />
-                </label>
-                <label className="sell-field">
-                  <span>Preferred time</span>
-                  <select name="preferredTime" defaultValue={TIME_SLOTS[0]}>
-                    {TIME_SLOTS.map((slot) => (
-                      <option key={slot} value={slot}>
-                        {slot}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="sell-field">
-                  <span>Where?</span>
-                  <select name="serviceLocation" defaultValue="drop_off">
-                    <option value="drop_off">Drop off at the garage</option>
-                    <option value="pickup">Pick up from my location</option>
-                  </select>
-                </label>
-                <label className="sell-field sell-field--full">
-                  <span>Notes (optional)</span>
-                  <textarea
-                    name="notes"
-                    rows={2}
-                    placeholder="Symptoms, sounds, warning lights, preferred garage…"
-                  />
-                </label>
-              </div>
-              {error && (
-                <p className="sell-form-error" role="alert">
-                  {error}
-                </p>
-              )}
-              <div className="sell-form-actions">
-                <button type="submit" className="btn-primary" disabled={submitting}>
-                  {submitting ? "Booking…" : "Request booking ↗"}
-                </button>
-              </div>
-              <p className="sell-note">
-                No payment now — you pay the garage after the service. &ldquo;From&rdquo;
-                prices are estimates; the mechanic confirms the final quote before
-                starting.
-              </p>
-            </form>
-          </>
-        )}
+        <div className="mech-block__head">
+          <h2>Book a mechanic</h2>
+          <p>
+            Pick a mechanic and service, tell us what you drive and when works —
+            the garage confirms the price and time before any work starts.
+          </p>
+        </div>
+        <BookingWizard
+          key={bookingResetToken}
+          mechanics={mechanics}
+          initialMechanicId={selectedMechanic}
+          initialServiceType={serviceType}
+        />
       </div>
 
       {/* How it works */}
@@ -631,10 +439,11 @@ function MechanicCard({
   mechanic,
   onBook,
 }: {
-  mechanic: Mechanic;
+  mechanic: PublicMechanic;
   onBook: () => void;
 }) {
   const available = mechanic.available !== false;
+  const profileHref = mechanicHref(mechanic.name, mechanic.id);
   return (
     <article className={`mech-card${available ? "" : " mech-card--unavailable"}`}>
       <div className="mech-card__head">
@@ -642,7 +451,9 @@ function MechanicCard({
           {initials(mechanic.name)}
         </div>
         <div className="mech-card__id">
-          <h3 className="mech-name">{mechanic.name}</h3>
+          <h3 className="mech-name">
+            <Link href={profileHref}>{mechanic.name}</Link>
+          </h3>
           <p className="mech-garage">{mechanic.garage}</p>
         </div>
         {mechanic.featured && (
@@ -679,14 +490,19 @@ function MechanicCard({
           <span className="mech-price-label">From</span>
           <strong className="mech-price">{formatUGX(mechanic.priceFrom)}</strong>
         </div>
-        <button
-          type="button"
-          className="btn-primary mech-book-btn"
-          onClick={onBook}
-          disabled={!available}
-        >
-          {available ? "Book service" : "Unavailable"}
-        </button>
+        <div className="mech-card__actions">
+          <Link href={profileHref} className="btn-outline mech-profile-btn">
+            View profile
+          </Link>
+          <button
+            type="button"
+            className="btn-primary mech-book-btn"
+            onClick={onBook}
+            disabled={!available}
+          >
+            {available ? "Book service" : "Unavailable"}
+          </button>
+        </div>
       </div>
     </article>
   );

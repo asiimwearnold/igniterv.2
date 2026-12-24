@@ -1,9 +1,39 @@
 /* Ignite RV service worker — hand-written, no build step.
    Bump VERSION to purge old caches after a deploy. */
-const VERSION = "v4";
+const VERSION = "v5";
 const PAGE_CACHE = `ignite-pages-${VERSION}`;
 const STATIC_CACHE = `ignite-static-${VERSION}`;
 const IMG_CACHE = `ignite-img-${VERSION}`;
+
+/* Auth-sensitive or per-customer pages: never written to PAGE_CACHE. A
+   navigation to one of them always goes to the network; offline it falls back
+   to the self-contained offline screen (never a stale snapshot, and never the
+   browser's own error page). */
+const PRIVATE_PATHS = [
+  "/dashboard",
+  "/partner",
+  "/account",
+  "/garage",
+  "/cart",
+  "/checkout",
+  "/login",
+  "/register",
+];
+
+function isPrivatePath(pathname) {
+  return PRIVATE_PATHS.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
+/* Logging out must drop every cached page so the next person on this device
+   cannot see the previous customer's screens. The POST itself still goes to
+   the network untouched. */
+const LOGOUT_PATHS = [
+  "/api/auth/customer/logout",
+  "/api/auth/logout",
+  "/api/partner/logout",
+];
 
 const PRECACHE_PAGES = [
   "/",
@@ -126,18 +156,31 @@ async function cachedPage(request, url) {
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-  if (request.method !== "GET") return;
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
   const path = url.pathname;
 
-  // Never cache APIs, auth-sensitive or dashboard/admin routes.
+  // Logout: let the POST through untouched, then purge cached pages.
+  if (request.method === "POST" && LOGOUT_PATHS.includes(path)) {
+    event.respondWith(
+      (async () => {
+        try {
+          return await fetch(request);
+        } finally {
+          await caches.delete(PAGE_CACHE).catch(() => false);
+        }
+      })(),
+    );
+    return;
+  }
+
+  if (request.method !== "GET") return;
+
+  // Never intercept APIs, HMR or well-known endpoints.
   if (
     path.startsWith("/api/") ||
-    path.startsWith("/dashboard") ||
-    path.startsWith("/partner") ||
     path.startsWith("/_next/webpack-hmr") ||
     path.startsWith("/.well-known/")
   ) {
@@ -145,15 +188,17 @@ self.addEventListener("fetch", (event) => {
   }
 
   // 1. Page navigations: network-first; offline → same cached page (query
-  //    ignored), otherwise the self-contained offline screen.
+  //    ignored), otherwise the self-contained offline screen. Private paths
+  //    are never cached and never served from the cache.
   if (request.mode === "navigate") {
+    const isPrivate = isPrivatePath(path);
     event.respondWith(
       (async () => {
         try {
           // A navigation request's own redirect mode is "manual", which makes
           // fetch(request) fail on a 30x. Follow the redirect explicitly so
           // server redirects still work through the worker (phones: / →
-          // /marketplace from middleware).
+          // /marketplace from proxy.ts).
           const fresh = await fetch(request.url, {
             credentials: "same-origin",
             redirect: "follow",
@@ -167,17 +212,19 @@ self.addEventListener("fetch", (event) => {
             // redirected responses cannot be cached anyway.
             return Response.redirect(fresh.url, 302);
           }
-          if (fresh && fresh.ok) {
+          if (fresh && fresh.ok && !isPrivate) {
             const cache = await caches.open(PAGE_CACHE);
             cache.put(request, fresh.clone()).catch(() => {});
           }
           return fresh;
         } catch {
-          try {
-            const cached = await cachedPage(request, url);
-            if (cached) return cached;
-          } catch {
-            /* cache unavailable — fall through to the offline screen */
+          if (!isPrivate) {
+            try {
+              const cached = await cachedPage(request, url);
+              if (cached) return cached;
+            } catch {
+              /* cache unavailable — fall through to the offline screen */
+            }
           }
           return offlineHtmlResponse();
         }

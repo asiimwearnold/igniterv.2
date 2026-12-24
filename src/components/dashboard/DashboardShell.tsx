@@ -6,6 +6,7 @@ import { useState } from "react";
 import { AgentProvider, useAgent } from "@/context/AgentContext";
 import type { AgentRole } from "@/lib/types";
 import NotificationBell from "./NotificationBell";
+import DashboardPhoneTables from "./DashboardPhoneTables";
 
 type NavItem = { href: string; label: string; icon: string; roles: AgentRole[] };
 
@@ -17,6 +18,8 @@ const nav: NavItem[] = [
   { href: "/dashboard", label: "Leads", icon: "📋", roles: SALES_ROLES },
   { href: "/dashboard/bookings", label: "Bookings", icon: "📅", roles: OPS_ROLES },
   { href: "/dashboard/orders", label: "Orders", icon: "📦", roles: OPS_ROLES },
+  { href: "/dashboard/payments", label: "Payments", icon: "💳", roles: OPS_ROLES },
+  { href: "/dashboard/payouts", label: "Payouts", icon: "🏦", roles: OPS_ROLES },
   { href: "/dashboard/cars", label: "Inventory", icon: "🚗", roles: ALL_ROLES },
   { href: "/dashboard/equipment", label: "Equipment", icon: "🧰", roles: ALL_ROLES },
   { href: "/dashboard/mechanics", label: "Mechanics", icon: "🔧", roles: OPS_ROLES },
@@ -86,6 +89,9 @@ function DashboardShellContent({
 
   return (
     <div className="dashboard-shell">
+      {/* Phones: turn data tables into stacked cards (labels from headers) */}
+      <DashboardPhoneTables />
+
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div

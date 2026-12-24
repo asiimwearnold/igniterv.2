@@ -18,6 +18,7 @@ export default function EquipmentPanel() {
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
   const [msgType, setMsgType] = useState<"ok" | "err">("ok");
+  const [query, setQuery] = useState("");
 
   const load = useCallback(async () => {
     const res = await fetch("/api/dashboard/equipment");
@@ -447,8 +448,26 @@ export default function EquipmentPanel() {
         </div>
       )}
 
+      <div className="dashboard-search">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search parts by name, fitment, brand…"
+          aria-label="Search equipment"
+        />
+      </div>
+
       <div className="cars-admin-grid">
-        {items.map((item) => (
+        {items
+          .filter((item) => {
+            const q = query.trim().toLowerCase();
+            return (
+              !q ||
+              `${item.name} ${item.subtitle} ${item.brand ?? ""}`.toLowerCase().includes(q)
+            );
+          })
+          .map((item) => (
           <article key={item.id} className="cars-admin-card">
             <div className="cars-admin-card__img">
               <Image
