@@ -412,9 +412,9 @@ export default function ListingDetail({ listing }: { listing: ListingDetailData 
               <PhonePriceCard listing={listing} rates={rateTiles} />
 
               {facts.length > 0 && (
-                <ul className="ld-specs" aria-label="Key specs">
+                <ul className="listing-facts" aria-label="Key specs">
                   {facts.map((fact) => (
-                    <li key={fact.label} className="ld-spec">
+                    <li key={fact.label} className="listing-fact">
                       <fact.icon size={16} stroke={1.8} aria-hidden />
                       <span>{fact.label}</span>
                       <strong>{fact.value}</strong>

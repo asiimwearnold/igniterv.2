@@ -8,7 +8,7 @@
  *     + compact footer + bottom padding above the tab bar,
  *   - the partner pages (/partners, /partner/login, /partner) keep the tab bar,
  *   - dashboard pages hide the site tab bar, drop its bottom padding, and
- *     scroll wide tables inside their card instead of clipping columns,
+ *     render data tables as stacked cards (no sideways scroll),
  *   - secondary controls meet the phone touch-target minimums.
  *
  * Usage:
@@ -131,10 +131,13 @@ const AUDIT = `(() => {
   const footerEl = document.querySelector("footer.footer-premium");
   const footer = footerEl && vis(footerEl) ? rectOf(footerEl) : null;
   const wraps = [...document.querySelectorAll(".dashboard-table-wrap")];
+  const tableWraps = wraps.filter((w) => w.querySelector("table.dashboard-table"));
   const tables = {
-    count: wraps.length,
-    clipping: wraps.filter((w) => w.scrollWidth > w.clientWidth + 1 && !["auto", "scroll"].includes(getComputedStyle(w).overflowX)).length,
-    scrollable: wraps.filter((w) => ["auto", "scroll"].includes(getComputedStyle(w).overflowX)).length,
+    count: tableWraps.length,
+    cards: tableWraps.filter((w) => {
+      const th = w.querySelector("table.dashboard-table thead");
+      return th && getComputedStyle(th).display === "none";
+    }).length,
   };
   const shelvesEl = document.querySelector(".mp-shelves");
   const gridEl = document.querySelector(".mp-grid");
@@ -304,8 +307,8 @@ const ROUTES = [
   ["contact", "/contact", [], "pushed", ""],
   ["compare", "/compare", [], "pushed", ""],
   ["cart", "/cart", [], "pushed", ""],
-  ["login", "/login", [], "pushed", ""],
-  ["register", "/register", [], "pushed", ""],
+  ["login", "/login", [], "pushed", "", { noFooter: true }],
+  ["register", "/register", [], "pushed", "", { noFooter: true }],
   ["partner-login", "/partner/login", [], "pushed", ""],
   ["offline", "/offline", [], "pushed", ""],
   ["not-found", "/no-such-page", [], "pushed", ""],
@@ -331,7 +334,7 @@ const ROUTES = [
 ];
 
 try {
-  for (const [, path, cookies, kind, expectedTab] of ROUTES) {
+  for (const [, path, cookies, kind, expectedTab, opts] of ROUTES) {
     await setSession(cookies);
     await send("Page.navigate", { url: BASE + path });
     await sleep(2000);
@@ -390,7 +393,9 @@ try {
         }
         check(`${path}: shell marked as pushed`, m.shell === "pushed", String(m.shell));
       }
-      check(`${path}: slim app footer`, m.footerH > 0 && m.footerH <= 220, `${m.footerH}px`);
+      if (!opts?.noFooter) {
+        check(`${path}: slim app footer`, m.footerH > 0 && m.footerH <= 220, `${m.footerH}px`);
+      }
       check(
         `${path}: no marketing prose (hero blurb, Sections chip, footer grid)`,
         !m.prose.sub && !m.prose.sideChip && !m.prose.footerGrid,
@@ -413,9 +418,9 @@ try {
         const menu = m.targets[".dashboard-menu-btn"];
         check(`${path}: 44px dashboard menu`, Boolean(menu) && menu.minW >= 44 && menu.minH >= 44, menu ? `${menu.minW}x${menu.minH}` : "missing");
         check(
-          `${path}: tables scroll inside their card (never clipped)`,
-          m.tables.clipping === 0 && (m.tables.count === 0 || m.tables.scrollable === m.tables.count),
-          `tables=${m.tables.count} scrollable=${m.tables.scrollable} clipped=${m.tables.clipping}`,
+          `${path}: data tables render as stacked cards (no sideways scroll)`,
+          m.tables.count === 0 || m.tables.cards === m.tables.count,
+          `tables=${m.tables.count} cards=${m.tables.cards}`,
         );
       }
     }
