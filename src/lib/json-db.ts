@@ -41,11 +41,6 @@ function logBackendOnce(): void {
   console.log(`[json-db] backend: ${isPgConfigured() ? "postgres" : "filesystem"}`);
 }
 
-/** Fail fast with an actionable message instead of a raw fs ENOENT on Lambda. */
-function assertWritableBackend(): void {
-  if (isServerless() && !isPgConfigured()) throw new Error(READONLY_FS_ERROR);
-}
-
 /** Per-file write queue keyed by filename so filesystem mutations serialize in-process. */
 const queues = new Map<string, Promise<unknown>>();
 
@@ -54,18 +49,22 @@ export function dataPath(name: string) {
 }
 
 async function writeAtomic(name: string, value: unknown) {
-  try {
-    await fs.mkdir(DATA_DIR, { recursive: true });
-  } catch (err) {
-    if (isServerless() && !isPgConfigured()) throw new Error(READONLY_FS_ERROR);
-    throw err;
-  }
   const target = dataPath(name);
   const tmp = `${target}.${process.pid}.${Date.now()}.${Math.random()
     .toString(36)
     .slice(2)}.tmp`;
-  await fs.writeFile(tmp, JSON.stringify(value, null, 2));
-  await fs.rename(tmp, target);
+  try {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    await fs.writeFile(tmp, JSON.stringify(value, null, 2));
+    await fs.rename(tmp, target);
+  } catch (err) {
+    // On a read-only serverless FS (Lambda / Vercel) this is the only place a
+    // filesystem backend can fail; surface an actionable error instead of a
+    // raw ENOENT/EROFS. During `next build` the FS is writable, so prerendering
+    // succeeds with the fallback data and the build is never blocked.
+    if (isServerless() && !isPgConfigured()) throw new Error(READONLY_FS_ERROR);
+    throw err;
+  }
 }
 
 async function readFs<T>(name: string, fallback: () => T): Promise<T> {
@@ -85,7 +84,6 @@ export async function readJson<T>(name: string, fallback: () => T): Promise<T> {
     const { readDocument } = await import("../db/pg-store");
     return readDocument<T>(name, fallback);
   }
-  assertWritableBackend();
   return readFs<T>(name, fallback);
 }
 
@@ -96,7 +94,6 @@ export async function writeJson<T>(name: string, value: T): Promise<void> {
     await writeDocument(name, value);
     return;
   }
-  assertWritableBackend();
   await writeAtomic(name, value);
 }
 
@@ -120,7 +117,6 @@ export function updateJson<T>(
   const next = previous
     .catch(() => undefined)
     .then(async () => {
-      assertWritableBackend();
       const data = await readFs<T>(name, fallback);
       const updated = await mutate(data);
       await writeAtomic(name, updated);
