@@ -2,6 +2,8 @@
 
 import PhoneContact from "./PhoneContact";
 import { useCallback, useEffect, useState } from "react";
+import { IconPhone } from "@tabler/icons-react";
+import { useCall } from "@/components/call/CallProvider";
 import type { Submission, SubmissionStatus } from "@/lib/types";
 import { roleLabels, submissionTypeLabels } from "@/lib/types";
 import { useAgent } from "@/context/AgentContext";
@@ -23,6 +25,7 @@ type ViewFilter = "all" | "students" | "sales" | "fleet" | "new";
 type EnrichedSubmission = Submission & {
   account?: {
     name?: string;
+    customerId?: string;
     purposes?: string[];
     providerKind?: string;
     providerStatus?: string;
@@ -113,6 +116,7 @@ export default function LeadsPanel() {
 
   const isAdmin = agent?.role === "admin";
   const myId = agent?.id ?? "";
+  const { phase, callClient } = useCall();
 
   const load = useCallback(async () => {
     const [statsRes, subsRes] = await Promise.all([
@@ -314,6 +318,22 @@ export default function LeadsPanel() {
                   </td>
                   <td>
                     <div className="lead-manage">
+                      {s.account?.customerId && (
+                        <button
+                          type="button"
+                          className="btn-outline"
+                          disabled={phase.kind !== "idle"}
+                          onClick={() => callClient(s.account!.customerId!)}
+                          style={{
+                            gap: "0.3rem",
+                            fontSize: "0.78rem",
+                            padding: "0.35rem 0.7rem",
+                            opacity: phase.kind === "idle" ? 1 : 0.5,
+                          }}
+                        >
+                          <IconPhone size={14} aria-hidden /> Call
+                        </button>
+                      )}
                       {isAdmin &&
                         (assigning === s.id ? (
                           <span style={{ color: "#888", fontSize: "0.8rem" }}>Saving…</span>
