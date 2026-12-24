@@ -120,11 +120,17 @@ export function patchCallSession(
   return next;
 }
 
-/** First ringing call where `party` is the callee. */
-export function incomingFor(party: CallParty): CallSession | null {
+/** First ringing call where `party` is the callee (matched by role + id). */
+export function incomingFor(party: Pick<CallParty, "role" | "id">): CallSession | null {
   prune();
   for (const s of sessions.values()) {
-    if (s.status === "ringing" && sameParty(s.callee, party)) return s;
+    if (
+      s.status === "ringing" &&
+      s.callee.role === party.role &&
+      s.callee.id === party.id
+    ) {
+      return s;
+    }
   }
   return null;
 }

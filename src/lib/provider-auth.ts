@@ -26,11 +26,16 @@ export async function clearProviderSessionCookie() {
   cookieStore.delete(PROVIDER_COOKIE);
 }
 
-export async function getSessionProvider(): Promise<SafeProvider | null> {
+/** Resolve the signed-in provider id from the session cookie (no DB read). */
+export async function getProviderSessionId(): Promise<string | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(PROVIDER_COOKIE)?.value;
   if (!(await verifySessionToken(token, PROVIDER_SESSION_MS))) return null;
-  const id = getProviderIdFromToken(token);
+  return getProviderIdFromToken(token);
+}
+
+export async function getSessionProvider(): Promise<SafeProvider | null> {
+  const id = await getProviderSessionId();
   if (!id) return null;
   const provider = await getProviderById(id);
   return provider ? toSafeProvider(provider) : null;
