@@ -153,7 +153,8 @@ const chrome = spawn(
   CHROME,
   [
     "--headless=new", "--disable-gpu", "--no-sandbox", "--no-first-run",
-    "--no-default-browser-check", `--remote-debugging-port=${PORT}`,
+    "--no-default-browser-check", "--remote-allow-origins=*", "--disable-dev-shm-usage",
+    "--remote-debugging-address=127.0.0.1", `--remote-debugging-port=${PORT}`,
     `--user-data-dir=${process.cwd()}\\${PROFILE}`, "--window-size=1280,900", "about:blank",
   ],
   { stdio: "ignore" },
@@ -165,7 +166,7 @@ for (let i = 0; i < 60 && !target; i++) {
   try {
     const res = await fetch(`http://127.0.0.1:${PORT}/json/list`);
     const list = await res.json();
-    target = list.find((t) => t.type === "page");
+    target = list.find((t) => t.type === "page" || t.type === "tab");
   } catch {}
 }
 if (!target) {
