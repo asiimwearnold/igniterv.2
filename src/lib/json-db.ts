@@ -11,7 +11,40 @@ import path from "path";
  *   serialize across instances via `SELECT … FOR UPDATE`.
  */
 const DATA_DIR = process.env.DATA_DIR ?? path.join(process.cwd(), "data");
-const USE_PG = Boolean(process.env.DATABASE_URL);
+
+/**
+ * Backend is resolved at call time (not module load) so a runtime DATABASE_URL
+ * can never be missed, and a build-time inlining can't pin a stale choice.
+ */
+function isPgConfigured(): boolean {
+  return Boolean(process.env.DATABASE_URL);
+}
+
+/** Running on a read-only-filesystem serverless host (Vercel / AWS Lambda)? */
+function isServerless(): boolean {
+  return Boolean(
+    process.env.VERCEL ||
+      process.env.AWS_LAMBDA_FUNCTION_NAME ||
+      process.env.AWS_EXECUTION_ENV,
+  );
+}
+
+const READONLY_FS_ERROR =
+  "Persistence is not configured: DATABASE_URL is missing, so the app fell back " +
+  "to the filesystem, which is read-only on this host. Set DATABASE_URL to the " +
+  "Postgres pooler connection string in the hosting environment and redeploy.";
+
+let loggedBackend = false;
+function logBackendOnce(): void {
+  if (loggedBackend) return;
+  loggedBackend = true;
+  console.log(`[json-db] backend: ${isPgConfigured() ? "postgres" : "filesystem"}`);
+}
+
+/** Fail fast with an actionable message instead of a raw fs ENOENT on Lambda. */
+function assertWritableBackend(): void {
+  if (isServerless() && !isPgConfigured()) throw new Error(READONLY_FS_ERROR);
+}
 
 /** Per-file write queue keyed by filename so filesystem mutations serialize in-process. */
 const queues = new Map<string, Promise<unknown>>();
@@ -21,7 +54,12 @@ export function dataPath(name: string) {
 }
 
 async function writeAtomic(name: string, value: unknown) {
-  await fs.mkdir(DATA_DIR, { recursive: true });
+  try {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+  } catch (err) {
+    if (isServerless() && !isPgConfigured()) throw new Error(READONLY_FS_ERROR);
+    throw err;
+  }
   const target = dataPath(name);
   const tmp = `${target}.${process.pid}.${Date.now()}.${Math.random()
     .toString(36)
@@ -42,19 +80,23 @@ async function readFs<T>(name: string, fallback: () => T): Promise<T> {
 }
 
 export async function readJson<T>(name: string, fallback: () => T): Promise<T> {
-  if (USE_PG) {
+  logBackendOnce();
+  if (isPgConfigured()) {
     const { readDocument } = await import("../db/pg-store");
     return readDocument<T>(name, fallback);
   }
+  assertWritableBackend();
   return readFs<T>(name, fallback);
 }
 
 export async function writeJson<T>(name: string, value: T): Promise<void> {
-  if (USE_PG) {
+  logBackendOnce();
+  if (isPgConfigured()) {
     const { writeDocument } = await import("../db/pg-store");
     await writeDocument(name, value);
     return;
   }
+  assertWritableBackend();
   await writeAtomic(name, value);
 }
 
@@ -68,7 +110,8 @@ export function updateJson<T>(
   fallback: () => T,
   mutate: (data: T) => T | Promise<T>,
 ): Promise<T> {
-  if (USE_PG) {
+  logBackendOnce();
+  if (isPgConfigured()) {
     return import("../db/pg-store").then(({ updateDocument }) =>
       updateDocument(name, fallback, mutate),
     );
@@ -77,6 +120,7 @@ export function updateJson<T>(
   const next = previous
     .catch(() => undefined)
     .then(async () => {
+      assertWritableBackend();
       const data = await readFs<T>(name, fallback);
       const updated = await mutate(data);
       await writeAtomic(name, updated);
