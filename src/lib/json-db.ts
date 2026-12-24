@@ -11,7 +11,35 @@ import path from "path";
  *   serialize across instances via `SELECT … FOR UPDATE`.
  */
 const DATA_DIR = process.env.DATA_DIR ?? path.join(process.cwd(), "data");
-const USE_PG = Boolean(process.env.DATABASE_URL);
+
+/**
+ * Backend is resolved at call time (not module load) so a runtime DATABASE_URL
+ * can never be missed, and a build-time inlining can't pin a stale choice.
+ */
+function isPgConfigured(): boolean {
+  return Boolean(process.env.DATABASE_URL);
+}
+
+/** Running on a read-only-filesystem serverless host (Vercel / AWS Lambda)? */
+function isServerless(): boolean {
+  return Boolean(
+    process.env.VERCEL ||
+      process.env.AWS_LAMBDA_FUNCTION_NAME ||
+      process.env.AWS_EXECUTION_ENV,
+  );
+}
+
+const READONLY_FS_ERROR =
+  "Persistence is not configured: DATABASE_URL is missing, so the app fell back " +
+  "to the filesystem, which is read-only on this host. Set DATABASE_URL to the " +
+  "Postgres pooler connection string in the hosting environment and redeploy.";
+
+let loggedBackend = false;
+function logBackendOnce(): void {
+  if (loggedBackend) return;
+  loggedBackend = true;
+  console.log(`[json-db] backend: ${isPgConfigured() ? "postgres" : "filesystem"}`);
+}
 
 /** Per-file write queue keyed by filename so filesystem mutations serialize in-process. */
 const queues = new Map<string, Promise<unknown>>();
@@ -21,13 +49,22 @@ export function dataPath(name: string) {
 }
 
 async function writeAtomic(name: string, value: unknown) {
-  await fs.mkdir(DATA_DIR, { recursive: true });
   const target = dataPath(name);
   const tmp = `${target}.${process.pid}.${Date.now()}.${Math.random()
     .toString(36)
     .slice(2)}.tmp`;
-  await fs.writeFile(tmp, JSON.stringify(value, null, 2));
-  await fs.rename(tmp, target);
+  try {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    await fs.writeFile(tmp, JSON.stringify(value, null, 2));
+    await fs.rename(tmp, target);
+  } catch (err) {
+    // On a read-only serverless FS (Lambda / Vercel) this is the only place a
+    // filesystem backend can fail; surface an actionable error instead of a
+    // raw ENOENT/EROFS. During `next build` the FS is writable, so prerendering
+    // succeeds with the fallback data and the build is never blocked.
+    if (isServerless() && !isPgConfigured()) throw new Error(READONLY_FS_ERROR);
+    throw err;
+  }
 }
 
 async function readFs<T>(name: string, fallback: () => T): Promise<T> {
@@ -42,7 +79,8 @@ async function readFs<T>(name: string, fallback: () => T): Promise<T> {
 }
 
 export async function readJson<T>(name: string, fallback: () => T): Promise<T> {
-  if (USE_PG) {
+  logBackendOnce();
+  if (isPgConfigured()) {
     const { readDocument } = await import("../db/pg-store");
     return readDocument<T>(name, fallback);
   }
@@ -50,7 +88,8 @@ export async function readJson<T>(name: string, fallback: () => T): Promise<T> {
 }
 
 export async function writeJson<T>(name: string, value: T): Promise<void> {
-  if (USE_PG) {
+  logBackendOnce();
+  if (isPgConfigured()) {
     const { writeDocument } = await import("../db/pg-store");
     await writeDocument(name, value);
     return;
@@ -68,7 +107,8 @@ export function updateJson<T>(
   fallback: () => T,
   mutate: (data: T) => T | Promise<T>,
 ): Promise<T> {
-  if (USE_PG) {
+  logBackendOnce();
+  if (isPgConfigured()) {
     return import("../db/pg-store").then(({ updateDocument }) =>
       updateDocument(name, fallback, mutate),
     );

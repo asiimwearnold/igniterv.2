@@ -13,7 +13,7 @@ import { Pool } from "pg";
  */
 let pool: Pool | undefined;
 
-function getPool(): Pool {
+export function getPool(): Pool {
   if (!pool) {
     const url = process.env.DATABASE_URL;
     if (!url) throw new Error("DATABASE_URL is not set");
@@ -40,8 +40,22 @@ CREATE TABLE IF NOT EXISTS documents (
   updated_at timestamptz NOT NULL DEFAULT now()
 );`;
 
+let ensureTablePromise: Promise<void> | undefined;
+
 async function ensureTable(): Promise<void> {
-  await getPool().query(TABLE_SQL);
+  if (!ensureTablePromise) {
+    ensureTablePromise = getPool()
+      .query(TABLE_SQL)
+      .then(
+        () => undefined,
+        (err: unknown) => {
+          // Allow a retry after a transient failure (e.g. a brief pooler outage).
+          ensureTablePromise = undefined;
+          throw err;
+        },
+      );
+  }
+  return ensureTablePromise;
 }
 
 export async function readDocument<T>(name: string, fallback: () => T): Promise<T> {

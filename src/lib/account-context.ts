@@ -12,6 +12,8 @@ import type { ProviderKind, ProviderStatus, Purpose, Submission } from "./types"
 export type AccountContext = {
   /** Account / contact name (customer name, or partner business name). */
   name?: string;
+  /** Customer account id — present when the submitter has (or was matched to) a customer account. */
+  customerId?: string;
   purposes: Purpose[];
   providerKind?: ProviderKind;
   providerStatus?: ProviderStatus;
@@ -31,6 +33,7 @@ export async function resolveAccountContext(
     const provider = await getProviderByCustomerId(customer.id).catch(() => null);
     return {
       name: customer.name,
+      customerId: customer.id,
       purposes: customer.purposes ?? [],
       providerKind: provider?.kind,
       providerStatus: provider?.status,
@@ -54,6 +57,7 @@ export async function resolveAccountContext(
         : [];
       return {
         name: provider.businessName,
+        customerId: provider.customerId,
         purposes,
         providerKind: provider.kind,
         providerStatus: provider.status,

@@ -30,6 +30,7 @@ type CallApi = {
   phase: Phase;
   callMechanic: (mechanicId: string, bookingId?: string) => Promise<void>;
   callCustomer: (bookingId: string) => Promise<void>;
+  callClient: (customerId: string) => Promise<void>;
   accept: () => Promise<void>;
   decline: () => Promise<void>;
   hangup: () => Promise<void>;
@@ -54,6 +55,8 @@ export function CallProvider({ children }: { children: ReactNode }) {
   const incomingRef = useRef<CallSession | null>(null);
   const pollTimer = useRef<number | null>(null);
   const iceSeen = useRef({ caller: 0, callee: 0 });
+  const ringCtxRef = useRef<AudioContext | null>(null);
+  const ringNodesRef = useRef<{ osc: OscillatorNode; gain: GainNode; timer: number } | null>(null);
 
   const setPhaseBoth = useCallback((p: Phase) => {
     phaseRef.current = p;
@@ -67,8 +70,63 @@ export function CallProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const stopRing = useCallback(() => {
+    const n = ringNodesRef.current;
+    if (n) {
+      window.clearInterval(n.timer);
+      try {
+        n.osc.stop();
+      } catch {}
+      try {
+        n.gain.disconnect();
+      } catch {}
+      ringNodesRef.current = null;
+    }
+    try {
+      ringCtxRef.current?.close();
+    } catch {}
+    ringCtxRef.current = null;
+  }, []);
+
+  // A short, gentle two-pulse ring while an incoming call awaits an answer.
+  // Browsers block audio without a prior user gesture on the page, so this may
+  // be silent on a fresh tab — the visual overlay still rings regardless.
+  const startRing = useCallback(() => {
+    try {
+      const Ctx =
+        window.AudioContext ??
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = ringCtxRef.current ?? new Ctx();
+      ringCtxRef.current = ctx;
+      if (ctx.state === "suspended") void ctx.resume().catch(() => {});
+      const gain = ctx.createGain();
+      gain.gain.value = 0;
+      gain.connect(ctx.destination);
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.value = 880;
+      osc.connect(gain);
+      osc.start();
+      let beep = false;
+      const tick = () => {
+        const now = ctx.currentTime;
+        if (beep) {
+          gain.gain.cancelScheduledValues(now);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+        }
+        beep = !beep;
+      };
+      tick();
+      const timer = window.setInterval(tick, 1200);
+      ringNodesRef.current = { osc, gain, timer };
+    } catch {}
+  }, []);
+
   const teardown = useCallback(() => {
     stopPoll();
+    stopRing();
     try {
       pcRef.current?.close();
     } catch {}
@@ -79,7 +137,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
     streamRef.current = null;
     incomingRef.current = null;
     iceSeen.current = { caller: 0, callee: 0 };
-  }, [stopPoll]);
+  }, [stopPoll, stopRing]);
 
   const signal = useCallback((id: string, payload: unknown) => {
     return fetch(`/api/calls/${id}/signal`, {
@@ -228,13 +286,34 @@ export function CallProvider({ children }: { children: ReactNode }) {
     [beginCaller, setPhaseBoth],
   );
 
+  const callClient = useCallback(
+    async (customerId: string) => {
+      if (phaseRef.current.kind !== "idle") return;
+      const res = await fetch("/api/dashboard/calls", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ customerId }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast(typeof json.error === "string" ? json.error : "Could not start the call.", "error");
+        return;
+      }
+      const call: CallSession = json.call;
+      setPhaseBoth({ kind: "outgoing", id: call.id, to: call.callee.name });
+      await beginCaller(call.id, call.callee.name);
+    },
+    [beginCaller, setPhaseBoth],
+  );
+
   const accept = useCallback(async () => {
     const s = incomingRef.current;
     if (!s) return;
     await fetch(`/api/calls/${s.id}/accept`, { method: "POST" }).catch(() => {});
+    stopRing();
     setPhaseBoth({ kind: "active", id: s.id, with: s.caller.name, muted: false, startedAt: Date.now() });
     await beginCallee(s);
-  }, [beginCallee, setPhaseBoth]);
+  }, [beginCallee, setPhaseBoth, stopRing]);
 
   const decline = useCallback(async () => {
     const s = incomingRef.current;
@@ -276,12 +355,36 @@ export function CallProvider({ children }: { children: ReactNode }) {
         const call: CallSession | null = json.call;
         if (call && call.status === "ringing" && call.offer) {
           incomingRef.current = call;
-          setPhaseBoth({ kind: "incoming", id: call.id, from: call.caller.name });
+          const from =
+            call.caller.role === "staff" ? `${call.caller.name} · Ignite RV` : call.caller.name;
+          setPhaseBoth({ kind: "incoming", id: call.id, from });
+          startRing();
         }
       } catch {}
     }, 3000);
     return () => window.clearInterval(timer);
-  }, [setPhaseBoth]);
+  }, [setPhaseBoth, startRing]);
+
+  // While a call is ringing for the user, detect when the caller cancels or the
+  // call times out (the poll above only runs while idle).
+  useEffect(() => {
+    if (phase.kind !== "incoming") return;
+    const timer = window.setInterval(async () => {
+      try {
+        const res = await fetch("/api/calls/incoming");
+        if (!res.ok) return;
+        const json = await res.json();
+        const call: CallSession | null = json.call;
+        const s = incomingRef.current;
+        if (s && (!call || call.id !== s.id || call.status !== "ringing")) {
+          stopRing();
+          teardown();
+          setPhaseBoth({ kind: "idle" });
+        }
+      } catch {}
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [phase.kind, setPhaseBoth, stopRing, teardown]);
 
   // Active-call timer.
   useEffect(() => {
@@ -290,7 +393,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
     return () => window.clearInterval(timer);
   }, [phase.kind]);
 
-  const api: CallApi = { phase, callMechanic, callCustomer, accept, decline, hangup, toggleMute };
+  const api: CallApi = { phase, callMechanic, callCustomer, callClient, accept, decline, hangup, toggleMute };
 
   const initials = (name: string) =>
     name

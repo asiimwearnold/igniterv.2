@@ -1,7 +1,7 @@
 import { updateJson } from "./json-db";
 
 export type CallParty = {
-  role: "customer" | "provider";
+  role: "customer" | "provider" | "staff";
   id: string;
   name: string;
 };
@@ -39,10 +39,12 @@ export type CallSession = {
   endedBy?: "caller" | "callee" | "system";
 };
 
-const RING_TIMEOUT_MS = 90_000;
-const MAX_AGE_MS = 2 * 60 * 60 * 1000;
+export const RING_TIMEOUT_MS = 90_000;
+export const MAX_AGE_MS = 2 * 60 * 60 * 1000;
 
-/** In-memory signaling sessions. Single-instance, matching the JSON file DB. */
+const TERMINAL: CallStatus[] = ["declined", "ended", "missed", "failed"];
+
+/** In-memory signaling sessions — local-dev fallback only (single instance). */
 const sessions = new Map<string, CallSession>();
 
 const CALLS_FILE = "calls.json";
@@ -64,9 +66,8 @@ export function sameParty(a: CallParty, b: CallParty): boolean {
   return a.role === b.role && a.id === b.id;
 }
 
-/** Expire stale ringing calls and drop ancient sessions. */
-function prune() {
-  const now = Date.now();
+/** Expire stale ringing calls and drop ancient sessions (in-memory backend). */
+function pruneMemory(now: number) {
   for (const [id, s] of sessions) {
     if (now - s.createdAt > MAX_AGE_MS) {
       sessions.delete(id);
@@ -78,12 +79,24 @@ function prune() {
   }
 }
 
-export function createCallSession(input: {
+function isPg(): boolean {
+  return Boolean(process.env.DATABASE_URL);
+}
+
+/** Lazily load the Postgres signaling store (only reached when DATABASE_URL is set). */
+function db() {
+  return import("../db/call-sessions");
+}
+
+function logMissed(missed: CallSession[]) {
+  for (const s of missed) void logCall(s);
+}
+
+export async function createCallSession(input: {
   caller: CallParty;
   callee: CallParty;
   bookingId?: string;
-}): CallSession {
-  prune();
+}): Promise<CallSession> {
   const session: CallSession = {
     id: crypto.randomUUID(),
     bookingId: input.bookingId,
@@ -94,40 +107,77 @@ export function createCallSession(input: {
     calleeIce: [],
     createdAt: Date.now(),
   };
-  sessions.set(session.id, session);
+  if (isPg()) {
+    const m = await db();
+    await m.insertCallSession(session);
+  } else {
+    pruneMemory(Date.now());
+    sessions.set(session.id, session);
+  }
   return session;
 }
 
-export function getCallSession(id: string): CallSession | null {
-  prune();
+export async function getCallSession(id: string): Promise<CallSession | null> {
+  if (isPg()) {
+    const m = await db();
+    logMissed(await m.pruneCalls(Date.now()));
+    return m.selectCallSession(id);
+  }
+  pruneMemory(Date.now());
   return sessions.get(id) ?? null;
 }
 
-export function patchCallSession(
+export async function patchCallSession(
   id: string,
   patch: Partial<CallSession>,
-): CallSession | null {
+): Promise<CallSession | null> {
+  if (isPg()) {
+    const m = await db();
+    const next = await m.updateCallSession(id, patch);
+    if (next && patch.status && TERMINAL.includes(next.status)) void logCall(next);
+    return next;
+  }
   const current = sessions.get(id);
   if (!current) return null;
   const next: CallSession = { ...current, ...patch };
   sessions.set(id, next);
-  if (
-    (next.status === "declined" || next.status === "ended" || next.status === "missed" || next.status === "failed") &&
-    next.status !== current.status
-  ) {
+  if (TERMINAL.includes(next.status) && next.status !== current.status) {
     void logCall(next);
   }
   return next;
 }
 
-/** First ringing call where `party` is the callee (matched by role + id). */
-export function incomingFor(party: Pick<CallParty, "role" | "id">): CallSession | null {
-  prune();
+/** Append one ICE candidate atomically (the signal route uses this, not patch). */
+export async function appendCallIce(
+  id: string,
+  side: "caller" | "callee",
+  candidate: CallIceCandidate,
+): Promise<void> {
+  if (isPg()) {
+    const m = await db();
+    await m.appendIce(id, side, candidate);
+    return;
+  }
+  const s = sessions.get(id);
+  if (!s) return;
+  if (side === "caller") s.callerIce = [...s.callerIce, candidate];
+  else s.calleeIce = [...s.calleeIce, candidate];
+}
+
+/** First ringing call where any of `parties` is the callee (matched by role + id). */
+export async function incomingFor(
+  parties: Pick<CallParty, "role" | "id">[],
+): Promise<CallSession | null> {
+  if (isPg()) {
+    const m = await db();
+    logMissed(await m.pruneCalls(Date.now()));
+    return m.selectIncoming(parties);
+  }
+  pruneMemory(Date.now());
   for (const s of sessions.values()) {
     if (
       s.status === "ringing" &&
-      s.callee.role === party.role &&
-      s.callee.id === party.id
+      parties.some((p) => s.callee.role === p.role && s.callee.id === p.id)
     ) {
       return s;
     }

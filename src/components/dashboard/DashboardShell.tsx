@@ -16,6 +16,7 @@ const SALES_ROLES: AgentRole[] = ["admin", "sales_agent"];
 
 const nav: NavItem[] = [
   { href: "/dashboard", label: "Leads", icon: "📋", roles: SALES_ROLES },
+  { href: "/dashboard/customers", label: "Customers", icon: "📞", roles: ALL_ROLES },
   { href: "/dashboard/bookings", label: "Bookings", icon: "📅", roles: OPS_ROLES },
   { href: "/dashboard/orders", label: "Orders", icon: "📦", roles: OPS_ROLES },
   { href: "/dashboard/payments", label: "Payments", icon: "💳", roles: OPS_ROLES },
