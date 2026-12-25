@@ -15,6 +15,7 @@
     "smoke:compare": "node scripts/smoke-compare.mjs",
     "smoke:pwa": "node scripts/smoke-pwa.mjs",
     "smoke:mobile": "node scripts/smoke-mobile.mjs",
+    "smoke:desktop": "node scripts/smoke-desktop.mjs",
     "smoke:payments": "node scripts/smoke-payments.mjs",
     "smoke:reseller": "node scripts/smoke-reseller.mjs",
     "smoke:roles": "node scripts/smoke-roles.mjs",

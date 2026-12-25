@@ -1319,6 +1319,100 @@ body {
   padding: 0.25rem 1rem calc(1.1rem + env(safe-area-inset-bottom));
 }
 
+.sheet-head__action {
+  margin-left: auto;
+  min-height: 40px;
+  padding: 0 0.4rem;
+  border: none;
+  background: none;
+  color: var(--fire);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sheet-foot {
+  flex-shrink: 0;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem calc(0.7rem + env(safe-area-inset-bottom));
+  border-top: 1px solid #222;
+  background: #131313;
+}
+
+.sheet-foot__btn {
+  flex: 1;
+  min-height: var(--tap, 48px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Desktop: sheets render as centered dialogs instead of phone bottom sheets.
+   Placed after the base .sheet-* rules so the overrides win the cascade. */
+@media (min-width: 769px) {
+  .sheet-root {
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  .sheet-root:has(.sheet-panel--full) {
+    padding: 0;
+  }
+
+  .sheet-panel {
+    width: min(560px, calc(100vw - 4rem));
+    max-height: min(84dvh, 760px);
+    border: 1px solid #2a2a2a;
+    border-radius: 18px;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6);
+  }
+
+  .sheet-grab {
+    display: none;
+  }
+
+  .sheet-handle {
+    cursor: default;
+    touch-action: auto;
+  }
+
+  .sheet-head {
+    padding: 0.6rem 0.75rem 0.5rem 1.25rem;
+    border-bottom: 1px solid #222;
+  }
+
+  .sheet-body {
+    padding: 1rem 1.25rem 1.25rem;
+  }
+
+  .sheet-foot {
+    padding: 0.75rem 1.25rem 1rem;
+  }
+
+  .sheet-foot__btn {
+    min-height: 48px;
+  }
+
+  .sheet-panel--full {
+    width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: none;
+    border-radius: 0;
+  }
+
+  .sheet-panel--full .sheet-body {
+    flex: 1;
+    min-height: 0;
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+  }
+}
+
 /* ── Toast viewport ── */
 .toaster {
   position: fixed;
@@ -2382,36 +2476,6 @@ html.has-actionbar .toaster {
   .sheet-body .mp-filter__list {
     gap: 0;
     padding-bottom: 0.3rem;
-  }
-
-  .sheet-head__action {
-    margin-left: auto;
-    min-height: 40px;
-    padding: 0 0.4rem;
-    border: none;
-    background: none;
-    color: var(--fire);
-    font: inherit;
-    font-size: 0.8rem;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .sheet-foot {
-    flex-shrink: 0;
-    display: flex;
-    gap: 0.5rem;
-    padding: 0.6rem 1rem calc(0.7rem + env(safe-area-inset-bottom));
-    border-top: 1px solid #222;
-    background: #131313;
-  }
-
-  .sheet-foot__btn {
-    flex: 1;
-    min-height: var(--tap, 48px);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
   }
 }
 /* ═══════════════════════════════════════════════════════

@@ -41,6 +41,8 @@ jobs:
         run: npm run smoke:pwa
       - name: Smoke — mobile app shell
         run: npm run smoke:mobile
+      - name: Smoke — desktop sheet
+        run: npm run smoke:desktop
       - name: Smoke — payments, reseller dashboard & payouts
         run: |
           npm run smoke:payments
