@@ -8,7 +8,7 @@
  *   - sales agent gets 403 on payment actions
  *   - customer overview mirrors order.paymentStatus (pending → paid → refunded)
  *   - settled payments cannot be re-checked-out (409)
- *   - manual refund → refunded; second refund → 409
+ *   - ops cannot refund (admin only, 403); admin refunds → refunded; second → 409
  *   - webhook: unknown provider 404, bad signature 400
  *   - optional: when STRIPE_WEBHOOK_SECRET matches the running server, a signed
  *     checkout.session.completed event marks a pending payment paid, and a
@@ -81,7 +81,9 @@ const ops = await loginStaff("ops@test.igniterv.co.ug");
 check("ops login", ops.length > 0);
 const sales = await loginStaff("sales@test.igniterv.co.ug");
 check("sales login", sales.length > 0);
-if (!buyer || !ops || !sales) {
+const admin = await loginStaff("admin@test.igniterv.co.ug");
+check("admin login", admin.length > 0);
+if (!buyer || !ops || !sales || !admin) {
   console.log(results.join("\n"));
   process.exit(1);
 }
@@ -187,7 +189,21 @@ const recheckout = await call("POST", `/api/payments/${payment.id}/checkout`, bu
 check("settled payment cannot be re-checked-out (409)", recheckout.status === 409, String(recheckout.status));
 
 // ── 5. Refund (manual) ──────────────────────────────────────────────────────
-const refunded = await call("PATCH", "/api/dashboard/payments", ops, {
+// Refunds are admin-only per the role model: ops may confirm a payment, only an
+// admin may reverse money back out.
+const opsRefund = await call("PATCH", "/api/dashboard/payments", ops, {
+  id: payment.id,
+  action: "refund",
+});
+check("ops cannot refund (admin only, 403)", opsRefund.status === 403, String(opsRefund.status));
+const stillPaid = await call("GET", `/api/payments/${payment.id}`, buyer);
+check(
+  "refused refund leaves the payment paid",
+  stillPaid.json?.status === "paid",
+  String(stillPaid.json?.status),
+);
+
+const refunded = await call("PATCH", "/api/dashboard/payments", admin, {
   id: payment.id,
   action: "refund",
 });
@@ -202,13 +218,13 @@ if (refunded.status === 502 && payment.method !== "manual") {
   );
 } else {
   check(
-    "ops refunds a paid payment",
+    "admin refunds a paid payment",
     refunded.status === 200 &&
       refunded.json?.status === "refunded" &&
       Boolean(refunded.json?.refundedAt),
     JSON.stringify({ status: refunded.status, state: refunded.json?.status }),
   );
-  const refundAgain = await call("PATCH", "/api/dashboard/payments", ops, {
+  const refundAgain = await call("PATCH", "/api/dashboard/payments", admin, {
     id: payment.id,
     action: "refund",
   });

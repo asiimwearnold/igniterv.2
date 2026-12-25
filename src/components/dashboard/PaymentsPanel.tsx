@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useAgent } from "@/context/AgentContext";
 import type { Payment } from "@/lib/types";
 import { paymentMethodLabels, paymentStatusLabels } from "@/lib/types";
 import { formatUGX } from "@/lib/pricing";
@@ -21,6 +22,8 @@ function statusTone(payment: Payment): "pending" | "completed" | "cancelled" {
 }
 
 export default function PaymentsPanel() {
+  const agent = useAgent();
+  const canRefund = agent?.role === "admin";
   const [payments, setPayments] = useState<Payment[]>([]);
   const [provider, setProvider] = useState<ProviderStatus | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -107,7 +110,7 @@ export default function PaymentsPanel() {
         <p>
           Every order payment: confirm manual collections once the money is received, or
           refund a paid order. Online payments settle automatically via the provider
-          webhook.
+          webhook.{canRefund ? "" : " Only an admin can refund a paid payment."}
         </p>
       </div>
 
@@ -221,13 +224,17 @@ export default function PaymentsPanel() {
                         Mark paid
                       </button>
                     ) : payment.status === "paid" ? (
-                      <button
-                        type="button"
-                        className="upload-btn upload-btn--danger"
-                        onClick={() => act(payment, "refund")}
-                      >
-                        Refund
-                      </button>
+                      canRefund ? (
+                        <button
+                          type="button"
+                          className="upload-btn upload-btn--danger"
+                          onClick={() => act(payment, "refund")}
+                        >
+                          Refund
+                        </button>
+                      ) : (
+                        <span style={{ color: "#666", fontSize: "0.78rem" }}>—</span>
+                      )
                     ) : (
                       <span style={{ color: "#666", fontSize: "0.78rem" }}>—</span>
                     )}
