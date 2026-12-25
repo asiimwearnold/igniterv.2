@@ -30,7 +30,7 @@ type CallApi = {
   phase: Phase;
   callMechanic: (mechanicId: string, bookingId?: string) => Promise<void>;
   callCustomer: (bookingId: string) => Promise<void>;
-  callClient: (customerId: string) => Promise<void>;
+  callClient: (customerId: string, submissionId?: string) => Promise<void>;
   accept: () => Promise<void>;
   decline: () => Promise<void>;
   hangup: () => Promise<void>;
@@ -287,12 +287,12 @@ export function CallProvider({ children }: { children: ReactNode }) {
   );
 
   const callClient = useCallback(
-    async (customerId: string) => {
+    async (customerId: string, submissionId?: string) => {
       if (phaseRef.current.kind !== "idle") return;
       const res = await fetch("/api/dashboard/calls", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ customerId }),
+        body: JSON.stringify({ customerId, submissionId }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {

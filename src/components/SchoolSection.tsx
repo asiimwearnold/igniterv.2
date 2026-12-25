@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { drivingPackages } from "@/data/packages";
+import { drivingPackages, getCourseByName } from "@/data/packages";
 import FormToast from "./FormToast";
 import { useSubmitForm } from "@/hooks/useSubmitForm";
 
@@ -23,6 +23,7 @@ export default function SchoolSection() {
       message: String(data.get("notes") || "") || undefined,
       metadata: {
         package: selectedPkg,
+        courseId: getCourseByName(selectedPkg)?.id ?? "",
       },
     });
 

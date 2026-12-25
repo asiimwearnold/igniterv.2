@@ -28,7 +28,10 @@ const nav: NavItem[] = [
   { href: "/dashboard/providers", label: "Partners", icon: "🤝", roles: OPS_ROLES },
   { href: "/dashboard/sell-requests", label: "Sell requests", icon: "🏷️", roles: OPS_ROLES },
   { href: "/dashboard/licenses", label: "Licenses", icon: "📄", roles: ALL_ROLES },
+  { href: "/dashboard/students", label: "Students", icon: "🎓", roles: OPS_ROLES },
   { href: "/dashboard/agents", label: "Agents", icon: "👥", roles: ["admin"] },
+  { href: "/dashboard/calls", label: "Call log", icon: "☎️", roles: ["admin"] },
+  { href: "/dashboard/audit", label: "Audit", icon: "🧾", roles: ["admin"] },
   { href: "/dashboard/settings", label: "Settings", icon: "⚙️", roles: ALL_ROLES },
 ];
 

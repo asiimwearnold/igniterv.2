@@ -17,7 +17,11 @@ export async function PATCH(request: Request) {
     if (!parsed.success) {
       return NextResponse.json({ error: "Invalid request" }, { status: 400 });
     }
-    const updated = await assignSubmission(parsed.data.id, parsed.data.agentId);
+    const updated = await assignSubmission(
+      parsed.data.id,
+      parsed.data.agentId,
+      { id: agent.id, name: agent.name },
+    );
     if (!updated) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }

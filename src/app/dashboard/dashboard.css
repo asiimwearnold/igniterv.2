@@ -1486,6 +1486,61 @@ tr.row--mine td {
   margin-top: 0.25rem;
 }
 
+.lead-detail-meta {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  color: #ccc;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #2a2a2a;
+}
+
+.lead-detail-meta div {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.lead-timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.lead-timeline li {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  gap: 0.6rem;
+  align-items: baseline;
+  font-size: 0.85rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #1f1f1f;
+}
+
+.lead-timeline__time {
+  color: #888;
+  font-size: 0.78rem;
+}
+
+.lead-timeline__label {
+  color: #ddd;
+}
+
+.lead-timeline__by {
+  color: #e8440a;
+  font-size: 0.78rem;
+}
+
+.lead-contacted {
+  font-size: 0.78rem;
+  color: #7ee2a0;
+  white-space: nowrap;
+}
+
+
 .badge--partner {
   background: rgba(232, 68, 10, 0.14);
   color: #ff8a5c;

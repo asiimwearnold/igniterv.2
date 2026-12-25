@@ -103,6 +103,7 @@ export async function PATCH(request: Request) {
     const updated = await updateSubmissionStatus(
       parsed.data.id,
       parsed.data.status,
+      { id: agent.id, name: agent.name },
     );
 
     if (!updated) {

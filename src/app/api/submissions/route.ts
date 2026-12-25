@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { roleFromType } from "@/lib/types";
 import { addSubmission } from "@/lib/store";
+import { createEnrollment } from "@/lib/enrollments-store";
+import { getCourseById, getCourseByName } from "@/data/packages";
 import { getSessionCustomer } from "@/lib/customer-auth";
 import { clientKey, rateLimit, tooManyRequests } from "@/lib/rate-limit";
 import { submissionSchema } from "@/lib/validation";
@@ -33,6 +35,21 @@ export async function POST(request: Request) {
       metadata,
       source: "website",
     });
+
+    // A driving-school enrolment also provisions a course with its full expected
+    // learning path, so the student immediately sees progress in their account.
+    if (type === "enrollment") {
+      const courseId = metadata?.courseId || getCourseByName(metadata?.package ?? "")?.id;
+      if (courseId && getCourseById(courseId)) {
+        await createEnrollment({
+          customerId: sessionCustomer?.id,
+          name,
+          phone,
+          email: email || sessionCustomer?.email || undefined,
+          courseId,
+        }).catch(() => null);
+      }
+    }
 
     return NextResponse.json({ success: true, id: submission.id }, { status: 201 });
   } catch {

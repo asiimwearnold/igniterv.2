@@ -11,6 +11,7 @@ import { getReviews } from "@/lib/reviews-store";
 import { getCarById } from "@/lib/cars-store";
 import { getEquipmentById } from "@/lib/equipment-store";
 import { getLicenseApplications, getSubmissions } from "@/lib/store";
+import { getEnrollmentsByCustomer } from "@/lib/enrollments-store";
 import { getSellRequests } from "@/lib/sell-store";
 import { getHostApplications } from "@/lib/host-store";
 import { belongsToCustomer } from "@/lib/customer-link";
@@ -40,6 +41,7 @@ export async function GET() {
       allSellRequests,
       allHostApplications,
       payments,
+      enrollments,
     ] = await Promise.all([
       getBookings(),
       getMechanicBookings(),
@@ -52,6 +54,7 @@ export async function GET() {
       getSellRequests(),
       getHostApplications(),
       getPaymentsByCustomer(customer.id),
+      getEnrollmentsByCustomer(customer),
     ]);
 
     const mine = (record: { customerId?: string; email?: string; phone?: string }) =>
@@ -61,9 +64,6 @@ export async function GET() {
     const mechanicBookings = allMechanicBookings.filter(mine);
     const reviews = allReviews.filter((r) => r.customerId === customer.id);
     const mySubmissions = allSubmissions.filter(mine);
-    const enrollments = mySubmissions.filter(
-      (s) => s.type === "enrollment" || s.type === "license_help",
-    );
     const inquiries = mySubmissions.filter((s) => INQUIRY_TYPES.has(s.type));
     // The NIN never leaves the server through the account API — staff see it
     // in the dashboard; the customer only sees that one is on file.
