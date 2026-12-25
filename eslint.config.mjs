@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Throwaway Chrome profiles created by the CDP smoke tests.
+    "tmp-*/**",
   ]),
 ]);
 

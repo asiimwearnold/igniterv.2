@@ -231,6 +231,15 @@ try {
   process.exitCode = 1;
 } finally {
   chrome.kill();
-  try { rmSync(`${process.cwd()}\\${PROFILE}`, { recursive: true, force: true }); } catch {}
+  // Windows can keep the profile locked for a moment after the process exits.
+  await sleep(300);
+  for (let i = 0; i < 5; i++) {
+    try {
+      rmSync(`${process.cwd()}\\${PROFILE}`, { recursive: true, force: true });
+      break;
+    } catch {
+      await sleep(250);
+    }
+  }
 }
 
