@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { assignSubmission } from "@/lib/store";
-import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { z } from "zod";
 
@@ -11,7 +11,7 @@ const assignSchema = z.object({
 
 export async function PATCH(request: Request) {
   try {
-    const agent = await requireAdmin();
+    const agent = await requirePermission("leads", "assign");
     const body = await request.json();
     const parsed = assignSchema.safeParse(body);
     if (!parsed.success) {

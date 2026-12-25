@@ -32,6 +32,7 @@ Copy `.env.example` to `.env.local` (or set env vars in the process manager).
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | For Stripe | Webhook URL: `https://<origin>/api/payments/webhook/stripe` |
 | `EQUIPMENT_COMMISSION_PCT` | Optional | Reseller commission for payouts (default `12`) |
 | `ANDROID_PACKAGE_NAME`, `ANDROID_CERT_SHA256` | For the Android TWA | Served at `/.well-known/assetlinks.json` |
+| `TRACCAR_URL`, `TRACCAR_TOKEN` | Optional | Rental GPS telemetry. Unset → simulated provider. Set both → Traccar (see `docs/trip-telemetry.md`) |
 | `DASHBOARD_PASSWORD` | No | Legacy default for `npm run reset-password` only |
 
 Never commit `.env.local`. `.env.example` is the shared reference.

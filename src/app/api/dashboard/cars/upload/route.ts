@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { requireAgent } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { updateCarImage } from "@/lib/cars-store";
 import { saveUpload } from "@/lib/uploads-store";
 import { revalidateListingCaches } from "@/lib/revalidate";
 
 export async function POST(request: Request) {
   try {
-    await requireAgent();
+    await requirePermission("inventory", "edit");
     const form = await request.formData();
     const file = form.get("file") as File | null;
     const carId = form.get("carId") as string | null;
@@ -40,6 +40,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ imageUrl, car });
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Error";
-    return NextResponse.json({ error: msg }, { status: msg === "Unauthorized" ? 401 : 500 });
+    return NextResponse.json(
+      { error: msg },
+      { status: msg === "Unauthorized" ? 401 : msg === "Forbidden" ? 403 : 500 },
+    );
   }
 }

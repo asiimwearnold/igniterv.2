@@ -46,6 +46,7 @@ export default function Footer() {
           <h4>Quick links</h4>
           <Link href="/marketplace">Marketplace</Link>
           <Link href="/rent">Rent a Car</Link>
+          <Link href="/bikes">Bikes &amp; Motorcycles</Link>
           <Link href="/hosts">Rent Out Your Car</Link>
           <Link href="/equipment">Car Parts &amp; Accessories</Link>
           <Link href="/mechanics">Mechanics</Link>

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { apiError } from "@/lib/api";
-import { requireAdmin, requireOps } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import {
   equipmentCommissionPct,
@@ -13,7 +13,7 @@ import { payoutActionSchema } from "@/lib/validation";
 /** Ops/Admin: the vendor payout ledger (created when orders complete). */
 export async function GET() {
   try {
-    const agent = await requireOps();
+    const agent = await requirePermission("payouts", "view");
     return NextResponse.json({
       payouts: await listPayouts(),
       commissionPct: equipmentCommissionPct(),
@@ -31,7 +31,7 @@ export async function GET() {
  */
 export async function PATCH(request: Request) {
   try {
-    const agent = await requireAdmin();
+    const agent = await requirePermission("payouts", "edit");
     const parsed = payoutActionSchema.safeParse(await request.json());
     if (!parsed.success) {
       return NextResponse.json({ error: "Invalid request" }, { status: 400 });

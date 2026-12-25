@@ -1,13 +1,9 @@
-import { redirect } from "next/navigation";
-import { getSessionAgent } from "@/lib/auth";
 import DashboardShell from "@/components/dashboard/DashboardShell";
 import SettingsPanel from "@/components/dashboard/SettingsPanel";
+import { requireDashboardPage } from "@/lib/dashboard-guard";
 
 export default async function DashboardSettingsPage() {
-  const agent = await getSessionAgent();
-  if (!agent) {
-    redirect("/dashboard/login");
-  }
+  await requireDashboardPage(null);
   return (
     <DashboardShell>
       <SettingsPanel />

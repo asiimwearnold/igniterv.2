@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { getLicenseApplications, updateLicenseStage } from "@/lib/store";
-import { requireAgent, requireOps } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { apiError } from "@/lib/api";
 import { logAudit } from "@/lib/audit";
 import { licenseStageSchema } from "@/lib/validation";
 
 export async function GET() {
   try {
-    await requireAgent();
+    await requirePermission("licences", "view");
     return NextResponse.json(await getLicenseApplications());
   } catch (e) {
     return apiError(e);
@@ -16,7 +16,7 @@ export async function GET() {
 
 export async function PATCH(request: Request) {
   try {
-    const agent = await requireOps();
+    const agent = await requirePermission("licences", "edit");
     const body = await request.json();
     const parsed = licenseStageSchema.safeParse(body);
     if (!parsed.success) {

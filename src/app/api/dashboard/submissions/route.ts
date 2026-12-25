@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSubmissions, updateSubmissionStatus } from "@/lib/store";
-import { requireAgent, requireSales } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { apiError } from "@/lib/api";
 import { logAudit } from "@/lib/audit";
 import { statusUpdateSchema } from "@/lib/validation";
@@ -47,7 +47,7 @@ async function requestStatusFor(s: Submission): Promise<string | undefined> {
 
 export async function GET(request: Request) {
   try {
-    const agent = await requireAgent();
+    const agent = await requirePermission("leads", "view");
     const { searchParams } = new URL(request.url);
     const type = searchParams.get("type");
     const role = searchParams.get("role");
@@ -77,13 +77,16 @@ export async function GET(request: Request) {
     return NextResponse.json(enriched);
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Error";
-    return NextResponse.json({ error: msg }, { status: msg === "Unauthorized" ? 401 : 500 });
+    return NextResponse.json(
+      { error: msg },
+      { status: msg === "Unauthorized" ? 401 : msg === "Forbidden" ? 403 : 500 },
+    );
   }
 }
 
 export async function PATCH(request: Request) {
   try {
-    const agent = await requireSales();
+    const agent = await requirePermission("leads", "edit");
     const body = await request.json();
     const parsed = statusUpdateSchema.safeParse(body);
 

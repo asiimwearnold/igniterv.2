@@ -7,6 +7,7 @@ import {
 } from "./session-token";
 import { getAgentById } from "./agents";
 import type { Agent } from "./types";
+import { can, type Action, type Resource } from "./permissions";
 
 const COOKIE_NAME = "igniterv_session";
 const MAX_AGE = 60 * 60 * 24 * 7;
@@ -76,5 +77,19 @@ export async function requireSales(): Promise<Agent> {
   if (agent.role !== "admin" && agent.role !== "sales_agent") {
     throw new Error("Forbidden");
   }
+  return agent;
+}
+
+/**
+ * Resolve the signed-in agent and require `action` on `resource` per the
+ * single permission table in `permissions.ts`. Replaces the bespoke
+ * `requireAdmin` / `requireOps` / `requireSales` guards in dashboard routes.
+ */
+export async function requirePermission(
+  resource: Resource,
+  action: Action,
+): Promise<Agent> {
+  const agent = await requireAgent();
+  if (!can(agent.role, resource, action)) throw new Error("Forbidden");
   return agent;
 }

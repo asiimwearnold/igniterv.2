@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireAgent, requireOps } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { apiError } from "@/lib/api";
 import { logAudit } from "@/lib/audit";
 import { syncTicket } from "@/lib/tickets";
@@ -25,23 +25,27 @@ const CAR_LABELS: Record<string, string> = {
   suv: "SUV",
   sedan: "Sedan",
   truck: "Truck",
+  bike: "Bike",
 };
 
 const DEFAULT_HOST_IMAGE = "/uploads/seed/1502877338535-766e1452684a.jpg";
 
 export async function GET() {
   try {
-    await requireAgent();
+    await requirePermission("hosts", "view");
     return NextResponse.json(await getHostApplications());
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Error";
-    return NextResponse.json({ error: msg }, { status: msg === "Unauthorized" ? 401 : 500 });
+    return NextResponse.json(
+      { error: msg },
+      { status: msg === "Unauthorized" ? 401 : msg === "Forbidden" ? 403 : 500 },
+    );
   }
 }
 
 export async function PATCH(request: Request) {
   try {
-    const agent = await requireOps();
+    const agent = await requirePermission("hosts", "edit");
     const body = await request.json();
     const parsed = hostApplicationActionSchema.safeParse(body);
     if (!parsed.success) {
@@ -162,7 +166,7 @@ export async function PATCH(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
-    const agent = await requireOps();
+    const agent = await requirePermission("hosts", "delete");
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
     if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });

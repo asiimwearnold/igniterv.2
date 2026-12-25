@@ -1153,7 +1153,7 @@ function BookingForm({ listing }: { listing: ListingDetailData }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          kind: "car_rental",
+          kind: listing.category === "bike" ? "bike_rental" : "car_rental",
           itemId: listing.id,
           customerName: String(data.get("name") || ""),
           phone: String(data.get("phone") || ""),

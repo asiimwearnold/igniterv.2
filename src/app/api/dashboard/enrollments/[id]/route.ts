@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireAgent } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import {
   setEnrollmentStatus,
   updateEnrollmentStep,
@@ -18,7 +18,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const agent = await requireAgent();
+    const agent = await requirePermission("students", "edit");
     const { id } = await params;
     const parsed = schema.safeParse(await request.json().catch(() => ({})));
     if (!parsed.success) {

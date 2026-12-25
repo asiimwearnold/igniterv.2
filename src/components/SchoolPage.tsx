@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { drivingPackages } from "@/data/packages";
+import { allCourses } from "@/data/packages";
 import FormToast from "./FormToast";
 import { useSubmitForm } from "@/hooks/useSubmitForm";
 import { useCustomer } from "@/hooks/useCustomer";
@@ -26,7 +26,7 @@ export default function SchoolPage() {
   const { submit, loading, toast, dismissToast } = useSubmitForm();
   const customer = useCustomer();
   const [selectedPkg, setSelectedPkg] = useState(
-    drivingPackages.find((p) => p.featured)?.name ?? drivingPackages[0].name,
+    allCourses.find((p) => p.featured)?.name ?? allCourses[0].name,
   );
 
   async function handleEnroll(event: FormEvent<HTMLFormElement>) {
@@ -50,7 +50,7 @@ export default function SchoolPage() {
       <div className="inner-page__hero inner-page__hero--school">
         <div className="inner-page__hero-inner">
           <FadeIn>
-            <div className="section-label">Driving School</div>
+            <div className="section-label">Automotive School</div>
             <h1 className="inner-page__title">
               Learn With <em>Confidence</em>
             </h1>
@@ -83,7 +83,7 @@ export default function SchoolPage() {
           <div id="school-packages">
             <h2 className="school-section-title">Choose a Package</h2>
             <div className="packages">
-              {drivingPackages.map((pkg) => (
+              {allCourses.map((pkg) => (
                 <button
                   key={pkg.name}
                   type="button"

@@ -112,12 +112,14 @@ const CAR_LABELS: Record<string, string> = {
   suv: "SUV",
   sedan: "Sedan",
   truck: "Truck",
+  bike: "Bike",
 };
 
 const CAR_CHIPS = [
   { key: "suv", label: "SUVs" },
   { key: "sedan", label: "Sedans" },
   { key: "truck", label: "Trucks" },
+  { key: "bike", label: "Bikes" },
 ];
 
 const EQUIPMENT_CHIPS = Object.entries(equipmentCategoryLabels).map(
@@ -269,12 +271,15 @@ export default function MarketplaceBrowser({
   initialCars,
   initialEquipment,
   department,
+  initialCategory,
 }: {
   initialView?: MarketplaceView;
   locked?: boolean;
   initialSearch?: string;
   /** Active department key for the sidebar "Explore" links. */
   department?: string;
+  /** Preselect a single category (e.g. "bike" on the /bikes page). */
+  initialCategory?: string;
   /** Server-rendered listings so the first paint shows cards, not skeletons. */
   initialCars?: CarRecord[];
   initialEquipment?: EquipmentRecord[];
@@ -291,7 +296,9 @@ export default function MarketplaceBrowser({
   const [view, setView] = useState<MarketplaceView>(initialView);
   const [search, setSearch] = useState(initialSearch);
   const [conditions, setConditions] = useState<("new" | "used")[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
+  const [categories, setCategories] = useState<string[]>(
+    initialCategory ? [initialCategory] : [],
+  );
   const [rentFilter, setRentFilter] = useState<"all" | "sale" | "rent">("all");
   const [budgets, setBudgets] = useState<string[]>([]);
   const [inspectedOnly, setInspectedOnly] = useState(false);

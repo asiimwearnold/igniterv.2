@@ -20,6 +20,7 @@ export type ListingDetailData = {
   specs: string[];
   condition: "new" | "used";
   categoryLabel: string;
+  category?: CarCategory;
   imageUrl: string;
   images: string[];
   price: string;
@@ -55,6 +56,7 @@ const CAR_LABELS: Record<CarCategory, string> = {
   suv: "SUV",
   sedan: "Sedan",
   truck: "Truck",
+  bike: "Bike",
 };
 
 function gallery(primary: string, extra?: string[]): string[] {
@@ -77,6 +79,7 @@ export function carToDetail(car: CarRecord): ListingDetailData {
     specs: car.specs,
     condition: car.condition,
     categoryLabel: CAR_LABELS[car.category] ?? car.category,
+    category: car.category,
     imageUrl: car.imageUrl,
     images: gallery(car.imageUrl, car.images),
     price: car.price,

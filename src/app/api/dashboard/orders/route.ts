@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireAgent, requireOps } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { apiError } from "@/lib/api";
 import { logAudit } from "@/lib/audit";
 import { restoreEquipmentStock } from "@/lib/equipment-store";
@@ -13,20 +13,20 @@ import { orderStatusSchema } from "@/lib/validation";
 
 export async function GET() {
   try {
-    await requireAgent();
+    await requirePermission("orders", "view");
     return NextResponse.json(await getOrders());
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Error";
     return NextResponse.json(
       { error: msg },
-      { status: msg === "Unauthorized" ? 401 : 500 },
+      { status: msg === "Unauthorized" ? 401 : msg === "Forbidden" ? 403 : 500 },
     );
   }
 }
 
 export async function PATCH(request: Request) {
   try {
-    const agent = await requireOps();
+    const agent = await requirePermission("orders", "edit");
     const body = await request.json();
     const parsed = orderStatusSchema.safeParse(body);
     if (!parsed.success) {

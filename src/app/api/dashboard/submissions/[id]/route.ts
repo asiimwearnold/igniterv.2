@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireAgent } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { apiError } from "@/lib/api";
 import { getSubmissionById } from "@/lib/store";
 import { getCallLog } from "@/lib/calls-store";
@@ -11,7 +11,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const agent = await requireAgent();
+    const agent = await requirePermission("leads", "view");
     const { id } = await params;
     const submission = await getSubmissionById(id);
     if (!submission) return NextResponse.json({ error: "Not found" }, { status: 404 });

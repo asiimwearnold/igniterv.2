@@ -11,6 +11,8 @@ export const PHASE_LABELS: Record<CourseStepKind, string> = {
   practical: "Practical",
   assessment: "Assessment",
   license: "Licence",
+  workshop: "Workshop",
+  certificate: "Certificate",
 };
 
 export function progressOf(e: Enrollment): {

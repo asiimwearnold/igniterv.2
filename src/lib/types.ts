@@ -41,7 +41,7 @@ export type Agent = {
   createdAt: string;
 };
 
-export type CarCategory = "suv" | "sedan" | "truck";
+export type CarCategory = "suv" | "sedan" | "truck" | "bike";
 
 /** Marketplace modes for a listing. Omitting the field on legacy records means "sale". */
 export type ListingMode = "sale" | "rent" | "sale_and_rent";
@@ -93,6 +93,10 @@ export type CarRecord = {
   dailyRate?: number;         // UGX per rental day
   weeklyRate?: number;        // UGX per 7-day rental
   rentalDeposit?: number;     // refundable security deposit
+  /** Trip-cost fields: included distance per rental day, and per-unit charges. */
+  includedKmPerDay?: number;  // km/day included in the base rate (default 100)
+  excessKmRate?: number;      // UGX per extra km beyond the allowance
+  lateHourRate?: number;      // UGX per hour returned after the scheduled end
   inspection?: InspectionReport;
   createdAt: string;
   updatedAt: string;
@@ -159,7 +163,7 @@ export type EquipmentRecord = {
   updatedAt: string;
 };
 
-export type BookingKind = "car_rental" | "equipment_rental";
+export type BookingKind = "car_rental" | "bike_rental" | "equipment_rental";
 export type BookingStatus =
   | "pending"
   | "confirmed"
@@ -189,6 +193,41 @@ export type Booking = {
   paymentStatus?: PaymentStatus;
   createdAt: string;
   updatedAt: string;
+};
+
+// ── Trip telemetry (rental GPS) ──────────────────────────────────────────
+
+export type TelemetryProviderName = "none" | "mock" | "traccar";
+
+/** One position/velocity fix. Field names mirror Traccar/NMEA; units are km/h and km. */
+export type TripSample = {
+  at: string;          // ISO timestamp
+  lat: number;
+  lng: number;
+  speedKph?: number;   // normalised from knots (× 1.852) by the adapter
+  courseDeg?: number;  // 0–360
+  altitudeM?: number;
+  accuracyM?: number;
+  valid: boolean;
+  odometerKm?: number;
+};
+
+export type TripSummary = {
+  distanceKm: number;
+  maxSpeedKph: number;
+  avgSpeedKph: number;
+  durationS: number;
+};
+
+/** Persisted trip record (meta only — samples/summary are resolved on read). */
+export type TripTelemetry = {
+  provider: TelemetryProviderName;
+  deviceId?: string;   // provider-side id; never exposed to the browser
+  startedAt?: string;
+  endedAt?: string;
+  startOdometerKm?: number;
+  endOdometerKm?: number;
+  summary?: TripSummary; // frozen when the trip ends
 };
 
 export const mechanicServiceTypes = [
@@ -639,7 +678,13 @@ export type Store = {
 
 // ── Driving school: courses, learning path & progress ──
 
-export type CourseStepKind = "theory" | "practical" | "assessment" | "license";
+export type CourseStepKind =
+  | "theory"
+  | "practical"
+  | "assessment"
+  | "license"
+  | "workshop"
+  | "certificate";
 
 export type CourseStep = {
   id: string;

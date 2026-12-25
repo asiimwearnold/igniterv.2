@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireOps } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { apiError } from "@/lib/api";
 import { logAudit } from "@/lib/audit";
 import { getProviderById, setProviderSubscription } from "@/lib/providers-store";
@@ -8,7 +8,7 @@ import { providerSubscriptionSchema } from "@/lib/validation";
 /** PATCH — activate or cancel a mechanic's "Direct" subscription. */
 export async function PATCH(request: Request) {
   try {
-    const agent = await requireOps();
+    const agent = await requirePermission("partners", "edit");
     const parsed = providerSubscriptionSchema.safeParse(await request.json());
     if (!parsed.success) {
       return NextResponse.json({ error: "Invalid request" }, { status: 400 });

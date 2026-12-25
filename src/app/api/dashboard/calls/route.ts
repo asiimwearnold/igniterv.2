@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { apiError } from "@/lib/api";
-import { requireAgent } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { resolveClientTarget } from "@/lib/call-auth";
 import { createCallSession } from "@/lib/calls-store";
 import { rateLimit, tooManyRequests } from "@/lib/rate-limit";
@@ -11,7 +11,7 @@ import { getSubmissionById, recordLeadCall } from "@/lib/store";
 /** POST — staff calls any registered customer account (in-app, WebRTC). */
 export async function POST(request: Request) {
   try {
-    const agent = await requireAgent();
+    const agent = await requirePermission("calls", "edit");
     const parsed = staffCallCreateSchema.safeParse(await request.json().catch(() => ({})));
     if (!parsed.success) {
       return NextResponse.json({ error: "customerId is required" }, { status: 400 });

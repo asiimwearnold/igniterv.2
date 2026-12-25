@@ -9,15 +9,34 @@ import { purposeLabels, type Purpose } from "@/lib/types";
 type CustomerRow = {
   id: string;
   name: string;
-  email: string;
+  email?: string;
   phone: string;
   purposes: Purpose[];
-  createdAt: string;
+  createdAt?: string;
+  lastActivityAt?: string;
 };
 
 const BUYING: Purpose[] = ["buy_car", "buy_parts", "rent", "sell", "mechanic_service"];
 const SELLING_HOSTING: Purpose[] = ["sell", "host"];
 const STUDENT: Purpose[] = ["driving_school", "license"];
+
+function timeAgo(iso?: string) {
+  if (!iso) return "—";
+  const ms = Date.now() - new Date(iso).getTime();
+  if (Number.isNaN(ms)) return "—";
+  const mins = Math.round(ms / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.round(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.round(hrs / 24);
+  if (days < 30) return `${days}d ago`;
+  return new Date(iso).toLocaleDateString("en-UG", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
 
 export default function CustomersPanel() {
   const { phase, callClient } = useCall();
@@ -65,7 +84,7 @@ export default function CustomersPanel() {
       if (!needle) return true;
       return (
         c.name.toLowerCase().includes(needle) ||
-        c.email.toLowerCase().includes(needle) ||
+        (c.email ?? "").toLowerCase().includes(needle) ||
         c.phone.replace(/\s/g, "").includes(compactNeedle)
       );
     });
@@ -144,7 +163,7 @@ export default function CustomersPanel() {
           <table className="dashboard-table">
             <thead>
               <tr>
-                <th>Joined</th>
+                <th>Last active</th>
                 <th>Customer</th>
                 <th>Contact</th>
                 <th>Purposes</th>
@@ -155,11 +174,7 @@ export default function CustomersPanel() {
               {filtered.map((c) => (
                 <tr key={c.id}>
                   <td>
-                    {new Date(c.createdAt).toLocaleDateString("en-UG", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
+                    {timeAgo(c.lastActivityAt ?? c.createdAt)}
                   </td>
                   <td>
                     <strong>{c.name}</strong>
@@ -170,9 +185,11 @@ export default function CustomersPanel() {
                     </div>
                   </td>
                   <td>
-                    <div style={{ color: "#888", fontSize: "0.8rem" }}>
-                      <a href={`mailto:${c.email}`}>{c.email}</a>
-                    </div>
+                    {c.email && (
+                      <div style={{ color: "#888", fontSize: "0.8rem" }}>
+                        <a href={`mailto:${c.email}`}>{c.email}</a>
+                      </div>
+                    )}
                     <div style={{ color: "#888", fontSize: "0.8rem" }}>
                       <PhoneContact phone={c.phone} name={c.name} />
                     </div>
