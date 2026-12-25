@@ -7,7 +7,7 @@ import { z } from "zod";
 
 const schema = z.object({
   stepId: z.string().min(1).max(80),
-  status: z.enum(["in_progress", "completed"]),
+  status: z.enum(["in_progress", "completed", "not_started"]),
 });
 
 /** PATCH — a customer marks a self-paced theory step (practical needs an instructor). */

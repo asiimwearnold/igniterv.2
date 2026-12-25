@@ -21,10 +21,11 @@ offline browsing.
 - **Category shelves.** While browsing (no search, filters or custom sort)
   `/marketplace`, `/rent` and `/equipment` show horizontally scrolling category
   rails — Featured, For rent, SUVs / Sedans / Trucks, and one rail per parts
-  category — with snap scrolling and peeking cards. **See all** on a shelf
-  applies that category and switches to the 2-up results grid; **View all N**
-  shows everything; **← Categories** returns to the rails. Any search, filter
-  or sort change switches to the grid automatically.
+  category — with mandatory snap scrolling and one card per view (a sliver of
+  the next card peeks in as the swipe affordance). **See all** on a shelf
+  applies that category and switches to the single-column results grid; **View
+  all N** shows everything; **← Categories** returns to the rails. Any search,
+  filter or sort change switches to the grid automatically.
 - **No website copy on phones.** Browse screens hide their marketing hero;
   content pages show a compact title bar (eyebrow + blurb hidden); the
   "Sections / Explore" sidebar chip is removed (tabs + drawer replace it);
@@ -238,7 +239,7 @@ same Zod schemas — the desktop DOM and CSS paths are unchanged.
   search` when filtering, and a **sort chip** that opens the filter sheet.
   `← Categories` replaces the count when a sort or "View all" is active.
 - Browsing is unchanged: category shelves with `View all N →` / `See all →`.
-  Typing, filtering or sorting switches to the 2-up grid as before.
+  Typing, filtering or sorting switches to the single-column grid as before.
 
 **Filter sheet (phones)** — replaces the sideways sidebar drawer
 - The facet markup is shared with the desktop `<aside>` (`renderFacets`), so
@@ -303,7 +304,7 @@ same Zod schemas — the desktop DOM and CSS paths are unchanged.
   offline screen, logout purges cached pages), and the
   phone shell at 390×844 (Shop · Rent · Parts · Sell tab roots, 44px app-bar
   targets, pushed `/login` + `/cart` with back chevron + title and no tab bar,
-  category shelves → "See all" → 2-up results grid, hidden website copy,
+  category shelves → "See all" → single-column results grid, hidden website copy,
   drawer, install sheet once-per-session + manual, desktop layout untouched).
 - `npm run smoke:mobile` (needs `next start -p 3011`, Chrome/Edge and the seeded
   test accounts) — 354 checks across **all 40 routes** at 390×844 (public,
@@ -316,8 +317,8 @@ same Zod schemas — the desktop DOM and CSS paths are unchanged.
   overlays (`/account?tab=school`) show the AppBar with no tab bar — plus slim
   app footer, no marketing prose (hero blurb, Sections chip, footer grid),
   self-hosted font resolution, category shelves scrolling horizontally on
-  `/marketplace`, `/rent` and `/equipment`, shelf "See all" → filtered 2-up
-  grid → "← Categories" round-trip, **marketplace header + filter sheet**
+  `/marketplace`, `/rent` and `/equipment`, shelf "See all" → filtered
+  single-column grid → "← Categories" round-trip, **marketplace header + filter sheet**
   (sticky search pill, 48px filter button, 4 segments, no Search button /
   toolbar / sidebar; typing filters to the grid + clear button; sheet with sort
   radios, 48px facet rows, only Category open, badge + chip + Show N on tick,

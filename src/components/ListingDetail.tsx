@@ -338,25 +338,26 @@ export default function ListingDetail({ listing }: { listing: ListingDetailData 
             <span className="listing-pager__expand" aria-hidden>
               <IconArrowsMaximize size={15} stroke={1.9} />
             </span>
-            {inspectionEval && (
-              <span className="listing-pager__inspect">
-                <IconShieldCheck size={14} stroke={1.9} aria-hidden />
-                {inspectionEval.score}/100 ·{" "}
-                {inspectionGradeLabels[inspectionEval.grade]}
-              </span>
-            )}
-            {images.length > 1 && (
-              <span className="listing-pager__count">
-                {activeImg + 1} / {images.length}
-              </span>
-            )}
-            {images.length > 1 && images.length <= 8 && (
-              <span className="listing-pager__dots" aria-hidden>
-                {images.map((src, i) => (
-                  <i key={src} className={i === activeImg ? "is-active" : undefined} />
-                ))}
-              </span>
-            )}
+            <div className="listing-pager__bar">
+              {inspectionEval && (
+                <span className="listing-pager__inspect">
+                  <IconShieldCheck size={14} stroke={1.9} aria-hidden />
+                  {inspectionEval.score}/100
+                </span>
+              )}
+              {images.length > 1 && images.length <= 8 && (
+                <span className="listing-pager__dots" aria-hidden>
+                  {images.map((src, i) => (
+                    <i key={src} className={i === activeImg ? "is-active" : undefined} />
+                  ))}
+                </span>
+              )}
+              {images.length > 1 && (
+                <span className="listing-pager__count">
+                  {activeImg + 1} / {images.length}
+                </span>
+              )}
+            </div>
           </div>
         ) : (
           <div className="listing-gallery">

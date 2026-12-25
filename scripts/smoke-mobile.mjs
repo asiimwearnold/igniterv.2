@@ -489,8 +489,8 @@ try {
   await sleep(700);
   const s2 = await evaluate(AUDIT);
   check(
-    `shelves: "See all" (${shelfLabel || "?"}) filters into the 2-up results grid`,
-    Boolean(shelfLabel) && !s2.shelves.visible && s2.shelves.gridVisible && s2.shelves.gridCols === 2 && s2.url.includes("cat="),
+    `shelves: "See all" (${shelfLabel || "?"}) filters into the single-column results grid`,
+    Boolean(shelfLabel) && !s2.shelves.visible && s2.shelves.gridVisible && s2.shelves.gridCols === 1 && s2.url.includes("cat="),
     JSON.stringify({ shelves: s2.shelves, url: s2.url }),
   );
 
@@ -501,8 +501,8 @@ try {
   await sleep(700);
   const s3 = await evaluate(AUDIT);
   check(
-    'shelves: "View all" shows the 2-up grid + "← Categories"',
-    s3.shelves.gridVisible && s3.shelves.gridCols === 2 && !s3.shelves.visible && Boolean(s3.targets[".mp-browse-back"]),
+    'shelves: "View all" shows the single-column grid + "← Categories"',
+    s3.shelves.gridVisible && s3.shelves.gridCols === 1 && !s3.shelves.visible && Boolean(s3.targets[".mp-browse-back"]),
     JSON.stringify(s3.shelves),
   );
   await evaluate(`document.querySelector(".mp-browse-back")?.click(); true`);
@@ -569,9 +569,9 @@ try {
     url: location.search,
   }))()`);
   check(
-    "marketplace: typing switches shelves → 2-up grid, counts results and shows the clear button",
+    "marketplace: typing switches shelves → single-column grid, counts results and shows the clear button",
     searched.shelves.gridVisible &&
-      searched.shelves.gridCols === 2 &&
+      searched.shelves.gridCols === 1 &&
       !searched.shelves.visible &&
       searchState.clear &&
       searchState.count.toLowerCase().includes("showing") &&
