@@ -7,8 +7,9 @@
  *   - every site page keeps the 5-tab bottom bar + active tab + 44px app bar
  *     + compact footer + bottom padding above the tab bar,
  *   - the partner pages (/partners, /partner/login, /partner) keep the tab bar,
- *   - dashboard pages hide the site tab bar, drop its bottom padding, and
- *     render data tables as stacked cards (no sideways scroll),
+ *   - dashboard pages hide the site tab bar, drop its bottom padding, show a
+ *     fixed bottom tab bar (≥4 tabs, ≥48px items) and render data tables as
+ *     stacked cards (no sideways scroll),
  *   - secondary controls meet the phone touch-target minimums.
  *
  * Usage:
@@ -173,8 +174,13 @@ const AUDIT = `(() => {
     dashTabbar: (() => {
       const el = document.querySelector(".dashboard-tabbar");
       if (!el || !vis(el)) return null;
-      const r = el.getBoundingClientRect();
-      return { h: Math.round(r.h), tabs: el.querySelectorAll(".dashboard-tabbar__item").length };
+      const r = rectOf(el);
+      const items = [...el.querySelectorAll(".dashboard-tabbar__item")];
+      return {
+        h: Math.round(r.h),
+        tabs: items.length,
+        itemH: Math.min(...items.map((i) => rectOf(i).h)),
+      };
     })(),
     tables,
     shelves,
@@ -423,8 +429,11 @@ try {
       if (m.dashboardShell) {
         check(
           `${path}: dashboard bottom tab bar (4–5 tabs, ≥48px)`,
-          Boolean(m.dashTabbar) && m.dashTabbar.tabs >= 4 && m.dashTabbar.h >= 48,
-          m.dashTabbar ? `${m.dashTabbar.tabs} tabs, ${m.dashTabbar.h}px` : "missing",
+          Boolean(m.dashTabbar) && m.dashTabbar.tabs >= 4 && m.dashTabbar.h >= 48 &&
+            m.dashTabbar.itemH >= 44,
+          m.dashTabbar
+            ? `${m.dashTabbar.tabs} tabs, ${m.dashTabbar.h}px, item=${m.dashTabbar.itemH}px`
+            : "missing",
         );
         check(
           `${path}: data tables render as stacked cards (no sideways scroll)`,

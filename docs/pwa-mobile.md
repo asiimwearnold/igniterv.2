@@ -307,7 +307,7 @@ same Zod schemas — the desktop DOM and CSS paths are unchanged.
   category shelves → "See all" → single-column results grid, hidden website copy,
   drawer, install sheet once-per-session + manual, desktop layout untouched).
 - `npm run smoke:mobile` (needs `next start -p 3011`, Chrome/Edge and the seeded
-  test accounts) — 354 checks across **all 40 routes** at 390×844 (public,
+  test accounts) — 361 checks across **all 40 routes** at 390×844 (public,
   customer, partner and staff): phone `/` lands on `/marketplace`, no
   horizontal overflow, every route classified into its shell kind — tab roots
   (`/marketplace`, `/rent`, `/equipment`, `/sell`, `/account`) show the 5-tab
@@ -334,8 +334,9 @@ same Zod schemas — the desktop DOM and CSS paths are unchanged.
   validation on empty details, AppBar back returning to step 1, the `image/*`
   photo picker on the photos step, review summary with Submit), and
   touch-target minimums for secondary controls. Staff pages must hide the site
-  tab bar, drop its bottom padding, keep a 44px menu button, and scroll wide
-  tables inside their card instead of clipping columns. **Account** checks log
+  tab bar, drop its bottom padding, and show a fixed **dashboard bottom tab
+  bar** (≥4 tabs, ≥48px items) while they scroll wide tables inside their card
+  instead of clipping columns. **Account** checks log
   in as the seeded student (hub rows = School + Licence, no Orders, 56px rows,
   identity + sign-out row; `/account?tab=school` deep link opens School and
   Back lands on the hub; row tap pushes a section with the AppBar title and
