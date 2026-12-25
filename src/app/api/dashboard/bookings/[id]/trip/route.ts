@@ -19,7 +19,7 @@ const schema = z.object({
   endOdometerKm: z.number().positive().optional(),
 });
 
-/** POST — ops starts, ends, or simulates a rental trip. */
+/** POST: ops starts, ends, or simulates a rental trip. */
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },

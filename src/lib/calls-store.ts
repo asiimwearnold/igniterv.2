@@ -26,7 +26,7 @@ export type CallDescription = { type: "offer" | "answer"; sdp: string };
 export type CallSession = {
   id: string;
   bookingId?: string;
-  /** Lead (submission) this staff-initiated call is about — enables per-lead history. */
+  /** Lead (submission) this staff-initiated call is about: enables per-lead history. */
   submissionId?: string;
   caller: CallParty;
   callee: CallParty;
@@ -46,7 +46,7 @@ export const MAX_AGE_MS = 2 * 60 * 60 * 1000;
 
 const TERMINAL: CallStatus[] = ["declined", "ended", "missed", "failed"];
 
-/** In-memory signaling sessions — local-dev fallback only (single instance). */
+/** In-memory signaling sessions: local-dev fallback only (single instance). */
 const sessions = new Map<string, CallSession>();
 
 const CALLS_FILE = "calls.json";

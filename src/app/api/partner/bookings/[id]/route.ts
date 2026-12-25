@@ -7,7 +7,7 @@ import {
 import { requireProvider } from "@/lib/provider-auth";
 import { mechanicBookingRespondSchema } from "@/lib/validation";
 
-/** POST — this mechanic accepts (confirm) or declines (decline) a request. */
+/** POST: this mechanic accepts (confirm) or declines (decline) a request. */
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },

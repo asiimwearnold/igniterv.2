@@ -14,7 +14,7 @@ import PwaManager from "@/components/PwaManager";
 import ShellRuntime from "@/components/ShellRuntime";
 
 // Self-hosted fonts (latin subsets): builds and page loads no longer depend on
-// fetching Google Fonts — the build failed repeatedly when that request flaked.
+// fetching Google Fonts: the build failed repeatedly when that request flaked.
 const bebasNeue = localFont({
   src: "./fonts/BebasNeue-Regular.woff2",
   weight: "400",
@@ -35,7 +35,7 @@ const dmSans = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
-  title: "Ignite RV — Buy, Rent & Sell Cars, Parts & Accessories | Kampala",
+  title: "Ignite RV: Buy, Rent & Sell Cars, Parts & Accessories | Kampala",
   description:
     "Kampala's car marketplace. Buy or rent cars, shop parts and accessories by make, model and year, sell your car free, and join the driving school at Ignite RV.",
   manifest: "/manifest.webmanifest",

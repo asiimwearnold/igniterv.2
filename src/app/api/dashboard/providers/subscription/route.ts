@@ -5,7 +5,7 @@ import { logAudit } from "@/lib/audit";
 import { getProviderById, setProviderSubscription } from "@/lib/providers-store";
 import { providerSubscriptionSchema } from "@/lib/validation";
 
-/** PATCH — activate or cancel a mechanic's "Direct" subscription. */
+/** PATCH: activate or cancel a mechanic's "Direct" subscription. */
 export async function PATCH(request: Request) {
   try {
     const agent = await requirePermission("partners", "edit");

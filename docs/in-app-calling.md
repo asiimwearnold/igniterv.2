@@ -1,8 +1,8 @@
-# In-app calling — production setup
+# In-app calling: production setup
 
 Staff can now call any registered customer account from the dashboard
 (`/dashboard/customers`, plus the **Call** button on Leads rows when a lead
-resolves to a customer account). Calls run over WebRTC inside Ignite RV — the
+resolves to a customer account). Calls run over WebRTC inside Ignite RV: the
 customer's device rings, they accept/decline, and both sides talk in-app. No
 phone numbers or external apps.
 
@@ -12,7 +12,7 @@ customer's site/PWA is closed). Neither is wired yet.
 
 ---
 
-## 1. TURN — required for calls on mobile data
+## 1. TURN: required for calls on mobile data
 
 ### Why
 The app currently only configures a public STUN server
@@ -22,7 +22,7 @@ direct peer connection. A TURN relay fixes this by proxying media when direct
 connections are impossible.
 
 ### Configure
-Set these in Vercel (project → Settings → Environment Variables) — they are
+Set these in Vercel (project → Settings → Environment Variables): they are
 already documented in `.env.example`:
 
 ```
@@ -32,16 +32,16 @@ NEXT_PUBLIC_TURN_CREDENTIAL=change-me
 ```
 
 The values are read in `src/lib/webrtc.ts` (`getIceServers`). Because they are
-`NEXT_PUBLIC_*`, they are inlined into the client bundle at build time — set
+`NEXT_PUBLIC_*`, they are inlined into the client bundle at build time: set
 them **before** deploying, and redeploy after changing them.
 
 `NEXT_PUBLIC_TURN_URL` may be a comma-separated list of URIs (e.g.
-`turn:…:3478,turns:…:5349`) — `getIceServers` passes the whole string as `urls`.
+`turn:…:3478,turns:…:5349`): `getIceServers` passes the whole string as `urls`.
 
 ### Pick a TURN provider
-- **Twilio Network Traversal** — cheap, static long-term credentials, easy.
-- **Metered / Xirsys / Cloudflare Calls** — hosted TURN with REST or static creds.
-- **coturn** (self-host) — full control; run `turnserver` with `--static-auth-secret`
+- **Twilio Network Traversal**: cheap, static long-term credentials, easy.
+- **Metered / Xirsys / Cloudflare Calls**: hosted TURN with REST or static creds.
+- **coturn** (self-host): full control; run `turnserver` with `--static-auth-secret`
   and mint HMAC credentials, or static `--user`.
 
 ### CSP note
@@ -57,7 +57,7 @@ or one-way on mobile yet works on Wi-Fi, TURN is missing or misconfigured.
 
 ---
 
-## 2. Web Push — ring when the site/PWA is closed
+## 2. Web Push: ring when the site/PWA is closed
 
 Currently the incoming-call overlay only shows while the customer has the site or
 PWA open (a 3 s poll against `/api/calls/incoming`). "WhatsApp-style" ringing
@@ -131,7 +131,7 @@ once at module load.
 - **iOS/Safari**: Web Push requires the app to be installed to the home screen
   (Add to Home Screen) and iOS 16.4+. Not available in Safari tabs.
 - **Desktop**: Chrome/Edge/Firefox support it in ordinary tabs.
-- Push payload size is small (~4 KB) — keep the body short.
+- Push payload size is small (~4 KB): keep the body short.
 
 ---
 

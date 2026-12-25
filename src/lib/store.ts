@@ -62,7 +62,7 @@ export async function addSubmission(
     await createStaffNotification({
       audience: audienceForSubmissionType(entry.type),
       title: `New ${submissionTypeLabels[entry.type]}`,
-      body: `${entry.name}${entry.message ? ` — ${entry.message.slice(0, 140)}` : ""}`,
+      body: `${entry.name}${entry.message ? `: ${entry.message.slice(0, 140)}` : ""}`,
       href: hrefForSubmissionType(entry.type),
       entityType: entry.type,
       entityId:
@@ -161,7 +161,7 @@ export async function addLicenseApplication(
     name: app.name,
     phone: app.phone,
     email: app.email,
-    message: `License application (${app.licenseType}) — tracking ID ${entry.id.slice(0, 8)}`,
+    message: `License application (${app.licenseType}): tracking ID ${entry.id.slice(0, 8)}`,
     metadata: { licenseId: entry.id, licenseType: app.licenseType },
     source: "website",
   });

@@ -46,7 +46,7 @@ export const services: Service[] = [
     icon: IconTool,
     title: "Car Equipment",
     description:
-      "Roof boxes, child seats, dash cams, tyres, tools and car care kits — buy outright or rent for your trip.",
+      "Roof boxes, child seats, dash cams, tyres, tools and car care kits: buy outright or rent for your trip.",
     href: "/equipment",
     cta: "Shop equipment",
   },

@@ -1,7 +1,7 @@
-# Ignite RV — Deploy & Operations Runbook
+# Ignite RV: Deploy & Operations Runbook
 
 This app is a **single-instance Next.js server** with file-based persistence.
-Read the top section before choosing hosting — serverless platforms (Vercel,
+Read the top section before choosing hosting: serverless platforms (Vercel,
 Netlify functions) will lose data and uploads.
 
 ## 1. Architecture constraints
@@ -23,7 +23,7 @@ Copy `.env.example` to `.env.local` (or set env vars in the process manager).
 
 | Variable | Required | Notes |
 | --- | --- | --- |
-| `NEXT_PUBLIC_APP_URL` | ✅ | Public origin (e.g. `https://igniterv.co.ug`) — used in emails, robots, sitemap, payment return URLs |
+| `NEXT_PUBLIC_APP_URL` | ✅ | Public origin (e.g. `https://igniterv.co.ug`): used in emails, robots, sitemap, payment return URLs |
 | `AUTH_SECRET` | ✅ in production | Long random string (`openssl rand -base64 48`). The app refuses to sign sessions without it and rejects the dev default. Rotating it signs everyone out |
 | `ADMIN_BOOTSTRAP_EMAIL` + `ADMIN_BOOTSTRAP_PASSWORD` | First boot only | Creates the first staff admin when `data/agents.json` is missing. **Production never seeds a default password.** Remove both vars after the first start and change the password in Dashboard → Agents |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `NOTIFY_EMAIL` | Recommended | Staff lead alerts + customer order/booking confirmations and payment receipts. Without SMTP those emails are skipped (flows still work) |
@@ -48,11 +48,11 @@ npm run build
 npm run start -- -p 3000
 
 # 3. First admin: either bootstrap via env (ADMIN_BOOTSTRAP_*) or, for QA only:
-#    npm run seed:test-accounts   # creates *@test.igniterv.co.ug accounts + demo data — never on prod
+#    npm run seed:test-accounts   # creates *@test.igniterv.co.ug accounts + demo data: never on prod
 ```
 
 Put a reverse proxy (Caddy/Nginx) in front for HTTPS. The app already sends
-security headers (CSP, HSTS, nosniff, frame options) — see `next.config.ts`.
+security headers (CSP, HSTS, nosniff, frame options): see `next.config.ts`.
 
 ## 4. Verify after every deploy
 
@@ -104,7 +104,7 @@ Schedule it nightly (cron example; use Task Scheduler on Windows):
 3. Start the server and run the smoke scripts.
 4. Confirm a recent order/booking/photo is present in the dashboard.
 
-Copy the `backups/` folder off the server as well — a backup on the same disk
+Copy the `backups/` folder off the server as well: a backup on the same disk
 does not survive disk failure.
 
 ## 7. Scheduled work (status)

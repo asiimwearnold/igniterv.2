@@ -32,7 +32,7 @@ export async function resizeImageFile(
     const name = `${file.name.replace(/\.[^.]+$/, "") || "photo"}.jpg`;
     return new File([blob], name, { type: "image/jpeg" });
   } catch {
-    // Unsupported format for createImageBitmap — let the server validate it.
+    // Unsupported format for createImageBitmap: let the server validate it.
     return file;
   }
 }

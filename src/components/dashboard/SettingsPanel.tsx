@@ -149,7 +149,7 @@ export default function SettingsPanel() {
         )}
       </div>
 
-      {/* Notifications — admin only */}
+      {/* Notifications: admin only */}
       {agent?.role === "admin" && (
         <div className="settings-card">
           <h3>Notification configuration</h3>
@@ -165,11 +165,11 @@ SMTP_USER=your@email.com
 SMTP_PASS=app-password
 NOTIFY_EMAIL=sales@igniterv.co.ug
 
-# WhatsApp option A — CallMeBot (free)
+# WhatsApp option A: CallMeBot (free)
 CALLMEBOT_API_KEY=your-key
 NOTIFY_WHATSAPP=256772436362
 
-# WhatsApp option B — Twilio
+# WhatsApp option B: Twilio
 TWILIO_ACCOUNT_SID=
 TWILIO_AUTH_TOKEN=
 TWILIO_WHATSAPP_FROM=whatsapp:+14155238886`}

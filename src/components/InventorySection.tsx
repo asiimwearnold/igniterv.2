@@ -343,12 +343,12 @@ function InventoryCard({ car, onClick }: { car: CarRecord; onClick: () => void }
       }}
       tabIndex={0}
       role="button"
-      aria-label={`View details for ${car.name} — ${car.price}`}
+      aria-label={`View details for ${car.name}: ${car.price}`}
     >
       <div className="car-img car-img--photo">
         <Image
           src={car.imageUrl}
-          alt={`${car.name} — ${car.subtitle}`}
+          alt={`${car.name}: ${car.subtitle}`}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 340px"
           className="car-img__photo"

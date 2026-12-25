@@ -10,7 +10,7 @@ const schema = z.object({
   status: z.enum(["in_progress", "completed", "not_started"]),
 });
 
-/** PATCH — a customer marks a self-paced theory step (practical needs an instructor). */
+/** PATCH: a customer marks a self-paced theory step (practical needs an instructor). */
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },

@@ -5,7 +5,7 @@ import PageSidebarLayout from "@/components/PageSidebarLayout";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — Ignite RV",
+  title: "Privacy Policy | Ignite RV",
   description:
     "How Ignite RV collects, uses, stores and protects your personal data under Uganda's Data Protection and Privacy Act, 2019.",
 };
@@ -43,28 +43,28 @@ export default function PrivacyPage() {
                 <h2>1. What we collect</h2>
                 <ul>
                   <li>
-                    <strong>Account details</strong> — your name, email address, phone
+                    <strong>Account details</strong>: your name, email address, phone
                     number and a hashed password when you create a customer or partner
                     account.
                   </li>
                   <li>
-                    <strong>Request and order details</strong> — the items you order,
+                    <strong>Request and order details</strong>: the items you order,
                     rent or book, delivery addresses, preferred dates, notes and the
                     phone number you give us for confirmation.
                   </li>
                   <li>
-                    <strong>Listing details</strong> — when you sell or list a car, part
+                    <strong>Listing details</strong>: when you sell or list a car, part
                     or host application, the vehicle or part information and photos you
                     upload.
                   </li>
                   <li>
-                    <strong>Payment records</strong> — a payment reference, amount,
+                    <strong>Payment records</strong>: a payment reference, amount,
                     method and status (for example paid on collection or paid through
                     our online payment provider). We do not store card numbers; card
                     payments are handled by the payment provider.
                   </li>
                   <li>
-                    <strong>Technical data</strong> — the session cookie that keeps you
+                    <strong>Technical data</strong>: the session cookie that keeps you
                     signed in, and cart/compare choices saved in your browser. We do
                     not use advertising trackers.
                   </li>
@@ -87,7 +87,7 @@ export default function PrivacyPage() {
                     booking status).
                   </li>
                   <li>
-                    To keep the marketplace safe — fraud prevention, review of listings
+                    To keep the marketplace safe: fraud prevention, review of listings
                     and audit of staff actions.
                   </li>
                   <li>

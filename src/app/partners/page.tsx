@@ -7,7 +7,7 @@ import { getApprovedProviders } from "@/lib/providers-store";
 import { providerKinds, type ProviderKind } from "@/lib/types";
 
 export const metadata: Metadata = {
-  title: "Become a Partner — Mechanics, Equipment Resellers & Instructors | Ignite RV",
+  title: "Become a Partner: Mechanics, Equipment Resellers & Instructors | Ignite RV",
   description:
     "Join the Ignite RV partner platform. Mechanics and garages, equipment resellers and driving instructors create a partner account, get verified and go live on Uganda's car marketplace.",
 };
@@ -37,7 +37,7 @@ export default async function PartnersPage({
                 Grow With <em>Ignite RV</em>
               </h1>
               <p className="inner-page__sub">
-                Mechanics, equipment resellers and driving instructors — create
+                Mechanics, equipment resellers and driving instructors: create
                 your partner account, get verified by our team and reach drivers
                 across Kampala. Approval usually takes one business day.
               </p>

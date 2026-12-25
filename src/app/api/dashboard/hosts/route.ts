@@ -85,7 +85,7 @@ export async function PATCH(request: Request) {
       return NextResponse.json(
         {
           error:
-            "Inspection is required before this host car can be published — record the checklist results in the approval form.",
+            "Inspection is required before this host car can be published: record the checklist results in the approval form.",
         },
         { status: 400 },
       );
@@ -131,7 +131,7 @@ export async function PATCH(request: Request) {
         `Hosted by ${app.ownerName}`,
         plan ? `${plan.name} plan host` : "Verified host",
         `Rent from ${formatUGX(app.expectedDailyRate)}/day`,
-        `Inspected ${inspection.score}/100 — ${inspectionGradeLabels[evaluation.grade]}`,
+        `Inspected ${inspection.score}/100: ${inspectionGradeLabels[evaluation.grade]}`,
       ],
       listingMode: "rent",
       dailyRate: app.expectedDailyRate,

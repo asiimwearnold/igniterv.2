@@ -15,7 +15,7 @@ type BottomSheetProps = {
   /** Hide the built-in header (grabber stays so the sheet can still be dragged). */
   bare?: boolean;
   /**
-   * `full` fills the screen for media viewers — no grabber, no drag, the body
+   * `full` fills the screen for media viewers: no grabber, no drag, the body
    * gets the whole panel (photo lightbox).
    */
   size?: "default" | "full";

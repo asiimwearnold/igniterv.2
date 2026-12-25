@@ -153,7 +153,7 @@ export async function POST(request: Request) {
       name: customer.name,
       phone: d.phone,
       email: customer.email,
-      message: `Order ${order.id.slice(0, 8).toUpperCase()} — ${summary}. Total ${formatUGX(
+      message: `Order ${order.id.slice(0, 8).toUpperCase()}: ${summary}. Total ${formatUGX(
         total,
       )} · ${d.fulfilment === "delivery" ? "Delivery" : "Pickup at Nakawa"}.`,
       metadata: {
@@ -175,7 +175,7 @@ export async function POST(request: Request) {
           total: order.total,
         },
         customer: { name: customer.name, email: customer.email, phone: d.phone },
-        description: `Order ${order.id.slice(0, 8).toUpperCase()} — ${summary}`,
+        description: `Order ${order.id.slice(0, 8).toUpperCase()}: ${summary}`,
       });
     } catch (err) {
       console.error("[orders] Failed to create payment:", err);

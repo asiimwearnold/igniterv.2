@@ -8,7 +8,7 @@ import { specById } from "@/lib/imports/specs";
 import { parseWorkbook, readUploadedFile } from "@/lib/imports/xlsx";
 import { rowToResellerListing } from "@/lib/imports/mappers";
 
-/** POST — bulk import a reseller's part inventory from an .xlsx file. */
+/** POST: bulk import a reseller's part inventory from an .xlsx file. */
 export async function POST(request: Request) {
   try {
     const provider = await requireProvider();

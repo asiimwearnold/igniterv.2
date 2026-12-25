@@ -12,7 +12,7 @@ const schema = z.object({
   enrollmentStatus: z.enum(["active", "paused", "completed", "cancelled"]).optional(),
 });
 
-/** PATCH — staff sign off a lesson step or change the enrollment status. */
+/** PATCH: staff sign off a lesson step or change the enrollment status. */
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },

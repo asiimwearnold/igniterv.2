@@ -115,7 +115,7 @@ export type EquipmentCategory =
   | "car-care";
 
 /**
- * A car part or accessory sold from the equipment store (sale only — parts are
+ * A car part or accessory sold from the equipment store (sale only: parts are
  * not rented). Fitment fields describe which vehicle the item fits; import
  * fields describe the stock batch.
  */
@@ -219,7 +219,7 @@ export type TripSummary = {
   durationS: number;
 };
 
-/** Persisted trip record (meta only — samples/summary are resolved on read). */
+/** Persisted trip record (meta only: samples/summary are resolved on read). */
 export type TripTelemetry = {
   provider: TelemetryProviderName;
   deviceId?: string;   // provider-side id; never exposed to the browser
@@ -296,7 +296,7 @@ export type MechanicBooking = {
   updatedAt: string;
 };
 
-/** Work done by a mechanic after a booking — must include a post-repair inspection to complete a job. */
+/** Work done by a mechanic after a booking: must include a post-repair inspection to complete a job. */
 export type RepairReport = {
   summary: string;          // work carried out
   parts?: string;           // parts replaced
@@ -305,7 +305,7 @@ export type RepairReport = {
   inspection?: InspectionReport;
 };
 
-/** What a customer uses Ignite RV for — drives which account sections they see. */
+/** What a customer uses Ignite RV for: drives which account sections they see. */
 export const PURPOSES = [
   "buy_parts",
   "buy_car",
@@ -383,7 +383,7 @@ export type OrderItem = {
   unitPrice: number;
   quantity: number;
   lineTotal: number;
-  /** Reseller partner owning the listing — drives the vendor payout ledger. */
+  /** Reseller partner owning the listing: drives the vendor payout ledger. */
   providerId?: string;
 };
 
@@ -438,7 +438,7 @@ export type Payment = {
   entityId: string;
   customerId: string;
   customerName: string;
-  /** Whole shillings — UGX has no minor unit. */
+  /** Whole shillings: UGX has no minor unit. */
   amount: number;
   currency: "UGX";
   method: PaymentMethod;
@@ -489,7 +489,7 @@ export type Payout = {
   commissionPct: number;
   commission: number;
   net: number;
-  /** Payout due date (YYYY-MM-DD) — T+2 business days after completion. */
+  /** Payout due date (YYYY-MM-DD): T+2 business days after completion. */
   dueDate: string;
   status: PayoutStatus;
   approvedAt?: string;
@@ -524,7 +524,7 @@ export type HostApplication = {
   publishedListingId?: string;
   /** Reason recorded when staff reject the application. */
   reviewNote?: string;
-  /** Inspection recorded at approval — required before a host car can go live. */
+  /** Inspection recorded at approval: required before a host car can go live. */
   inspection?: InspectionReport;
   createdAt: string;
   updatedAt: string;
@@ -589,7 +589,7 @@ export type SellRequest = {
   publishedId?: string;
   /** Reason recorded when staff reject the request. */
   reviewNote?: string;
-  /** Inspection recorded at approval — required before a car can be published. */
+  /** Inspection recorded at approval: required before a car can be published. */
   inspection?: InspectionReport;
   createdAt: string;
   updatedAt: string;
@@ -673,7 +673,7 @@ export type Submission = {
   source: "website" | "dashboard";
   /** When the lead was last (re)assigned; set by assignSubmission. */
   assignedAt?: string;
-  /** Last in-app or logged contact — drives the "called" indicator. */
+  /** Last in-app or logged contact: drives the "called" indicator. */
   lastContactedAt?: string;
   /** Agent account id that made the last contact. */
   lastContactedBy?: string;

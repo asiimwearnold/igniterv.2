@@ -19,7 +19,7 @@ export type CheckoutResult = {
 };
 
 export type WebhookEvent = {
-  /** Provider event id — used only for logging/idempotency hints. */
+  /** Provider event id: used only for logging/idempotency hints. */
   eventId: string;
   /** Our payment id, echoed back by the provider. */
   paymentId?: string;

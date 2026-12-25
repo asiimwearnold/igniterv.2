@@ -3,7 +3,7 @@ import { apiError } from "@/lib/api";
 import { requireProvider } from "@/lib/provider-auth";
 import { getPayoutsByProvider } from "@/lib/payouts-store";
 
-/** GET — this reseller's payout statements (gross, commission, net, due date). */
+/** GET: this reseller's payout statements (gross, commission, net, due date). */
 export async function GET() {
   try {
     const provider = await requireProvider();

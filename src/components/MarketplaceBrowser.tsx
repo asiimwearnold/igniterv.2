@@ -134,7 +134,7 @@ const BUDGET_BANDS = [
   { key: "100m-plus", label: "UGX 100M +", min: 100_000_000, max: Infinity },
 ] as const;
 
-/** Equipment prices sit in a lower range — dedicated bands for /equipment. */
+/** Equipment prices sit in a lower range: dedicated bands for /equipment. */
 const EQUIPMENT_BUDGET_BANDS = [
   { key: "eq-under-100k", label: "Under UGX 100K", min: 0, max: 100_000 },
   { key: "eq-100k-300k", label: "UGX 100K – 300K", min: 100_000, max: 300_000 },
@@ -631,7 +631,7 @@ export default function MarketplaceBrowser({
     [eqFacetSource],
   );
 
-  // Everything except the sidebar facets — facets show counts against this set.
+  // Everything except the sidebar facets: facets show counts against this set.
   const base = useMemo(() => {
     let result = [...scoped];
 
@@ -904,7 +904,7 @@ export default function MarketplaceBrowser({
 
   /**
    * Facet panel shared by the desktop sidebar (all groups open) and the phone
-   * filter sheet (sort radios on top; groups with selections open — or just
+   * filter sheet (sort radios on top; groups with selections open: or just
    * Category when nothing is chosen yet, so the sheet stays short).
    */
   function renderFacets(compact: boolean) {
@@ -1190,11 +1190,11 @@ export default function MarketplaceBrowser({
 
   const searchPlaceholder =
     view === "equipment"
-      ? "Search parts — headlight, bumper, tyre, wheel cap…"
+      ? "Search parts: headlight, bumper, tyre, wheel cap…"
       : view === "rent"
-        ? "Search rental cars — RAV4, Hilux, SUV…"
+        ? "Search rental cars: RAV4, Hilux, SUV…"
         : view === "buy"
-          ? "Search cars for sale — make, model, budget…"
+          ? "Search cars for sale: make, model, budget…"
           : "Search cars, equipment and rentals…";
 
   const resultsNoun =
@@ -1401,7 +1401,7 @@ export default function MarketplaceBrowser({
           </div>
           )}
 
-          {/* Phones: compact meta row — back to shelves, count, save search, sort chip */}
+          {/* Phones: compact meta row: back to shelves, count, save search, sort chip */}
           {isPhone && !loading && (
             <div className="mp-phonemeta">
               {!hasFilters && (gridView || sort !== "featured") ? (

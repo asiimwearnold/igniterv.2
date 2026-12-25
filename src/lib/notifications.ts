@@ -48,7 +48,7 @@ export async function sendLeadEmail(submission: Submission) {
   await transporter.sendMail({
     from: process.env.SMTP_FROM ?? `Ignite RV <${process.env.SMTP_USER}>`,
     to,
-    subject: `🔥 New lead: ${submission.name} — ${submissionTypeLabels[submission.type]}`,
+    subject: `🔥 New lead: ${submission.name}: ${submissionTypeLabels[submission.type]}`,
     text,
     html: `<pre style="font-family:sans-serif;line-height:1.6">${escapeHtml(text).replace(/\n/g, "<br>")}</pre>`,
   });
@@ -91,7 +91,7 @@ export async function sendLeadWhatsApp(submission: Submission) {
     return { sent: true, channel: "twilio" };
   }
 
-  // Option 2: CallMeBot (free — set CALLMEBOT_API_KEY + NOTIFY_WHATSAPP)
+  // Option 2: CallMeBot (free: set CALLMEBOT_API_KEY + NOTIFY_WHATSAPP)
   if (process.env.CALLMEBOT_API_KEY) {
     const phone = process.env.NOTIFY_WHATSAPP ?? SITE.whatsapp;
     const url = `https://api.callmebot.com/whatsapp.php?phone=${phone}&text=${encodeURIComponent(text.slice(0, 1400))}&apikey=${process.env.CALLMEBOT_API_KEY}`;
@@ -249,7 +249,7 @@ export function buildMechanicBookingRequestEmail(input: {
     `Ignite RV · ${SITE.phoneDisplay}`,
   ].filter((line): line is string => line !== null);
   return {
-    subject: `New booking request ${input.reference} — ${input.serviceType}`,
+    subject: `New booking request ${input.reference}: ${input.serviceType}`,
     text: lines.join("\n"),
   };
 }
@@ -271,7 +271,7 @@ export function buildOrderConfirmationEmail(input: {
     ``,
     `Thanks for your order ${input.orderRef} with Ignite RV.`,
     ``,
-    ...input.items.map((i) => `- ${i.quantity}× ${i.name} — ${formatUGX(i.lineTotal)}`),
+    ...input.items.map((i) => `- ${i.quantity}× ${i.name}: ${formatUGX(i.lineTotal)}`),
     `Total: ${formatUGX(input.total)}`,
     `Fulfilment: ${
       input.fulfilment === "delivery"
@@ -294,7 +294,7 @@ export function buildOrderConfirmationEmail(input: {
     `Ignite RV · ${SITE.phoneDisplay}`,
   ].filter((line): line is string => line !== null);
   return {
-    subject: `Order ${input.orderRef} received — Ignite RV`,
+    subject: `Order ${input.orderRef} received | Ignite RV`,
     text: lines.join("\n"),
   };
 }
@@ -339,7 +339,7 @@ export function buildBookingConfirmationEmail(input: {
     `Ignite RV · ${SITE.phoneDisplay}`,
   ].filter((line): line is string => line !== null);
   return {
-    subject: `Booking ${input.ref} received — ${input.itemName}`,
+    subject: `Booking ${input.ref} received: ${input.itemName}`,
     text: lines.join("\n"),
   };
 }
@@ -359,13 +359,13 @@ export function buildPaymentReceiptEmail(input: {
     input.description ? `For: ${input.description}` : null,
     `Reference: ${input.entityType} ${input.entityRef}`,
     ``,
-    `Thank you — your payment is confirmed.`,
+    `Thank you: your payment is confirmed.`,
     `View your account: ${appUrl()}/account`,
     ``,
     `Ignite RV · ${SITE.phoneDisplay}`,
   ].filter((line): line is string => line !== null);
   return {
-    subject: `Payment ${input.ref} received — Ignite RV`,
+    subject: `Payment ${input.ref} received | Ignite RV`,
     text: lines.join("\n"),
   };
 }

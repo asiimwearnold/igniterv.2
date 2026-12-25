@@ -93,7 +93,7 @@ export default function CarsPanel() {
       return;
     }
     if (specs.length === 0 && (editing.specs?.length ?? 0) === 0) {
-      setMsg("Add at least one spec (comma separated) — e.g. 2.5L, 5 Seats, AWD.");
+      setMsg("Add at least one spec (comma separated): e.g. 2.5L, 5 Seats, AWD.");
       setMsgType("err");
       return;
     }
@@ -169,7 +169,7 @@ export default function CarsPanel() {
       >
         <div className="dashboard-page-title">
           <h2>Vehicle Inventory</h2>
-          <p>Manage listings — sale &amp; rental pricing, photos, specs and video</p>
+          <p>Manage listings: sale &amp; rental pricing, photos, specs and video</p>
         </div>
         <button type="button" className="btn-primary" onClick={addNew}>
           + Add vehicle
@@ -312,14 +312,14 @@ export default function CarsPanel() {
                   name="highlights"
                   rows={5}
                   defaultValue={(editing.highlights ?? []).join("\n")}
-                  placeholder={"Brand new — full warranty\nAWD for Kampala terrain\nApple CarPlay"}
+                  placeholder={"Brand new, full warranty\nAWD for Kampala terrain\nApple CarPlay"}
                 />
               </label>
               <label className="cars-edit-field">
                 <span>Available?</span>
                 <select name="available" defaultValue={editing.available === false ? "false" : "true"}>
-                  <option value="true">Yes — available</option>
-                  <option value="false">No — sold / reserved</option>
+                  <option value="true">Yes, available</option>
+                  <option value="false">No, sold / reserved</option>
                 </select>
               </label>
               <label className="cars-edit-field">

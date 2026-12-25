@@ -5,7 +5,7 @@ import PageSidebarLayout from "@/components/PageSidebarLayout";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Terms of Use — Ignite RV",
+  title: "Terms of Use | Ignite RV",
   description:
     "The terms that apply when you use the Ignite RV marketplace, place orders, book rentals and services, or list a vehicle or part.",
 };

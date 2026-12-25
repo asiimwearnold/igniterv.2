@@ -135,7 +135,7 @@ export default function HostPlans() {
         <div className="mech-block__head">
           <h2>What could your car earn?</h2>
           <p>
-            Set your rate and expected bookings — take-home pay updates for every plan.
+            Set your rate and expected bookings: take-home pay updates for every plan.
           </p>
         </div>
         <div className="host-calc__grid">
@@ -230,7 +230,7 @@ export default function HostPlans() {
                 aria-pressed={active}
                 onClick={() => setSelectedPlan(plan.id)}
               >
-                {active ? "Selected — applying for this plan" : `Choose ${plan.name}`}
+                {active ? "Selected: applying for this plan" : `Choose ${plan.name}`}
               </button>
             </article>
           );
@@ -248,7 +248,7 @@ export default function HostPlans() {
           <p>
             Applying for the <strong>{selected?.name ?? selectedPlan}</strong> plan
             {selected
-              ? ` — ${selected.commissionPct}% per booking, ${
+              ? `: ${selected.commissionPct}% per booking, ${
                   selected.monthlyFee === 0
                     ? "no monthly fee"
                     : `${formatUGX(selected.monthlyFee)}/month`
@@ -382,7 +382,7 @@ export default function HostPlans() {
         <details className="host-faq__item">
           <summary>Can I still drive my own car?</summary>
           <p>
-            Yes. You set the rates and block the dates you need it — only dates you release
+            Yes. You set the rates and block the dates you need it: only dates you release
             can be booked.
           </p>
         </details>

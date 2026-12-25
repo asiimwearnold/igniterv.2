@@ -457,7 +457,7 @@ html {
   }
 }
 
-/* Fade in — pure CSS keyframes so content never waits for JavaScript.
+/* Fade in: pure CSS keyframes so content never waits for JavaScript.
    `both` fill keeps the final state if animations are disabled. */
 @keyframes ignite-fade-up {
   from {
@@ -554,7 +554,7 @@ html {
 }
 
 /* ─────────────────────────────────────────────
-   HERO — revised CTA hierarchy
+   HERO: revised CTA hierarchy
 ───────────────────────────────────────────── */
 .hero-btns {
   display: flex;
@@ -635,7 +635,7 @@ html {
 }
 
 /* ─────────────────────────────────────────────
-   TRUST BAR — expanded
+   TRUST BAR: expanded
 ───────────────────────────────────────────── */
 .trust-bar {
   gap: 1.5rem 2.5rem;
@@ -643,7 +643,7 @@ html {
 }
 
 /* ─────────────────────────────────────────────
-   SERVICES — featured + compact
+   SERVICES: featured + compact
 ───────────────────────────────────────────── */
 .services-grid--featured {
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -737,7 +737,7 @@ html {
 }
 
 /* ─────────────────────────────────────────────
-   CARS SECTION — improved
+   CARS SECTION: improved
 ───────────────────────────────────────────── */
 .cars-section__header {
   display: flex;
@@ -794,7 +794,7 @@ html {
 }
 
 /* ─────────────────────────────────────────────
-   SCHOOL SECTION — form card
+   SCHOOL SECTION: form card
 ───────────────────────────────────────────── */
 .school-form-col {
   display: flex;
@@ -850,7 +850,7 @@ html {
 }
 
 /* ─────────────────────────────────────────────
-   PROCESS SECTION — intro text
+   PROCESS SECTION: intro text
 ───────────────────────────────────────────── */
 .process-intro {
   font-size: 0.95rem;
@@ -861,7 +861,7 @@ html {
 }
 
 /* ─────────────────────────────────────────────
-   TESTIMONIALS — stars + avatar
+   TESTIMONIALS: stars + avatar
 ───────────────────────────────────────────── */
 .testimonials-sub {
   font-size: 0.9rem;
@@ -991,7 +991,7 @@ html {
 }
 
 /* ─────────────────────────────────────────────
-   CONTACT SECTION — form heading on mobile
+   CONTACT SECTION: form heading on mobile
 ───────────────────────────────────────────── */
 .contact-form-heading {
   font-family: var(--font-bebas), "Bebas Neue", sans-serif;
@@ -1008,7 +1008,7 @@ html {
 }
 
 /* ═══════════════════════════════════════════════
-   CAR CARD — clickable state + media hints
+   CAR CARD: clickable state + media hints
 ═══════════════════════════════════════════════ */
 .car-card--clickable {
   cursor: pointer;

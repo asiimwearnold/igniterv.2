@@ -31,7 +31,7 @@ body {
 }
 
 /* Scoped to the public site header only (Nav.tsx adds .site-nav). Other <nav>
-   elements — the dashboard menu, sidebar "Explore" links — must stay plain
+   elements: the dashboard menu, sidebar "Explore" links: must stay plain
    in-flow lists; a bare `nav` selector used to make them sticky, isolated and
    z-indexed on top of page content. */
 .site-nav {
@@ -911,7 +911,7 @@ footer p {
 }
 
 /* ═══════════════════════════════════════════════════════
-   GLOBAL ADDITIONS — UI/UX improvements
+   GLOBAL ADDITIONS: UI/UX improvements
 ═══════════════════════════════════════════════════════ */
 
 

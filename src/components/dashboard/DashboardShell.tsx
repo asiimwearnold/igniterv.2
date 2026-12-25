@@ -238,7 +238,7 @@ function DashboardShellContent({
         )}
       </nav>
 
-      {/* Phones: "More" sheet — grouped nav + sign out */}
+      {/* Phones: "More" sheet: grouped nav + sign out */}
       <BottomSheet open={moreOpen} onClose={() => setMoreOpen(false)} title="More" label="More dashboard sections">
         <div className="more-groups">
           {moreGroups.map((group) => (

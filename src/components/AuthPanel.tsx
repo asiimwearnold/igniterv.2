@@ -65,7 +65,7 @@ export default function AuthPanel({ mode }: { mode: "login" | "register" }) {
     password: "",
   });
 
-  // Phone: clean full-screen auth — AppBar title, no tab bar (footer hidden by CSS).
+  // Phone: clean full-screen auth: AppBar title, no tab bar (footer hidden by CSS).
   useEffect(() => {
     if (!isPhone) {
       setScreenOverride(null);
@@ -106,7 +106,7 @@ export default function AuthPanel({ mode }: { mode: "login" | "register" }) {
       invalidateClientCache();
       // Continue where the visitor was going; otherwise land on the account
       // section that matches their purpose (never a generic "garage").
-      // safeNext only allows same-origin paths — no "//evil.com" redirects.
+      // safeNext only allows same-origin paths: no "//evil.com" redirects.
       const firstPurpose = purposes[0];
       const landing =
         mode === "register" && !safeNext && firstPurpose
@@ -236,7 +236,7 @@ export default function AuthPanel({ mode }: { mode: "login" | "register" }) {
           <>
             <h1 className="auth-phone__title">Create your account</h1>
             <p className="auth-phone__sub">
-              Free account — order parts, book rentals &amp; services, and track everything
+              Free account: order parts, book rentals &amp; services, and track everything
               in one place.
             </p>
             <form
@@ -310,7 +310,7 @@ export default function AuthPanel({ mode }: { mode: "login" | "register" }) {
             <h1 className="auth-phone__title">What do you want to do?</h1>
             <p className="auth-phone__sub">
               {details.name.split(" ")[0] ? `${details.name.split(" ")[0]}, pick` : "Pick"}{" "}
-              what you&apos;re here for — we&apos;ll open the right section of your account.
+              what you&apos;re here for: we&apos;ll open the right section of your account.
               You can change this later.
             </p>
             <div className="sell-form-grid" style={{ gridTemplateColumns: "1fr" }}>

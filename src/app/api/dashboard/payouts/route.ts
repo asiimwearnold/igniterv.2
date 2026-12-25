@@ -26,8 +26,8 @@ export async function GET() {
 
 /**
  * Ops/Admin actions:
- *   approve   — approve a scheduled payout (pending → approved)
- *   mark_paid — record the payout transfer (→ paid, idempotent)
+ *   approve  : approve a scheduled payout (pending → approved)
+ *   mark_paid: record the payout transfer (→ paid, idempotent)
  */
 export async function PATCH(request: Request) {
   try {
@@ -60,7 +60,7 @@ export async function PATCH(request: Request) {
       return NextResponse.json(updated);
     }
 
-    // mark_paid — already paid is a harmless no-op
+    // mark_paid: already paid is a harmless no-op
     if (payout.status === "paid") return NextResponse.json(payout);
     const updated = await patchPayout(payout.id, {
       status: "paid",

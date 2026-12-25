@@ -15,7 +15,7 @@ const empty = (): ProvidersFile => ({ providers: [] });
 /** Provider record safe to send to the logged-in owner (no password hash). */
 export type SafeProvider = Omit<ProviderAccount, "passwordHash">;
 
-/** Public directory view — no contact details or account fields. */
+/** Public directory view: no contact details or account fields. */
 export type PublicProvider = {
   id: string;
   kind: ProviderKind;

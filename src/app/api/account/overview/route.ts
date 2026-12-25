@@ -68,7 +68,7 @@ export async function GET() {
     const reviews = allReviews.filter((r) => r.customerId === customer.id);
     const mySubmissions = allSubmissions.filter(mine);
     const inquiries = mySubmissions.filter((s) => INQUIRY_TYPES.has(s.type));
-    // The NIN never leaves the server through the account API — staff see it
+    // The NIN never leaves the server through the account API: staff see it
     // in the dashboard; the customer only sees that one is on file.
     const licenseApplications = allLicenses.filter(mine).map((app) => {
       const { nationalId, ...safe } = app;

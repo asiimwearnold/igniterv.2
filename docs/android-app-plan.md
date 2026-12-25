@@ -1,11 +1,11 @@
-# Ignite RV — Android App Plan
+# Ignite RV: Android App Plan
 
 The web app is now a full **installable PWA** (manifest, service worker, icons,
 offline page, install prompt). That is deliberately the foundation for the
 Android app: we ship one codebase and wrap it, instead of rebuilding the
 marketplace in native code.
 
-## What ships today (PWA — done)
+## What ships today (PWA: done)
 
 | Piece | Location | Purpose |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ works offline for cached pages, and uses the same login, garage and bookings.
 
 ---
 
-## Recommended path: Phase 1 — Trusted Web Activity (TWA) on Google Play
+## Recommended path: Phase 1: Trusted Web Activity (TWA) on Google Play
 
 **Why first:** lowest cost, zero duplicated features, Play Store presence in
 days, and every web deploy updates the app instantly (no store review). A TWA
@@ -32,7 +32,7 @@ and verifies ownership via Digital Asset Links.
 
 ### Prerequisites
 
-1. **Production HTTPS domain** — e.g. `https://igniterv.co.ug` (TWA requires
+1. **Production HTTPS domain**: e.g. `https://igniterv.co.ug` (TWA requires
    HTTPS with a valid certificate; set `NEXT_PUBLIC_APP_URL` accordingly).
 2. **Deploy this codebase** so `/manifest.webmanifest`, `/sw.js` and
    `/offline` are live on that domain.
@@ -52,7 +52,7 @@ bubblewrap init --manifest https://igniterv.co.ug/manifest.webmanifest
 #    App name:     Ignite RV
 #    Accept defaults for display, theme #e8440a, background #0e0e0e
 
-# 3. Create the signing key (keep it safe + backed up — needed for every update)
+# 3. Create the signing key (keep it safe + backed up: needed for every update)
 keytool -genkeypair -v -keystore igniterv-release.keystore -alias igniterv \
   -keyalg RSA -keysize 2048 -validity 10000
 
@@ -75,7 +75,7 @@ ANDROID_CERT_SHA256=<Play App Signing SHA-256>[,<upload-key SHA-256>]
 
 `/.well-known/assetlinks.json` then returns the `delegate_permission/common.handle_all_urls`
 statement. **Important:** if you enable Play App Signing (default for new
-apps), Google re-signs the bundle — use the **Play App Signing certificate
+apps), Google re-signs the bundle: use the **Play App Signing certificate
 SHA-256** from Play Console → *Test and release → Setup → App signing*, plus
 the upload key fingerprint if you also test locally. Without a matching
 fingerprint the app opens with a "Custom Tab" address bar instead of
@@ -90,7 +90,7 @@ curl https://igniterv.co.ug/.well-known/assetlinks.json
 ### Play Console checklist
 
 - **App content:** privacy policy URL (needs a `/privacy` page), data safety
-  form (we collect name/phone/bookings — declare it), content rating
+  form (we collect name/phone/bookings: declare it), content rating
   questionnaire, target audience (18+), ads: none.
 - **Store listing:** short description, full description, 2–8 phone
   screenshots (take them from the installed PWA), 512×512 hi-res icon, feature
@@ -109,7 +109,7 @@ once installed. No extra code needed.
 
 ### Updating the app
 
-- **UI/content/business logic changes:** just deploy the website — the app
+- **UI/content/business logic changes:** just deploy the website: the app
   picks it up on next load (bump `VERSION` in `public/sw.js` only when the
   precache list changes, so old cached assets get purged).
 - **Shell changes** (icon, name, splash screen, Play policy target SDK bump):
@@ -118,7 +118,7 @@ once installed. No extra code needed.
 
 ---
 
-## Phase 2 — Native capabilities with Capacitor (only when needed)
+## Phase 2: Native capabilities with Capacitor (only when needed)
 
 If the business later needs features the web cannot do well on Android, wrap
 the same Next.js app with [Capacitor](https://capacitorjs.com) instead of TWA,
@@ -126,10 +126,10 @@ or keep the TWA and add web push. Candidate features and plugins:
 
 | Need | Why web/TWA falls short | Capacitor plugin |
 | --- | --- | --- |
-| **Push notifications** (booking confirmed, car approved, payout sent) | Web push depends on Chrome subscription management; weaker on some OEMs | `@capacitor/push-notifications` (FCM) — backend sender reuses our existing `notifications.ts` events |
+| **Push notifications** (booking confirmed, car approved, payout sent) | Web push depends on Chrome subscription management; weaker on some OEMs | `@capacitor/push-notifications` (FCM): backend sender reuses our existing `notifications.ts` events |
 | **Camera / gallery** for host car photos & inspection reports | Works in Chrome, but native gives better compression & multi-select | `@capacitor/camera` |
 | **Native share** of listings | Web Share API works in Chrome, not everywhere | `@capacitor/share` |
-| **Play Billing** for host plan subscription / inspection fees | Web checkout (Mobile Money) already works; Play billing applies to *digital* goods only — physical services are exempt | `@capacitor-community/in-app-purchases` (only if we add digital goods) |
+| **Play Billing** for host plan subscription / inspection fees | Web checkout (Mobile Money) already works; Play billing applies to *digital* goods only: physical services are exempt | `@capacitor-community/in-app-purchases` (only if we add digital goods) |
 | **Biometric login** | Nice-to-have | `@capacitor/biometrics` |
 
 Capacitor setup is ~1 day: `npm i @capacitor/core @capacitor/cli @capacitor/android`,
@@ -145,7 +145,7 @@ was designed for this from v2.0.
 
 ---
 
-## Phase 3 — Fully native (React Native / Expo) — only if warranted
+## Phase 3: Fully native (React Native / Expo): only if warranted
 
 Trigger points to revisit this: mobile is >80% of traffic **and** the TWA
 cannot deliver a core flow (e.g. heavy real-time chat, background location for
@@ -177,14 +177,14 @@ SMS OTP phase is live.
 - Test the TWA locally without Play: `bubblewrap install` (sideloads
   `app-release-signed.apk` via adb).
 
-## "It installs on Windows but not on Android" — troubleshooting
+## "It installs on Windows but not on Android": troubleshooting
 
 Android Chrome is stricter than desktop Chrome. Work through this list in
-order — the first two explain almost every case:
+order: the first two explain almost every case:
 
 1. **HTTPS is mandatory on Android.** `http://localhost:3000` is treated as a
    secure context *on your PC* (which is why Windows installs), but
-   `http://192.168.x.x:3000` on a phone is **not** — Chrome will not register
+   `http://192.168.x.x:3000` on a phone is **not**: Chrome will not register
    the service worker and will not offer installation. The phone must open an
    `https://` URL (deployed site, or an HTTPS tunnel to your PC).
 2. **The service worker must be registered.** The app registers `/sw.js` in
@@ -204,7 +204,7 @@ order — the first two explain almost every case:
 4. **Use Chrome's Install entry, not a shortcut.** Chrome on Android: open the
    site → the "Install Ignite RV" banner → **Install**, or menu **⋮ → Install
    app** / **Add to Home screen → Install**. Samsung Internet: menu → **Add
-   page to → Home screen**. Firefox Android does not support PWA install — use
+   page to → Home screen**. Firefox Android does not support PWA install: use
    Chrome. The footer **Install app** button also triggers this flow (it shows
    per-browser instructions when the native prompt is unavailable).
 5. **First load sometimes needs a refresh.** Chrome evaluates installability

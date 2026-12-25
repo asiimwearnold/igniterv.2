@@ -2,7 +2,7 @@ import { SITE } from "@/lib/site";
 import type { PaymentProvider } from "./types";
 
 /**
- * Default provider — needs no credentials. The order is recorded, the customer
+ * Default provider: needs no credentials. The order is recorded, the customer
  * gets the reference and pay-on-collection instructions, and staff mark the
  * payment paid from the dashboard once the money is collected.
  */
@@ -22,7 +22,7 @@ export const manualProvider: PaymentProvider = {
     };
   },
 
-  // Nothing calls us back — staff mark manual payments paid in the dashboard.
+  // Nothing calls us back: staff mark manual payments paid in the dashboard.
   async verifyWebhook() {
     return null;
   },

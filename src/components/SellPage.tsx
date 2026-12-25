@@ -297,7 +297,7 @@ export default function SellPage({ cardEnabled = false }: { cardEnabled?: boolea
                     placeholder={
                       kind === "car"
                         ? "e.g. Toyota Land Cruiser Prado TX"
-                        : "e.g. LED Headlight Assembly — Toyota RAV4"
+                        : "e.g. LED Headlight Assembly: Toyota RAV4"
                     }
                     required
                     minLength={2}
@@ -521,7 +521,7 @@ export default function SellPage({ cardEnabled = false }: { cardEnabled?: boolea
                   <input
                     type="text"
                     name="imageUrl"
-                    placeholder="https://… — or our team can add photos at inspection"
+                    placeholder="https://…: or our team can add photos at inspection"
                   />
                 </label>
 
@@ -574,7 +574,7 @@ export default function SellPage({ cardEnabled = false }: { cardEnabled?: boolea
               </div>
               <p className="sell-note">
                 Listing is free. Every car is inspected by our team against the
-                Ignite RV 8-point standard before it can be published — cars that
+                Ignite RV 8-point standard before it can be published: cars that
                 don&apos;t meet the standard (75+ score and all critical checks)
                 are not listed until issues are fixed. A listing fee or commission
                 (agreed upfront) may apply only when your item sells. Questions? Call{" "}

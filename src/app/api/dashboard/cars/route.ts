@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     }
     const data = parsed.data;
 
-    // Server derives the inspection score from the checklist — never trust a typed score.
+    // Server derives the inspection score from the checklist: never trust a typed score.
     if (data.inspection) {
       data.inspection = buildInspection({
         inspectedBy: data.inspection.inspectedBy,
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
       if (!evaluation.ok) {
         return NextResponse.json(
           {
-            error: `Cannot list this car — ${inspectionGateError(evaluation)}`,
+            error: `Cannot list this car: ${inspectionGateError(evaluation)}`,
             evaluation,
           },
           { status: 400 },

@@ -5,7 +5,7 @@ import { z } from "zod";
 
 const schema = z.object({ courseId: z.string().min(1).max(40) });
 
-/** POST — a signed-in customer enrols in a driving-school course. */
+/** POST: a signed-in customer enrols in a driving-school course. */
 export async function POST(request: Request) {
   try {
     const customer = await requireCustomer();

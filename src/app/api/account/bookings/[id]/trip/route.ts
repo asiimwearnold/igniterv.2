@@ -6,7 +6,7 @@ import { belongsToCustomer } from "@/lib/customer-link";
 import { getTrip } from "@/lib/telemetry-store";
 import { buildTripView } from "@/lib/telemetry";
 
-/** GET — a renter's live trip (position, speed, distance, end-of-trip cost). */
+/** GET: a renter's live trip (position, speed, distance, end-of-trip cost). */
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },

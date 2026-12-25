@@ -74,7 +74,7 @@ export default function LicenseSection() {
           </h2>
           <p className="license-section__desc">
             We track your application from document check through UNEB learner permit,
-            theory and practical tests, to URA driving license issuance — all in one place.
+            theory and practical tests, to URA driving license issuance: all in one place.
           </p>
           <ul className="license-pipeline">
             {UG_STEPS.map((step) => (

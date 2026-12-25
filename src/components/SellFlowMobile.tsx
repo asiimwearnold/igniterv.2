@@ -480,7 +480,7 @@ export default function SellFlowMobile({
             >
               <IconCar size={26} stroke={1.7} aria-hidden />
               <strong>Sell a car</strong>
-              <span>Cars, SUVs and pickups — for sale or rent</span>
+              <span>Cars, SUVs and pickups: for sale or rent</span>
             </button>
             <button
               type="button"
@@ -516,7 +516,7 @@ export default function SellFlowMobile({
               onChange={(e) => patch({ name: e.target.value })}
               placeholder={
                 draft.kind === "equipment"
-                  ? "e.g. LED Headlight Assembly — Toyota RAV4"
+                  ? "e.g. LED Headlight Assembly: Toyota RAV4"
                   : "e.g. Toyota Land Cruiser Prado TX"
               }
               autoComplete="off"

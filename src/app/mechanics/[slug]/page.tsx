@@ -30,19 +30,19 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const mechanic = await getPublicMechanicById(parseMechanicSlug(slug));
-  if (!mechanic) return { title: "Mechanic not found — Ignite RV" };
+  if (!mechanic) return { title: "Mechanic not found | Ignite RV" };
 
   const canonical = mechanicSlug(mechanic.name, mechanic.id);
   const description =
     mechanic.bio?.slice(0, 155) ??
-    `${mechanic.specialty} — ${mechanic.garage}, ${mechanic.location}. Book a slot online on Ignite RV.`;
+    `${mechanic.specialty}: ${mechanic.garage}, ${mechanic.location}. Book a slot online on Ignite RV.`;
 
   return {
-    title: `${mechanic.name} — ${mechanic.garage} | Ignite RV Mechanics`,
+    title: `${mechanic.name}: ${mechanic.garage} | Ignite RV Mechanics`,
     description,
     alternates: { canonical: `/mechanics/${canonical}` },
     openGraph: {
-      title: `${mechanic.name} — ${mechanic.garage}`,
+      title: `${mechanic.name}: ${mechanic.garage}`,
       description,
     },
   };

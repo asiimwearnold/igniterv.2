@@ -56,7 +56,7 @@ export default function ProvidersPanel() {
       setMsg(
         action === "approve"
           ? json.publishedId
-            ? "Partner approved — their garage is now live in the mechanics directory."
+            ? "Partner approved: their garage is now live in the mechanics directory."
             : "Partner approved."
           : "Partner application rejected.",
       );
@@ -130,7 +130,7 @@ export default function ProvidersPanel() {
         <h2>Partners</h2>
         <p>
           Mechanics, equipment resellers and driving instructors who created a
-          partner account — approve to verify them and publish mechanics to the
+          partner account: approve to verify them and publish mechanics to the
           public directory
         </p>
       </div>

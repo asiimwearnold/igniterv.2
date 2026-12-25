@@ -39,7 +39,7 @@ export default function CallLogPanel() {
     <>
       <div className="dashboard-page-title">
         <h2>Call log</h2>
-        <p>Outbound staff calls — which agent called which customer/lead and the outcome.</p>
+        <p>Outbound staff calls: which agent called which customer/lead and the outcome.</p>
       </div>
 
       <div className="dashboard-table-wrap">

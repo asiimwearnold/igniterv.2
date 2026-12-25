@@ -41,7 +41,7 @@ const ALLOWED: Record<string, { ext: string; magic: (b: Buffer) => boolean }> = 
  */
 export async function POST(request: Request) {
   try {
-    // Guest sell flow uploads here, so no auth — cap the write rate per IP.
+    // Guest sell flow uploads here, so no auth: cap the write rate per IP.
     const gate = rateLimit(`uploads:${clientKey(request)}`, 40, 10 * 60 * 1000);
     if (!gate.ok) return tooManyRequests(gate.retryAfterSeconds);
     const form = await request.formData().catch(() => null);

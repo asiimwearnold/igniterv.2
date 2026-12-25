@@ -227,7 +227,7 @@ export default function SchoolTab({
               <a
                 className="btn-primary"
                 href={whatsappMessage(
-                  `Hi Ignite RV, I'm ${student.name}. I'd like to book my next lesson: ${course.name} — ${next.title}.`,
+                  `Hi Ignite RV, I'm ${student.name}. I'd like to book my next lesson: ${course.name}: ${next.title}.`,
                 )}
                 target="_blank"
                 rel="noopener noreferrer"

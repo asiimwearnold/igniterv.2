@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
-   LISTING DETAIL (phone) — price block, specs, pager chrome
+   LISTING DETAIL (phone): price block, specs, pager chrome
    These classes are only rendered in the `isPhone` branch of
    ListingDetail.tsx, so they are scoped to phones and leave the
    desktop detail page untouched.

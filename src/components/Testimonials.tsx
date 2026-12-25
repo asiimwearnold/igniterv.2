@@ -3,7 +3,7 @@ import FadeIn from "./FadeIn";
 const testimonials = [
   {
     quote:
-      "Bought my Premio here — honest pricing and they handled registration within a week. No hidden costs, no stress.",
+      "Bought my Premio here: honest pricing and they handled registration within a week. No hidden costs, no stress.",
     name: "Sarah N.",
     role: "Car Buyer",
     initials: "SN",
@@ -21,7 +21,7 @@ const testimonials = [
     quote:
       "We fitted our NGO fleet of 6 Hiluxes on schedule and under budget. Professional from quote to delivery.",
     name: "David M.",
-    role: "Fleet Client — NGO",
+    role: "Fleet Client: NGO",
     initials: "DM",
     stars: 5,
   },

@@ -132,7 +132,7 @@ export default function MechanicsPanel() {
           ? `Repair report saved, post-repair inspection passed (${json.evaluation?.score ?? "—"}/100) and booking completed.`
           : `Repair report saved${
               json.evaluation
-                ? ` — inspection ${json.evaluation.score}/100 (${json.evaluation.ok ? "meets standard" : "does not meet standard yet"})`
+                ? `: inspection ${json.evaluation.score}/100 (${json.evaluation.ok ? "meets standard" : "does not meet standard yet"})`
                 : ""
             }.`,
       );
@@ -317,7 +317,7 @@ export default function MechanicsPanel() {
           {reportFor && (
             <div className="cars-edit-drawer">
               <div className="cars-edit-drawer__header">
-                <h3>Repair report — {reportFor.vehicle}</h3>
+                <h3>Repair report: {reportFor.vehicle}</h3>
                 <button
                   type="button"
                   className="dashboard-logout"
@@ -638,8 +638,8 @@ export default function MechanicsPanel() {
                   <label className="cars-edit-field">
                     <span>Accepting bookings?</span>
                     <select name="available" defaultValue={editing.available === false ? "false" : "true"}>
-                      <option value="true">Yes — available</option>
-                      <option value="false">No — unavailable</option>
+                      <option value="true">Yes, available</option>
+                      <option value="false">No, unavailable</option>
                     </select>
                   </label>
                   <label className="cars-edit-field">
@@ -692,7 +692,7 @@ export default function MechanicsPanel() {
           )}
           {mechanics.length === 0 ? (
             <p className="dashboard-empty">
-              No mechanics yet — add one to populate the public /mechanics page.
+              No mechanics yet: add one to populate the public /mechanics page.
             </p>
           ) : (
             <div className="mech-grid">

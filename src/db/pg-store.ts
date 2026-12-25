@@ -8,7 +8,7 @@ import { Pool } from "pg";
  *
  * Reads are cheap single-row SELECTs. Writes use an upsert. Read-modify-writes
  * run inside a transaction with `SELECT … FOR UPDATE`, which serializes writers
- * to the same store across serverless instances — strictly safer than the old
+ * to the same store across serverless instances: strictly safer than the old
  * in-process queue, which only worked on a single node.
  */
 let pool: Pool | undefined;

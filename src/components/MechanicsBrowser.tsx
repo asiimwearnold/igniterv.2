@@ -311,7 +311,7 @@ export default function MechanicsBrowser({
           <div className="mech-block__head">
             <h2>Trusted mechanics in Kampala</h2>
             <p>
-              Verified garages and mobile mechanics — filter by service, area,
+              Verified garages and mobile mechanics: filter by service, area,
               price or rating, then book a slot. Pay the garage after the service.
             </p>
           </div>
@@ -425,7 +425,7 @@ export default function MechanicsBrowser({
           <span className="sell-step__num">03</span>
           <h3>Drop off or get picked up</h3>
           <p>
-            Take the car to the garage or choose mobile pickup — pay the garage
+            Take the car to the garage or choose mobile pickup: pay the garage
             after the work.
           </p>
         </div>

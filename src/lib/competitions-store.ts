@@ -20,7 +20,7 @@ export async function getEntriesForCustomer(
   return entries.filter((e) => e.customerId === customerId);
 }
 
-/** Join a competition (idempotent — one entry per customer per competition). */
+/** Join a competition (idempotent: one entry per customer per competition). */
 export async function joinCompetition(input: {
   competitionId: string;
   customerId?: string;

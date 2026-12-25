@@ -32,7 +32,7 @@ export default function SchoolSection() {
 
   return (
     <section className="school-section" id="school">
-      {/* Left — packages */}
+      {/* Left: packages */}
       <div>
         <div className="section-label">Automotive School</div>
         <h2>
@@ -69,7 +69,7 @@ export default function SchoolSection() {
         </div>
       </div>
 
-      {/* Right — enrollment form */}
+      {/* Right: enrollment form */}
       <div className="school-form-col">
         <div className="school-form-card">
           <h3 className="school-form-title">Enroll in {selectedPkg}</h3>
@@ -86,7 +86,7 @@ export default function SchoolSection() {
           <form className="enroll-form" onSubmit={handleEnroll}>
             <input type="text" name="name" placeholder="Full name" required />
             <input type="tel" name="phone" placeholder="Phone number" required />
-            <textarea name="notes" placeholder="Preferred schedule — e.g. weekday mornings (optional)" />
+            <textarea name="notes" placeholder="Preferred schedule: e.g. weekday mornings (optional)" />
             <button type="submit" className="btn-primary" disabled={loading}>
               {loading ? "Submitting…" : `Enroll in ${selectedPkg} ↗`}
             </button>

@@ -175,7 +175,7 @@ export default function BookingWizard({
       return;
     }
     if (step === "details" && vehicle.trim().length < 3) {
-      setError("Tell us your car — make, model or number plate.");
+      setError("Tell us your car: make, model or number plate.");
       return;
     }
     if (stepIndex < steps.length - 1) setStepIndex(stepIndex + 1);
@@ -264,7 +264,7 @@ export default function BookingWizard({
         </p>
         <ol className="bk-timeline">
           <li className="is-done">
-            <span aria-hidden>✓</span> Request sent — just now
+            <span aria-hidden>✓</span> Request sent: just now
           </li>
           <li>
             <span aria-hidden>2</span>{" "}
@@ -416,7 +416,7 @@ export default function BookingWizard({
                   >
                     <IconMapPin size={20} aria-hidden />
                     <strong>Pickup from my location</strong>
-                    <span>Mobile service — they come to you</span>
+                    <span>Mobile service: they come to you</span>
                   </button>
                 )}
               </div>
@@ -523,7 +523,7 @@ export default function BookingWizard({
                 </div>
               </dl>
               <p className="sell-note">
-                No payment now — you pay the garage after the service.
+                No payment now: you pay the garage after the service.
                 &ldquo;From&rdquo; prices are estimates;{" "}
                 {selectedMechanic?.name ?? "the garage"} confirms the final quote.
               </p>

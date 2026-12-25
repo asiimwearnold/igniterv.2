@@ -8,7 +8,7 @@ import { parseWorkbook, readUploadedFile } from "@/lib/imports/xlsx";
 import { rowToCar } from "@/lib/imports/mappers";
 import { revalidateListingCaches } from "@/lib/revalidate";
 
-/** POST — bulk import Ignite fleet cars (admin). */
+/** POST: bulk import Ignite fleet cars (admin). */
 export async function POST(request: Request) {
   try {
     const agent = await requirePermission("inventory", "edit");

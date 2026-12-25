@@ -76,7 +76,7 @@ export async function PATCH(request: Request) {
         return NextResponse.json(
           {
             error:
-              "Add a repair report before completing this booking — include the work done and the post-repair inspection.",
+              "Add a repair report before completing this booking: include the work done and the post-repair inspection.",
           },
           { status: 400 },
         );

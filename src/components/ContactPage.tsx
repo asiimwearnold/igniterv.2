@@ -114,7 +114,7 @@ export default function ContactPage() {
             </h1>
             <p className="inner-page__sub">
               Whether you&apos;re buying a car, booking a test drive, enrolling in
-              driving school, or just have a question — reach out and we&apos;ll
+              driving school, or just have a question: reach out and we&apos;ll
               respond within the hour.
             </p>
           </FadeIn>

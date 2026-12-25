@@ -113,7 +113,7 @@ export default function ResellerListings() {
     form.reset();
     setPhotos([]);
     setShowForm(false);
-    setMsg({ ok: true, text: "Listing submitted — our team reviews and publishes it to the store." });
+    setMsg({ ok: true, text: "Listing submitted: our team reviews and publishes it to the store." });
   }
 
   async function act(id: string, action: "unpublish" | "delete") {
@@ -209,7 +209,7 @@ export default function ResellerListings() {
           <div className="sell-form-grid">
             <label className="sell-field">
               <span>Item name</span>
-              <input name="name" required minLength={2} placeholder="e.g. Toyota RAV4 LED headlight — left" />
+              <input name="name" required minLength={2} placeholder="e.g. Toyota RAV4 LED headlight: left" />
             </label>
             <label className="sell-field">
               <span>Category</span>

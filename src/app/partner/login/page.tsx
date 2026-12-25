@@ -4,7 +4,7 @@ import SiteLayout from "@/components/SiteLayout";
 import PartnerAuthPanel from "@/components/PartnerAuthPanel";
 
 export const metadata: Metadata = {
-  title: "Partner Sign In — Ignite RV",
+  title: "Partner Sign In | Ignite RV",
   description:
     "Sign in to the Ignite RV partner portal to track your application and manage your partner profile.",
 };

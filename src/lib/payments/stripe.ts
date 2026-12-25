@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import type { PaymentProvider, WebhookEvent } from "./types";
 
 /**
- * Stripe adapter — talks to the REST API directly (no SDK dependency) so the
+ * Stripe adapter: talks to the REST API directly (no SDK dependency) so the
  * codebase stays lean. It activates only when both env vars are present:
  *
  *   STRIPE_SECRET_KEY=sk_live_… (or sk_test_…)
@@ -10,7 +10,7 @@ import type { PaymentProvider, WebhookEvent } from "./types";
  *
  * Note: Stripe does not onboard Ugandan businesses directly, so for UGX mobile
  * money a local aggregator (Flutterwave / Pesapal / MTN MoMo) will implement
- * the same PaymentProvider interface later — nothing else has to change.
+ * the same PaymentProvider interface later: nothing else has to change.
  */
 
 const API = "https://api.stripe.com/v1";

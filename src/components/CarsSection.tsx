@@ -110,7 +110,7 @@ export default function CarsSection() {
         )}
       </section>
 
-      {/* Modal — rendered outside the section so it can be full-screen */}
+      {/* Modal: rendered outside the section so it can be full-screen */}
       {selectedCar && (
         <CarModal car={selectedCar} onClose={() => setSelectedCar(null)} />
       )}

@@ -4,7 +4,7 @@ import CheckoutView from "@/components/CheckoutView";
 import PageSidebarLayout from "@/components/PageSidebarLayout";
 
 export const metadata: Metadata = {
-  title: "Checkout — Ignite RV",
+  title: "Checkout | Ignite RV",
   description: "Confirm your equipment order details for pick-up or delivery.",
 };
 
@@ -19,7 +19,7 @@ export default function CheckoutPage() {
               Confirm Your <em>Order</em>
             </h1>
             <p className="inner-page__sub">
-              Tell us how and where you want your gear — our team confirms stock and total
+              Tell us how and where you want your gear: our team confirms stock and total
               by phone.
             </p>
           </div>

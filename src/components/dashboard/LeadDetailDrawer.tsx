@@ -65,7 +65,7 @@ function activityLabel(a: LeadActivity, agents: Record<string, string>): string 
     case "follow_up":
       return `Follow-up set for ${a.followUpAt ?? a.to ?? ""}`;
     case "call":
-      return a.note ? `Logged call — ${a.note}` : "Logged call";
+      return a.note ? `Logged call: ${a.note}` : "Logged call";
     default:
       return "";
   }

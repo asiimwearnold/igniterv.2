@@ -6,7 +6,7 @@ import { getCars } from "@/lib/cars-store";
 import { getEquipment } from "@/lib/equipment-store";
 
 export const metadata: Metadata = {
-  title: "Rent a Car in Kampala — Daily & Weekly Rentals | Ignite RV",
+  title: "Rent a Car in Kampala: Daily & Weekly Rentals | Ignite RV",
   description:
     "Rent a car in Kampala with transparent daily and weekly rates. Book online with instant price estimates, flexible pick-up, and no hidden fees.",
 };
@@ -28,7 +28,7 @@ export default async function RentPage() {
               </h1>
               <p className="inner-page__sub">
                 Pick your dates and see the total instantly. Daily and weekly
-                rates include our Kampala support team — pick up at our Nakawa
+                rates include our Kampala support team: pick up at our Nakawa
                 showroom or arrange delivery.
               </p>
             </FadeIn>

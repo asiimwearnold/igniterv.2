@@ -7,7 +7,7 @@ import { specById } from "@/lib/imports/specs";
 import { parseWorkbook, readUploadedFile } from "@/lib/imports/xlsx";
 import { rowToEquipment } from "@/lib/imports/mappers";
 
-/** POST — bulk import parts straight into the store (admin). */
+/** POST: bulk import parts straight into the store (admin). */
 export async function POST(request: Request) {
   try {
     const agent = await requirePermission("inventory", "edit");

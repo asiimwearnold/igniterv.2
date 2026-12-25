@@ -28,7 +28,7 @@ function assertReseller(provider: SafeProvider) {
   if (provider.kind !== "equipment_reseller") throw new Error("Forbidden");
 }
 
-/** GET — this reseller's listings (pending, live, unpublished, rejected). */
+/** GET: this reseller's listings (pending, live, unpublished, rejected). */
 export async function GET() {
   try {
     const provider = await requireProvider();
@@ -40,7 +40,7 @@ export async function GET() {
   }
 }
 
-/** POST — submit a new part/accessory listing for review. */
+/** POST: submit a new part/accessory listing for review. */
 export async function POST(request: Request) {
   try {
     const provider = await requireProvider();
@@ -97,7 +97,7 @@ export async function POST(request: Request) {
       name: provider.contactName,
       phone: provider.phone,
       email: provider.email,
-      message: `Reseller listing from ${provider.businessName}: ${d.name} — ${formatUGX(
+      message: `Reseller listing from ${provider.businessName}: ${d.name}: ${formatUGX(
         d.priceValue,
       )} × ${d.stock ?? 1}.`,
       metadata: {
@@ -117,10 +117,10 @@ export async function POST(request: Request) {
 }
 
 /**
- * PATCH — reseller actions on their own listing:
- *   update    — price / stock / description (live listings sync to the storefront)
- *   unpublish — take a live listing offline
- *   delete    — remove a non-live listing
+ * PATCH: reseller actions on their own listing:
+ *   update   : price / stock / description (live listings sync to the storefront)
+ *   unpublish: take a live listing offline
+ *   delete   : remove a non-live listing
  */
 export async function PATCH(request: Request) {
   try {

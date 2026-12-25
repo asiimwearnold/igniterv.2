@@ -191,7 +191,7 @@ export default function Nav() {
               href={customerName ? "/account" : "/login"}
               className="nav-icon-link"
               aria-label={customerName ? "My Account" : "Sign in"}
-              title={customerName ? `My Account — ${customerName}` : "Sign in"}
+              title={customerName ? `My Account: ${customerName}` : "Sign in"}
             >
               <IconUser size={17} stroke={1.9} aria-hidden />
               <span className="nav-icon-link__label">
@@ -281,7 +281,7 @@ export default function Nav() {
                 onClick={() => setOpen(false)}
               >
                 <IconUser size={18} aria-hidden />
-                {customerName ? `My Account — ${customerName.split(" ")[0]}` : "Sign in"}
+                {customerName ? `My Account: ${customerName.split(" ")[0]}` : "Sign in"}
               </Link>
               <Link
                 href="/cart"

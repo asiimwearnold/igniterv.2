@@ -5,7 +5,7 @@ import PartnerPortal from "@/components/PartnerPortal";
 import { getSessionProvider } from "@/lib/provider-auth";
 
 export const metadata: Metadata = {
-  title: "Partner Portal — Ignite RV",
+  title: "Partner Portal | Ignite RV",
   description:
     "Manage your Ignite RV partner profile, track approval status and update your services.",
 };

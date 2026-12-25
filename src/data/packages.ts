@@ -8,7 +8,7 @@ export const TRACK_LABELS: Record<CourseTrack, string> = {
   custom_build: "Custom builds",
 };
 
-/** A school course — one track's full learning path. */
+/** A school course: one track's full learning path. */
 export type Course = {
   id: string;
   name: string;
@@ -16,7 +16,7 @@ export type Course = {
   price: string;
   track: CourseTrack;
   featured?: boolean;
-  /** Expected learning path — the course's full sequence of lessons & milestones. */
+  /** Expected learning path: the course's full sequence of lessons & milestones. */
   path: CourseStep[];
 };
 

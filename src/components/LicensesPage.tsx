@@ -32,7 +32,7 @@ const PIPELINE = [
     icon: IconCheck,
     stage: "03",
     title: "Theory & Practical Tests",
-    desc: "Sit your theory exam and practical driving test — we prep you for both.",
+    desc: "Sit your theory exam and practical driving test: we prep you for both.",
   },
   {
     icon: IconId,
@@ -53,7 +53,7 @@ const FAQS = [
   },
   {
     q: "Can you help with license renewals?",
-    a: "Yes — we handle renewals, provisional upgrades, and replacements for lost licenses.",
+    a: "Yes, we handle renewals, provisional upgrades, and replacements for lost licenses.",
   },
   {
     q: "Do I need to have completed driving school first?",
@@ -110,7 +110,7 @@ export default function LicensesPage() {
             </h1>
             <p className="inner-page__sub">
               We track your application from document check through UNEB registration,
-              theory and practical tests, to URA license issuance — all handled for you.
+              theory and practical tests, to URA license issuance: all handled for you.
             </p>
             <div className="license-trust-row">
               <span><IconShieldCheck size={16} aria-hidden /> Official UNEB process</span>

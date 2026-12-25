@@ -20,7 +20,7 @@ export type PartnerOrderLine = {
   };
 };
 
-/** GET — order lines containing this reseller's items (never other vendors'). */
+/** GET: order lines containing this reseller's items (never other vendors'). */
 export async function GET() {
   try {
     const provider = await requireProvider();

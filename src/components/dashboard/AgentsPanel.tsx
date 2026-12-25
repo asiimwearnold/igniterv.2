@@ -84,7 +84,7 @@ export default function AgentsPanel() {
     <>
       <div className="dashboard-page-title">
         <h2>Sales Agents</h2>
-        <p>Manage agent accounts — each agent signs in with their own email and password</p>
+        <p>Manage agent accounts: each agent signs in with their own email and password</p>
       </div>
 
       <div className="settings-card" style={{ marginBottom: "2rem" }}>

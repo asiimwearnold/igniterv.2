@@ -58,7 +58,7 @@ export default function SellRequestsPanel() {
         action === "publish"
           ? "Listing approved and published to the marketplace."
           : action === "unpublish"
-            ? "Listing unpublished — it is no longer visible on the marketplace."
+            ? "Listing unpublished: it is no longer visible on the marketplace."
             : action === "close"
               ? "Swap request marked handled."
               : "Sell request rejected.",
@@ -131,7 +131,7 @@ export default function SellRequestsPanel() {
       <div className="dashboard-page-title">
         <h2>Sell Requests</h2>
         <p>
-          Review community submissions — approve to publish them straight to the
+          Review community submissions: approve to publish them straight to the
           marketplace
         </p>
       </div>
@@ -163,7 +163,7 @@ export default function SellRequestsPanel() {
       {inspecting && (
         <div className="cars-edit-drawer">
           <div className="cars-edit-drawer__header">
-            <h3>Inspection before publishing — {inspecting.name}</h3>
+            <h3>Inspection before publishing: {inspecting.name}</h3>
             <button
               type="button"
               className="dashboard-logout"

@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
-   MARKETPLACE — Buy · Rent · Equipment · Sell
+   MARKETPLACE: Buy · Rent · Equipment · Sell
    ═══════════════════════════════════════════════════════════ */
 
 .mp-tabs {
@@ -886,7 +886,7 @@
 }
 
 /* ═══════════════════════════════════════════════════════
-   MARKETPLACE CHROME — search, chips
+   MARKETPLACE CHROME: search, chips
    (Department links now live in the sidebar "Explore" block.)
    ═══════════════════════════════════════════════════════ */
 
@@ -1026,7 +1026,7 @@
 }
 
 /* ═══════════════════════════════════════════════════════
-   MECHANICS — service picker, mechanic cards, booking
+   MECHANICS: service picker, mechanic cards, booking
    ═══════════════════════════════════════════════════════ */
 
 .mech-section {
@@ -1499,7 +1499,7 @@
 }
 
 /* ═══════════════════════════════════════════════════════
-   V2 — accounts, saved, compare, cart, garage, trust
+   V2: accounts, saved, compare, cart, garage, trust
    ═══════════════════════════════════════════════════════ */
 
 /* Nav account + cart controls */
@@ -2487,7 +2487,7 @@ body:has(.compare-bar) .whatsapp-float {
 }
 
 /* ═══════════════════════════════════════════════════════
-   HOST PROGRAMME — plans, calculator, FAQ
+   HOST PROGRAMME: plans, calculator, FAQ
    ═══════════════════════════════════════════════════════ */
 
 .host-plans {
@@ -2964,7 +2964,7 @@ body:has(.compare-bar) .whatsapp-float {
   align-self: flex-start;
 }
 
-/* Equipment cards — vehicle fitment & import batch lines */
+/* Equipment cards: vehicle fitment & import batch lines */
 .mp-card__fit {
   display: flex;
   flex-direction: column;
@@ -3043,7 +3043,7 @@ body:has(.compare-bar) .whatsapp-float {
 }
 
 /* ═══════════════════════════════════════════════════════
-   PWA — install prompt, offline page, safe areas
+   PWA: install prompt, offline page, safe areas
    ═══════════════════════════════════════════════════════ */
 
 .footer-install-btn {
@@ -3101,7 +3101,7 @@ body:has(.compare-bar) .whatsapp-float {
 }
 
 /* ═══════════════════════════════════════════════════════
-   PARTNER PLATFORM — join page, portal, dashboard
+   PARTNER PLATFORM: join page, portal, dashboard
    ═══════════════════════════════════════════════════════ */
 
 .partner-join {

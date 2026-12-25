@@ -5,7 +5,7 @@ import { getSubmissionById } from "@/lib/store";
 import { getCallLog } from "@/lib/calls-store";
 import { getAgents } from "@/lib/agents";
 
-/** GET — one lead with its progress timeline, call history, and caller names. */
+/** GET: one lead with its progress timeline, call history, and caller names. */
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },

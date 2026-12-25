@@ -55,7 +55,7 @@ export default function HostsPanel() {
     if (res.ok) {
       setMsg(
         action === "approve"
-          ? "Host approved — the car is now live as a rental listing."
+          ? "Host approved: the car is now live as a rental listing."
           : "Host application rejected.",
       );
       setMsgType("ok");
@@ -86,7 +86,7 @@ export default function HostsPanel() {
     setBusy(null);
     if (res.ok) {
       setMsg(
-        `Host approved — car passed inspection (${json.evaluation?.score ?? "—"}/100) and is now live as a rental listing.`,
+        `Host approved: car passed inspection (${json.evaluation?.score ?? "—"}/100) and is now live as a rental listing.`,
       );
       setMsgType("ok");
       setApproving(null);
@@ -131,7 +131,7 @@ export default function HostsPanel() {
       <div className="dashboard-page-title">
         <h2>Host Programme</h2>
         <p>
-          Owners who want to rent out their cars — approve to publish the car as a rental
+          Owners who want to rent out their cars: approve to publish the car as a rental
           listing on the selected plan
         </p>
       </div>
@@ -176,7 +176,7 @@ export default function HostsPanel() {
       {approving && (
         <div className="cars-edit-drawer">
           <div className="cars-edit-drawer__header">
-            <h3>Inspection before approval — {approving.carName}</h3>
+            <h3>Inspection before approval: {approving.carName}</h3>
             <button
               type="button"
               className="dashboard-logout"

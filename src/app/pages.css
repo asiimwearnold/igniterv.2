@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════
-   PAGES.CSS — all public-site page & component styles
+   PAGES.CSS: all public-site page & component styles
    Imported in layout.tsx after globals.css + theme.css
 ═══════════════════════════════════════════════════════ */
 
@@ -54,7 +54,7 @@
 }
 
 /* ═══════════════════════════════════════════════════════
-   HOME HERO — two-column with image
+   HOME HERO: two-column with image
 ═══════════════════════════════════════════════════════ */
 .home-hero {
   position: relative;
@@ -1755,7 +1755,7 @@
 }
 
 /* ═══════════════════════════════════════════════════════
-   PAGES CSS ADDITIONS — refinements to pages.css
+   PAGES CSS ADDITIONS: refinements to pages.css
 ═══════════════════════════════════════════════════════ */
 
 /* ── Hero tag improvement ── */
@@ -1806,7 +1806,7 @@
   height: 200px;
 }
 
-/* ── Car card — subtle inner glow on hover ── */
+/* ── Car card: subtle inner glow on hover ── */
 .car-card--premium {
   transition: border-color 0.2s, transform 0.22s, box-shadow 0.22s;
 }

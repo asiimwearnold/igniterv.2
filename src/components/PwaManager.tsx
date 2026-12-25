@@ -28,7 +28,7 @@ const DISMISS_MS = 7 * 24 * 60 * 60 * 1000;
 function detectPlatform(): Platform {
   const ua = navigator.userAgent;
   // Links opened from WhatsApp / Facebook / Instagram / TikTok stay inside an
-  // in-app browser, which cannot install a PWA — they must open Chrome/Safari.
+  // in-app browser, which cannot install a PWA: they must open Chrome/Safari.
   if (/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|TikTok|Snapchat|LinkedInApp/i.test(ua)) {
     return "inapp";
   }
@@ -99,7 +99,7 @@ export default function PwaManager() {
           watchWorker(reg.installing);
           reg.addEventListener("updatefound", () => watchWorker(reg.installing));
         } catch {
-          /* registration failed — browser falls back to normal web behavior */
+          /* registration failed: browser falls back to normal web behavior */
         }
       };
       if (document.readyState === "complete") void register();
@@ -225,7 +225,7 @@ export default function PwaManager() {
     try {
       window.localStorage.setItem(DISMISS_KEY, String(Date.now()));
     } catch {
-      /* storage unavailable (private mode) — just hide for this session */
+      /* storage unavailable (private mode): just hide for this session */
     }
   }
 
@@ -255,7 +255,7 @@ export default function PwaManager() {
     <>
       {!online && (
         <div className="app-pill app-pill--offline" role="status">
-          <IconWifiOff size={15} aria-hidden /> You&apos;re offline — showing
+          <IconWifiOff size={15} aria-hidden /> You&apos;re offline: showing
           saved content
         </div>
       )}
@@ -265,7 +265,7 @@ export default function PwaManager() {
           className="app-pill app-pill--update"
           onClick={applyUpdate}
         >
-          <IconRefresh size={15} aria-hidden /> New version ready — Refresh
+          <IconRefresh size={15} aria-hidden /> New version ready: Refresh
         </button>
       )}
       {showSheet && (
@@ -303,7 +303,7 @@ export default function PwaManager() {
 
           {canPrompt ? (
             <p className="install-sheet__copy">
-              Tap <b>Install app</b> to add Ignite RV to your home screen — it
+              Tap <b>Install app</b> to add Ignite RV to your home screen: it
               opens like a native app.
             </p>
           ) : platform === "ios" ? (
@@ -315,7 +315,7 @@ export default function PwaManager() {
                 Scroll down and tap <b>Add to Home Screen</b>.
               </li>
               <li>
-                Tap <b>Add</b> — Ignite RV opens full-screen from your home
+                Tap <b>Add</b> | Ignite RV opens full-screen from your home
                 screen.
               </li>
             </ol>

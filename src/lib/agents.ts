@@ -12,7 +12,7 @@ const DEFAULT_ADMIN_HASH =
 
 /**
  * Seed the first admin(s) when the store is empty. Production never seeds a
- * known password — the first admin comes from the ADMIN_BOOTSTRAP_* env vars
+ * known password: the first admin comes from the ADMIN_BOOTSTRAP_* env vars
  * or `npm run seed:test-accounts` in QA. Development keeps a convenience admin.
  */
 async function buildSeedAgents(): Promise<Agent[]> {

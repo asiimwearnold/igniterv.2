@@ -25,7 +25,7 @@ function withParam(url: string, param: string): string {
   return `${url}${url.includes("?") ? "&" : "?"}${param}`;
 }
 
-/** Copy shown when a provider call fails — the payment simply stays pending. */
+/** Copy shown when a provider call fails: the payment simply stays pending. */
 function fallbackInstructions(payment: Payment): string {
   return `Quote reference ${payment.ref} when you pay. Our team will call you to arrange payment.`;
 }
@@ -180,7 +180,7 @@ async function notifyOpsPaymentPaid(payment: Payment): Promise<void> {
   await createStaffNotification({
     audience: "ops",
     title: "Payment received",
-    body: `${payment.customerName} — ${formatUGX(payment.amount)} (${payment.ref})`,
+    body: `${payment.customerName}: ${formatUGX(payment.amount)} (${payment.ref})`,
     href: "/dashboard/payments",
     entityType: payment.entityType,
     entityId: payment.entityId,
@@ -255,7 +255,7 @@ export async function applyPaymentEvent(
   return { payment: updated, changed: true };
 }
 
-/** Staff recorded an offline/manual collection — same transition as a webhook. */
+/** Staff recorded an offline/manual collection: same transition as a webhook. */
 export async function markPaymentPaid(
   payment: Payment,
   actor: { id: string; name: string },

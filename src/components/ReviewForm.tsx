@@ -65,7 +65,7 @@ export default function ReviewForm({
     onReviews([saved, ...reviews.filter((r) => r.customerId !== saved.customerId)]);
     setTitle("");
     setBody("");
-    setMsg("Review published — thank you.");
+    setMsg("Review published: thank you.");
     onSuccess?.();
   }
 

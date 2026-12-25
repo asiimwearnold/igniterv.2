@@ -320,7 +320,7 @@ export default function ListingDetail({ listing }: { listing: ListingDetailData 
                 >
                   <Image
                     src={src}
-                    alt={`${listing.name} — photo ${i + 1}`}
+                    alt={`${listing.name}: photo ${i + 1}`}
                     fill
                     sizes="100vw"
                     priority={i === 0}
@@ -364,7 +364,7 @@ export default function ListingDetail({ listing }: { listing: ListingDetailData 
             <div className="listing-main-img">
               <Image
                 src={images[activeImg]}
-                alt={`${listing.name} — photo ${activeImg + 1}`}
+                alt={`${listing.name}: photo ${activeImg + 1}`}
                 fill
                 sizes="(max-width: 960px) 100vw, 55vw"
                 priority
@@ -862,7 +862,7 @@ function PhotoLightbox({
       <div className="lightbox__track" ref={trackRef} onScroll={onScroll}>
         {images.map((src, i) => (
           <div key={src} className="lightbox__slide">
-            <Image src={src} alt={`${name} — photo ${i + 1}`} fill sizes="100vw" />
+            <Image src={src} alt={`${name}: photo ${i + 1}`} fill sizes="100vw" />
           </div>
         ))}
       </div>
@@ -1079,7 +1079,7 @@ function BuyTab({ listing }: { listing: ListingDetailData }) {
           <>
             Questions about the <strong>{listing.name}</strong>? Leave your
             details and an agent will reply. To order now, use{" "}
-            <strong>Add to cart</strong> and check out — your order is tracked
+            <strong>Add to cart</strong> and check out: your order is tracked
             in your account.
           </>
         ) : (
@@ -1375,7 +1375,7 @@ function ReviewsSection({
 
       {reviews.length === 0 ? (
         <p className="reviews-empty">
-          No reviews yet — be the first to share your experience.
+          No reviews yet: be the first to share your experience.
         </p>
       ) : (
         <>

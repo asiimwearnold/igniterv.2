@@ -16,7 +16,7 @@ export default function ServicesPage() {
               Full Auto <em>Ecosystem</em>
             </h1>
             <p className="inner-page__sub">
-              From your first driving lesson to your next vehicle — sales, training,
+              From your first driving lesson to your next vehicle: sales, training,
               financing, and fleet solutions under one roof in Kampala.
             </p>
           </FadeIn>
@@ -62,7 +62,7 @@ export default function ServicesPage() {
         <div className="services-cta-band" id="services-cta">
           <div>
             <h3>Not sure where to start?</h3>
-            <p>Talk to one of our agents — we&apos;ll point you in the right direction.</p>
+            <p>Talk to one of our agents: we&apos;ll point you in the right direction.</p>
           </div>
           <Link href="/contact" className="btn-primary">
             Contact Us ↗

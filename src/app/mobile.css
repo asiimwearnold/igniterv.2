@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════
-   MOBILE APP SHELL — imported last in layout.tsx.
+   MOBILE APP SHELL: imported last in layout.tsx.
    Phones (≤768px) get an app-style shell: compact top app
    bar, slide-in drawer, bottom tab bar, bottom-sheet install
    prompt and 2-up product grids. Desktop is untouched.
@@ -676,7 +676,7 @@ body {
   }
 
   /* Browse screens (marketplace / rent / parts / mechanics) open straight on
-     search + filters + cards — the marketing hero is desktop-only. */
+     search + filters + cards: the marketing hero is desktop-only. */
   .inner-page--browser .inner-page__hero {
     display: none;
   }
@@ -708,7 +708,7 @@ body {
     display: none;
   }
 
-  /* ── Home (desktop-only on phones — condensed for narrow desktop windows) ── */
+  /* ── Home (desktop-only on phones: condensed for narrow desktop windows) ── */
   .home-service-strip,
   .process-section,
   .testimonials,
@@ -1212,7 +1212,7 @@ body {
 }
 
 /* ═══════════════════════════════════════════════════════
-   APP SHELL v2 — pushed screens, bottom sheets, action bar,
+   APP SHELL v2: pushed screens, bottom sheets, action bar,
    toasts, skeletons, form fields. Desktop stays untouched:
    the AppBar pushed block and the action bar only appear
    inside the phone media query.
@@ -1783,7 +1783,7 @@ html.has-actionbar .toaster {
 }
 
 /* ═══════════════════════════════════════════════════════
-   SELL FLOW (phone) — 7-step wizard on /sell
+   SELL FLOW (phone): 7-step wizard on /sell
    ═══════════════════════════════════════════════════════ */
 .sell-flow {
   display: flex;
@@ -2232,7 +2232,7 @@ html.has-actionbar .toaster {
     justify-content: center;
   }
 
-  /* Department segmented control — four equal segments fit 360px */
+  /* Department segmented control: four equal segments fit 360px */
   .mp-segs {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2479,7 +2479,7 @@ html.has-actionbar .toaster {
   }
 }
 /* ═══════════════════════════════════════════════════════
-   LISTING DETAIL — app layout (phone)
+   LISTING DETAIL: app layout (phone)
    Full-bleed swipeable photo pager, quick-fact tiles,
    stacked Overview + Reviews sections instead of tabs, and
    a fixed ActionBar with the primary CTA(s).
@@ -2854,12 +2854,12 @@ html.has-actionbar .toaster {
   }
 }
 /* ═══════════════════════════════════════════════════════
-   ACCOUNT (logged in) — hub + pushed sections (phone)
+   ACCOUNT (logged in): hub + pushed sections (phone)
    The desktop 12-tab strip becomes a grouped list of rows
    that push a section with its own AppBar title.
    ═══════════════════════════════════════════════════════ */
 @media (max-width: 768px) {
-  /* A pushed account section carries its title in the AppBar — no hero above it. */
+  /* A pushed account section carries its title in the AppBar: no hero above it. */
   .inner-page--section .inner-page__hero {
     display: none;
   }
@@ -3205,7 +3205,7 @@ html.has-actionbar .toaster {
 }
 
 /* ═══════════════════════════════════════════════════════
-   AUTH SCREENS — clean full-screen sign-in / register
+   AUTH SCREENS: clean full-screen sign-in / register
    (phone layout only; desktop keeps the hero layout)
    ═══════════════════════════════════════════════════════ */
 

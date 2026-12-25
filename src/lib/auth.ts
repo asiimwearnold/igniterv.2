@@ -62,7 +62,7 @@ export async function requireAdmin(): Promise<Agent> {
   return agent;
 }
 
-/** Admin or Operations agent — inspections, approvals, fulfilment, dispatch. */
+/** Admin or Operations agent: inspections, approvals, fulfilment, dispatch. */
 export async function requireOps(): Promise<Agent> {
   const agent = await requireAgent();
   if (agent.role !== "admin" && agent.role !== "ops_agent") {
@@ -71,7 +71,7 @@ export async function requireOps(): Promise<Agent> {
   return agent;
 }
 
-/** Admin or Sales agent — customer lead tickets. */
+/** Admin or Sales agent: customer lead tickets. */
 export async function requireSales(): Promise<Agent> {
   const agent = await requireAgent();
   if (agent.role !== "admin" && agent.role !== "sales_agent") {

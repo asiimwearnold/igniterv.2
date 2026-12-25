@@ -44,7 +44,7 @@ export async function PATCH(request: Request) {
     if (parsed.data.action === "reject") {
       if (provider.status === "approved") {
         return NextResponse.json(
-          { error: "Provider is already approved — delete the account to remove them." },
+          { error: "Provider is already approved: delete the account to remove them." },
           { status: 400 },
         );
       }

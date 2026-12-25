@@ -5,7 +5,7 @@ import { standingsFor } from "@/lib/achievements";
 import { getEntries, getEntriesForCustomer } from "@/lib/competitions-store";
 import { getEnrollments } from "@/lib/enrollments-store";
 
-/** GET — competitions with the caller's join status and a live leaderboard. */
+/** GET: competitions with the caller's join status and a live leaderboard. */
 export async function GET() {
   try {
     const customer = await requireCustomer();

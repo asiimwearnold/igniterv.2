@@ -44,7 +44,7 @@ Examples of what is on a car card today:
 `CAR · SUV | FOR SALE | FOR RENT | INSPECTED 88 | PRE-OWNED · 48,000 KM | Subaru Forester | UGX 42,000,000 | Rent from UGX 200,000/day | View, buy or book →`
 
 and on a part card:
-`EXTERIOR & TRIM | IN STOCK | BRAND NEW · THULE | Roof Rack Cross Bars — Aluminium (Pair) | Fits Toyota RAV4 · 2015–2022 | Imported Nov 2026 | UGX 480,000 | View & buy →`
+`EXTERIOR & TRIM | IN STOCK | BRAND NEW · THULE | Roof Rack Cross Bars: Aluminium (Pair) | Fits Toyota RAV4 · 2015–2022 | Imported Nov 2026 | UGX 480,000 | View & buy →`
 
 ### Principle
 A card answers three questions in about one second: **What is it? What does it cost? Is it for me?** Everything else belongs on the detail page. The whole card is the tap target, so it needs no "View" link.
@@ -76,7 +76,7 @@ Rules:
 ├──────────────────┤
 │ UGX 480,000      │
 │ Roof Rack Cross  │   name, up to 2 lines
-│ Bars — Aluminium │
+│ Bars: Aluminium │
 │ Fits RAV4 15–22  │   13px muted, 1 line
 │              [+] │   48px round "add to cart" button
 └──────────────────┘

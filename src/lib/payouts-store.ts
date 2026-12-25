@@ -7,7 +7,7 @@ const FILE = "payouts.json";
 type PayoutsFile = { payouts: Payout[] };
 const empty = (): PayoutsFile => ({ payouts: [] });
 
-/** Equipment reseller commission — 12% default, awaiting §4.6 sign-off. */
+/** Equipment reseller commission: 12% default, awaiting §4.6 sign-off. */
 export function equipmentCommissionPct(): number {
   const raw = Number(process.env.EQUIPMENT_COMMISSION_PCT ?? 12);
   if (!Number.isFinite(raw)) return 12;
@@ -69,7 +69,7 @@ export async function patchPayout(
 }
 
 /**
- * Create vendor payout lines for a completed order — one line per reseller
+ * Create vendor payout lines for a completed order: one line per reseller
  * owning equipment in the order, commission deducted, due T+2 business days
  * after completion. Idempotent per (orderId, providerId).
  */

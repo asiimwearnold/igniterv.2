@@ -69,7 +69,7 @@ export default function InspectionFields({
     })),
   });
   const evaluation = evaluateInspection(preview);
-  const gradeLabel = evaluation.summary.split(" — ")[1] ?? "";
+  const gradeLabel = evaluation.summary.match(/\((.+)\)$/)?.[1] ?? "";
 
   return (
     <>
@@ -93,7 +93,7 @@ export default function InspectionFields({
         />
       </label>
       <div className="cars-edit-field cars-edit-field--full">
-        <span>Inspection checklist — tick each check that passed</span>
+        <span>Inspection checklist: tick each check that passed</span>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem 0.9rem" }}>
           {INSPECTION_CHECKLIST.map((label, idx) => (
             <label
@@ -133,8 +133,8 @@ export default function InspectionFields({
         >
           <strong>Standard check: {evaluation.score}/100</strong>{" "}
           {evaluation.ok
-            ? `— meets the Ignite RV standard (${gradeLabel})`
-            : `— ${evaluation.reasons.join("; ")}`}
+            ? `meets the Ignite RV standard (${gradeLabel})`
+            : evaluation.reasons.join("; ")}
         </div>
         <small
           style={{

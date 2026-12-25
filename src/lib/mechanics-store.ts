@@ -20,7 +20,7 @@ const DEFAULT_MECHANICS: Mechanic[] = [
     name: "Patrick Ssemakula",
     garage: "Ssemakula Auto Works",
     specialty: "Toyota, Subaru & Mazda specialists",
-    bio: "Workshop in Nakawa Industrial Area focused on Toyota, Subaru and Mazda — routine servicing, engine diagnostics, brakes and suspension, and AC work.",
+    bio: "Workshop in Nakawa Industrial Area focused on Toyota, Subaru and Mazda: routine servicing, engine diagnostics, brakes and suspension, and AC work.",
     services: [
       "Full service & oil change",
       "Diagnostics & inspection",
@@ -84,8 +84,8 @@ const DEFAULT_MECHANICS: Mechanic[] = [
     id: "mech-muyenga",
     name: "Ibrahim Kato",
     garage: "Muyenga Mobile Mechanics",
-    specialty: "Mobile service — we come to you",
-    bio: "Mobile mechanic covering Muyenga and nearby neighbourhoods — we come to you for servicing, diagnostics, electrical checks and brakes.",
+    specialty: "Mobile service: we come to you",
+    bio: "Mobile mechanic covering Muyenga and nearby neighbourhoods: we come to you for servicing, diagnostics, electrical checks and brakes.",
     services: [
       "Full service & oil change",
       "Diagnostics & inspection",

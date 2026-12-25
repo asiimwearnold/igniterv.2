@@ -7,7 +7,7 @@ import { specById } from "@/lib/imports/specs";
 import { parseWorkbook, readUploadedFile } from "@/lib/imports/xlsx";
 import { rowToHost } from "@/lib/imports/mappers";
 
-/** POST — bulk import host fleet applications (admin). */
+/** POST: bulk import host fleet applications (admin). */
 export async function POST(request: Request) {
   try {
     const agent = await requirePermission("hosts", "edit");
