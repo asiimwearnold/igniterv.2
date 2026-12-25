@@ -24,6 +24,8 @@
     "smoke:competitions": "node scripts/smoke-competitions.mjs",
     "smoke:mechanics": "node scripts/smoke-mechanics.mjs",
     "smoke:accounts": "node scripts/smoke-accounts.mjs",
+    "smoke:imports": "node scripts/smoke-imports.mjs",
+    "templates:build": "node scripts/build-import-templates.mjs",
     "backup": "node scripts/backup-data.mjs",
     "migrate-json-to-db": "node --env-file-if-exists=.env.local scripts/migrate-json-to-db.mjs",
     "reset-password": "node --env-file-if-exists=.env.local scripts/reset-password.mjs",
@@ -32,6 +34,7 @@
   "dependencies": {
     "@tabler/icons-react": "^3.44.0",
     "bcryptjs": "^3.0.3",
+    "exceljs": "^4.4.0",
     "next": "^16.5.3",
     "nodemailer": "^11.1.0",
     "pg": "^8.23.1",

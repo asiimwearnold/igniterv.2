@@ -44,6 +44,27 @@ export async function addHostApplication(
   return entry;
 }
 
+/** Bulk create (single write) for Excel imports. */
+export async function addHostApplications(
+  inputs: Omit<
+    HostApplication,
+    "id" | "status" | "publishedListingId" | "createdAt" | "updatedAt"
+  >[],
+): Promise<HostApplication[]> {
+  const stamp = new Date().toISOString();
+  const entries: HostApplication[] = inputs.map((input) => ({
+    ...input,
+    id: crypto.randomUUID(),
+    status: "pending" as const,
+    createdAt: stamp,
+    updatedAt: stamp,
+  }));
+  await updateJson(FILE, empty, (data) => ({
+    applications: [...data.applications, ...entries],
+  }));
+  return entries;
+}
+
 export async function updateHostApplicationStatus(
   id: string,
   status: HostApplicationStatus,

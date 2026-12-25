@@ -47,6 +47,27 @@ export async function addSellRequest(
   return entry;
 }
 
+/** Bulk create (single write) for Excel imports. */
+export async function addSellRequests(
+  inputs: Omit<
+    SellRequest,
+    "id" | "status" | "publishedId" | "createdAt" | "updatedAt"
+  >[],
+): Promise<SellRequest[]> {
+  const data = await ensureSellRequests();
+  const stamp = new Date().toISOString();
+  const entries: SellRequest[] = inputs.map((input) => ({
+    ...input,
+    id: crypto.randomUUID(),
+    status: "pending" as const,
+    createdAt: stamp,
+    updatedAt: stamp,
+  }));
+  data.sellRequests.push(...entries);
+  await writeSellRequests(data);
+  return entries;
+}
+
 export async function updateSellRequestStatus(
   id: string,
   status: SellRequestStatus,

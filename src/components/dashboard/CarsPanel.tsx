@@ -5,6 +5,7 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import type { CarRecord } from "@/lib/types";
 import { formatRate } from "@/lib/pricing";
 import InspectionFields, { buildInspectionFromForm } from "./InspectionFields";
+import ExcelImport from "@/components/shell/ExcelImport";
 
 type EditingCar = Partial<CarRecord> & { id: string };
 
@@ -173,6 +174,12 @@ export default function CarsPanel() {
         <button type="button" className="btn-primary" onClick={addNew}>
           + Add vehicle
         </button>
+        <ExcelImport
+          endpoint="/api/dashboard/cars/import"
+          templateUrl="/templates/fleet-cars.xlsx"
+          label="Import fleet (Excel)"
+          onDone={load}
+        />
       </div>
 
       {msg && (

@@ -7,6 +7,7 @@ import { formatUGX } from "@/lib/pricing";
 import { listingHref } from "@/lib/slug";
 import type { EquipmentCategory, SellRequest } from "@/lib/types";
 import { equipmentCategoryLabels, sellRequestStatusLabels } from "@/lib/types";
+import ExcelImport from "@/components/shell/ExcelImport";
 
 const CATEGORIES = Object.keys(equipmentCategoryLabels) as EquipmentCategory[];
 
@@ -178,17 +179,24 @@ export default function ResellerListings() {
       )}
 
       {!showForm && (
-        <button
-          type="button"
-          className="btn-primary"
-          style={{ marginBottom: "1rem" }}
-          onClick={() => {
-            setShowForm(true);
-            setMsg(null);
-          }}
-        >
-          + Add a part or accessory
-        </button>
+        <>
+          <ExcelImport
+            endpoint="/api/partner/listings/import"
+            templateUrl="/templates/reseller-inventory.xlsx"
+            onDone={load}
+          />
+          <button
+            type="button"
+            className="btn-primary"
+            style={{ marginBottom: "1rem" }}
+            onClick={() => {
+              setShowForm(true);
+              setMsg(null);
+            }}
+          >
+            + Add a part or accessory
+          </button>
+        </>
       )}
 
       {showForm && (

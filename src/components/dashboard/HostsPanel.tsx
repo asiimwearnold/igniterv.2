@@ -6,6 +6,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import type { HostApplication } from "@/lib/types";
 import { hostApplicationStatusLabels } from "@/lib/types";
 import { getPlan } from "@/data/rental-plans";
+import ExcelImport from "@/components/shell/ExcelImport";
 import { formatRate, formatUGX } from "@/lib/pricing";
 import { listingHref } from "@/lib/slug";
 import {
@@ -134,6 +135,13 @@ export default function HostsPanel() {
           listing on the selected plan
         </p>
       </div>
+
+      <ExcelImport
+        endpoint="/api/dashboard/hosts/import"
+        templateUrl="/templates/host-fleet.xlsx"
+        label="Import host fleet (Excel)"
+        onDone={load}
+      />
 
       <div className="dashboard-stats">
         <div className="stat-card">

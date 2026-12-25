@@ -6,6 +6,7 @@ import type { EquipmentRecord } from "@/lib/types";
 import { equipmentCategoryLabels } from "@/lib/types";
 import { formatUGX } from "@/lib/pricing";
 import { equipmentFitment, formatImportDate } from "@/lib/equipment";
+import ExcelImport from "@/components/shell/ExcelImport";
 
 type EditingEquipment = Partial<EquipmentRecord> & { id: string };
 
@@ -199,6 +200,12 @@ export default function EquipmentPanel() {
         <button type="button" className="btn-primary" onClick={addNew}>
           + Add equipment
         </button>
+        <ExcelImport
+          endpoint="/api/dashboard/equipment/import"
+          templateUrl="/templates/equipment-store.xlsx"
+          label="Import parts (Excel)"
+          onDone={load}
+        />
       </div>
 
       {msg && (

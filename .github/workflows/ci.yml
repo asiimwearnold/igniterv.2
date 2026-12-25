@@ -54,3 +54,5 @@ jobs:
         run: npm run smoke:trip
       - name: Smoke — competitions
         run: npm run smoke:competitions
+      - name: Smoke — Excel imports
+        run: npm run smoke:imports
