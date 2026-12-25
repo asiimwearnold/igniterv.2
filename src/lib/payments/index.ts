@@ -17,6 +17,11 @@ export function getProvider(id: string): PaymentProvider | null {
   return PROVIDERS[id.trim().toLowerCase()] ?? null;
 }
 
+/** True when the card gateway (Stripe) has its credentials configured. */
+export function isCardPaymentsEnabled(): boolean {
+  return getProvider("stripe")?.configured() ?? false;
+}
+
 /**
  * The provider new payments are created with, from PAYMENTS_PROVIDER (default
  * "manual"). If the selected provider is missing credentials, the app keeps

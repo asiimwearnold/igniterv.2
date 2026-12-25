@@ -814,7 +814,12 @@ export default function AccountDashboard({
                 <article key={r.id} className="garage-card">
                   <div className="garage-card__main">
                     <span className="garage-card__kind">
-                      {r.kind === "car" ? "Car" : "Part / accessory"} · {dateLabel(r.createdAt)}
+                      {r.kind === "car"
+                        ? "Car"
+                        : r.kind === "swap"
+                          ? "Car swap"
+                          : "Part / accessory"}{" "}
+                      · {dateLabel(r.createdAt)}
                     </span>
                     <h3>{r.name}</h3>
                     <p>

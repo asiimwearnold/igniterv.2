@@ -6,6 +6,7 @@ import { getProviderByCustomerId } from "@/lib/providers-store";
 import { formatRate, formatUGX } from "@/lib/pricing";
 import { clientKey, rateLimit, tooManyRequests } from "@/lib/rate-limit";
 import { sellRequestSchema } from "@/lib/validation";
+import { sellPaymentOptionLabels } from "@/lib/types";
 
 export async function POST(request: Request) {
   try {
@@ -62,7 +63,14 @@ export async function POST(request: Request) {
       email: d.email || sessionCustomer?.email || undefined,
       customerId: sessionCustomer?.id,
       providerId,
+      swapFor: d.swapFor,
+      swapBudget: d.swapBudget,
+      paymentOptions: d.paymentOptions,
     });
+
+    const paymentLabel = (d.paymentOptions ?? ["cash"])
+      .map((p) => sellPaymentOptionLabels[p as keyof typeof sellPaymentOptionLabels] ?? p)
+      .join(", ");
 
     await addSubmission({
       type: "sell_item",
@@ -71,16 +79,25 @@ export async function POST(request: Request) {
       name: d.sellerName,
       phone: d.phone,
       email: d.email || sessionCustomer?.email || undefined,
-      message: `Wants to sell ${d.kind === "car" ? "a car" : "a part / accessory"}: ${d.name} — asking ${formatUGX(d.priceValue)}${
-        rentable && d.dailyRate
-          ? ` (also open to rent at ${formatRate(d.dailyRate)})`
-          : ""
-      }.`,
+      message:
+        d.kind === "swap"
+          ? `Wants to swap a car: ${d.name} for ${d.swapFor}${
+              d.swapBudget ? ` with ${formatUGX(d.swapBudget)} on top` : ""
+            }. Payment: ${paymentLabel}.`
+          : `Wants to sell ${d.kind === "car" ? "a car" : "a part / accessory"}: ${
+              d.name
+            } asking ${formatUGX(d.priceValue)}${
+              rentable && d.dailyRate
+                ? ` (also open to rent at ${formatRate(d.dailyRate)})`
+                : ""
+            }.`,
       metadata: {
         sellRequestId: record.id,
         kind: d.kind,
         item: d.name,
         price: formatUGX(d.priceValue),
+        swapFor: d.swapFor ?? "",
+        paymentOptions: d.paymentOptions?.join(", ") ?? "",
       },
       source: "website",
     });

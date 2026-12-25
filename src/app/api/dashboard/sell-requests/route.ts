@@ -24,6 +24,7 @@ import {
   type EquipmentCategory,
   type InspectionReport,
   type ListingMode,
+  type SellRequestKind,
 } from "@/lib/types";
 import { sellRequestActionSchema } from "@/lib/validation";
 import { formatRate } from "@/lib/pricing";
@@ -39,11 +40,11 @@ const DEFAULT_CAR_IMAGE =
 const DEFAULT_EQUIPMENT_IMAGE = "/uploads/equipment/part-generic.svg";
 
 /** Take a published listing off the storefront without deleting it. */
-async function takeListingOffline(kind: "car" | "equipment", publishedId: string) {
+async function takeListingOffline(kind: SellRequestKind, publishedId: string) {
   if (kind === "car") {
     const car = await getCarById(publishedId);
     if (car) await upsertCar({ ...car, available: false });
-  } else {
+  } else if (kind === "equipment") {
     const item = await getEquipmentById(publishedId);
     if (item) await upsertEquipment({ ...item, available: false });
   }
@@ -93,6 +94,37 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ request: updated });
     }
 
+    if (parsed.data.action === "close") {
+      if (req.kind !== "swap") {
+        return NextResponse.json(
+          { error: "Only a swap request can be marked handled." },
+          { status: 400 },
+        );
+      }
+      if (req.status !== "pending") {
+        return NextResponse.json(
+          { error: "Only a pending swap request can be marked handled." },
+          { status: 400 },
+        );
+      }
+      const updated = await updateSellRequestStatus(
+        req.id,
+        "closed",
+        undefined,
+        undefined,
+        parsed.data.note,
+      );
+      await syncTicket("sellRequestId", req.id, "closed", parsed.data.note ?? "Swap handled");
+      await logAudit(
+        agent,
+        "sell_request.close",
+        "sell_request",
+        req.id,
+        parsed.data.note ? { note: parsed.data.note } : undefined,
+      );
+      return NextResponse.json({ request: updated });
+    }
+
     if (parsed.data.action === "reject") {
       if (req.status === "published") {
         return NextResponse.json(
@@ -120,6 +152,16 @@ export async function PATCH(request: Request) {
 
     if (req.status === "published") {
       return NextResponse.json({ error: "Already published" }, { status: 400 });
+    }
+
+    if (req.kind === "swap") {
+      return NextResponse.json(
+        {
+          error:
+            "Swap requests are handled by the team, not published to the marketplace.",
+        },
+        { status: 400 },
+      );
     }
 
     // Inspection gate: no car goes live without a passing Ignite RV inspection.

@@ -530,12 +530,21 @@ export type HostApplication = {
   updatedAt: string;
 };
 
-export type SellRequestKind = "car" | "equipment";
+export type SellRequestKind = "car" | "equipment" | "swap";
+
+export type SellPaymentOption = "cash" | "hire_purchase" | "card";
+
+export const sellPaymentOptionLabels: Record<SellPaymentOption, string> = {
+  cash: "Cash",
+  hire_purchase: "Hire purchase",
+  card: "Card",
+};
 export type SellRequestStatus =
   | "pending"
   | "published"
   | "unpublished"
-  | "rejected";
+  | "rejected"
+  | "closed";
 
 export type SellRequest = {
   id: string;
@@ -571,6 +580,11 @@ export type SellRequest = {
   providerId?: string;
   /** Units available when published (equipment only; defaults to 1). */
   stock?: number;
+  /** Swap deals: what the owner wants in exchange, and the cash they can add. */
+  swapFor?: string;
+  swapBudget?: number;
+  /** How the owner wants the deal settled (cash, hire purchase, card). */
+  paymentOptions?: SellPaymentOption[];
   status: SellRequestStatus;
   publishedId?: string;
   /** Reason recorded when staff reject the request. */
@@ -782,6 +796,7 @@ export const sellRequestStatusLabels: Record<SellRequestStatus, string> = {
   published: "Published",
   unpublished: "Unpublished",
   rejected: "Rejected",
+  closed: "Handled",
 };
 
 export const hostApplicationStatusLabels: Record<HostApplicationStatus, string> = {

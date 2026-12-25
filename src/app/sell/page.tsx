@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import SiteLayout from "@/components/SiteLayout";
 import SellPage from "@/components/SellPage";
+import { isCardPaymentsEnabled } from "@/lib/payments";
 
 export const metadata: Metadata = {
   title: "Sell Your Car, Parts or Accessories — Ignite RV Marketplace",
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 export default function SellRoute() {
   return (
     <SiteLayout>
-      <SellPage />
+      <SellPage cardEnabled={isCardPaymentsEnabled()} />
     </SiteLayout>
   );
 }
