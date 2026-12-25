@@ -135,7 +135,7 @@ const isoDate = z
 
 export const bookingCreateSchema = z
   .object({
-    kind: z.enum(["car_rental", "equipment_rental"]),
+    kind: z.enum(["car_rental", "bike_rental", "equipment_rental"]),
     itemId: z.string().min(1).max(80),
     customerName: z.string().min(2).max(120),
     phone: z.string().min(9).max(20),
@@ -396,7 +396,7 @@ export const hostApplicationSchema = z.object({
   planId: z.enum(["kickoff", "steady", "fleet", "managed"]),
   carName: z.string().min(2).max(120),
   carYear: z.number().int().min(1990).max(2030).optional(),
-  carCategory: z.enum(["suv", "sedan", "truck"]),
+  carCategory: z.enum(["suv", "sedan", "truck", "bike"]),
   carCondition: z.enum(["new", "used"]).optional(),
   expectedDailyRate: z.number().positive().max(10_000_000),
   hasInsurance: z.boolean().optional(),

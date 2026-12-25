@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { apiError } from "@/lib/api";
-import { requireOps } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { paymentProviderStatus } from "@/lib/payments";
 import { getPaymentById, listPayments } from "@/lib/payments-store";
 import { markPaymentPaid, refundPayment } from "@/lib/payments-service";
@@ -9,7 +9,7 @@ import { paymentActionSchema } from "@/lib/validation";
 /** Ops/Admin: every payment record plus the active provider's health. */
 export async function GET() {
   try {
-    await requireOps();
+    await requirePermission("payments", "view");
     return NextResponse.json({
       payments: await listPayments(),
       provider: paymentProviderStatus(),
@@ -26,7 +26,7 @@ export async function GET() {
  */
 export async function PATCH(request: Request) {
   try {
-    const agent = await requireOps();
+    const agent = await requirePermission("payments", "edit");
     const parsed = paymentActionSchema.safeParse(await request.json());
     if (!parsed.success) {
       return NextResponse.json({ error: "Invalid request" }, { status: 400 });
@@ -43,6 +43,12 @@ export async function PATCH(request: Request) {
       }
       const result = await markPaymentPaid(payment, agent);
       return NextResponse.json(result.payment);
+    }
+
+    // Refunds are admin-only (per the role model): ops may confirm a payment,
+    // only an admin may reverse money back out.
+    if (agent.role !== "admin") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     if (payment.status !== "paid") {

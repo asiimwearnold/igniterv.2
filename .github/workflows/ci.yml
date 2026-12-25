@@ -46,3 +46,9 @@ jobs:
           npm run smoke:payments
           npm run smoke:reseller
           npm run smoke:stock
+      - name: Smoke — roles & access
+        run: npm run smoke:roles
+      - name: Smoke — trip telemetry
+        run: npm run smoke:trip
+      - name: Smoke — competitions
+        run: npm run smoke:competitions

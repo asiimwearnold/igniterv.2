@@ -4,13 +4,15 @@ import { useState } from "react";
 import { IconBrandWhatsapp, IconCheck, IconPhone } from "@tabler/icons-react";
 import BottomSheet from "@/components/shell/BottomSheet";
 import { toast } from "@/components/shell/Toast";
-import { drivingPackages, getCourseById, type DrivingPackage } from "@/data/packages";
+import { allCourses, getCourseById, TRACK_LABELS, type Course, type CourseTrack } from "@/data/packages";
 import { SITE, whatsappMessage } from "@/lib/site";
 import { enrollmentStatusLabels, type CourseStep, type Enrollment } from "@/lib/types";
 import PhaseSection from "./PhaseSection";
 import ProgressRing from "./ProgressRing";
 import StepSheet from "./StepSheet";
 import { formatDuration, nextStep, phaseGroups, progressOf } from "./progress";
+import BadgesSection from "./BadgesSection";
+import CompetitionsSection from "./CompetitionsSection";
 
 type Student = { name: string; phone: string };
 
@@ -36,9 +38,10 @@ export default function SchoolTab({
     enrollments.find((e) => e.status === "completed") ??
     null;
 
-  const [confirming, setConfirming] = useState<DrivingPackage | null>(null);
-  const [justEnrolled, setJustEnrolled] = useState<DrivingPackage | null>(null);
+  const [confirming, setConfirming] = useState<Course | null>(null);
+  const [justEnrolled, setJustEnrolled] = useState<Course | null>(null);
   const [busy, setBusy] = useState(false);
+  const [track, setTrack] = useState<CourseTrack>("driving");
 
   const [sheetStep, setSheetStep] = useState<CourseStep | null>(null);
   const [sheetMode, setSheetMode] = useState<"theory" | "view">("theory");
@@ -81,25 +84,44 @@ export default function SchoolTab({
   if (!enrollment && !justEnrolled) {
     return (
       <div className="school-tab">
+        <div style={{ display: "flex", gap: "0.4rem", marginBottom: "1rem", flexWrap: "wrap" }}>
+          {(["driving", "mechanics", "custom_build"] as CourseTrack[]).map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setTrack(t)}
+              style={{
+                padding: "0.45rem 0.9rem",
+                borderRadius: "999px",
+                border: `1px solid ${track === t ? "#e8440a" : "#333"}`,
+                background: track === t ? "rgba(232,68,10,0.15)" : "transparent",
+                color: track === t ? "#e8440a" : "#ccc",
+                cursor: "pointer",
+                fontSize: "0.85rem",
+              }}
+            >
+              {TRACK_LABELS[t]}
+            </button>
+          ))}
+        </div>
+
         <div className="school-catalogue">
-          {drivingPackages.map((pkg) => {
-            const practical = pkg.path.filter((s) => s.kind === "practical").length;
-            const theory = pkg.path.filter((s) => s.kind === "theory").length;
-            return (
+          {allCourses
+            .filter((pkg) => pkg.track === track)
+            .map((pkg) => (
               <article key={pkg.id} className="course-card">
                 {pkg.featured && <span className="course-card__badge">Most popular</span>}
                 <h3 className="course-card__name">{pkg.name}</h3>
                 <p className="course-card__price">{pkg.price}</p>
                 <p className="course-card__meta">
-                  {pkg.path.length} steps · {theory} theory + {practical} lessons
+                  {pkg.path.length} steps · {TRACK_LABELS[pkg.track]}
                 </p>
                 <p className="course-card__desc">{pkg.description}</p>
                 <button type="button" className="btn-primary" onClick={() => setConfirming(pkg)}>
                   Choose
                 </button>
               </article>
-            );
-          })}
+            ))}
         </div>
 
         <BottomSheet
@@ -156,7 +178,7 @@ export default function SchoolTab({
     return null;
   }
 
-  const otherCourses = drivingPackages.filter((p) => p.id !== course.id);
+  const otherCourses = allCourses.filter((p) => p.id !== course.id && p.track === course.track);
 
   return (
     <div className="school-tab">
@@ -280,6 +302,10 @@ export default function SchoolTab({
           </div>
         </details>
       )}
+
+      {/* 6. Achievements */}
+      <BadgesSection enrollments={enrollments} />
+      <CompetitionsSection />
 
       <StepSheet
         step={sheetStep}

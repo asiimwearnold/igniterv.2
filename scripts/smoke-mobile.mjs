@@ -7,8 +7,9 @@
  *   - every site page keeps the 5-tab bottom bar + active tab + 44px app bar
  *     + compact footer + bottom padding above the tab bar,
  *   - the partner pages (/partners, /partner/login, /partner) keep the tab bar,
- *   - dashboard pages hide the site tab bar, drop its bottom padding, and
- *     render data tables as stacked cards (no sideways scroll),
+ *   - dashboard pages hide the site tab bar, drop its bottom padding, show a
+ *     fixed bottom tab bar (≥4 tabs, ≥48px items) and render data tables as
+ *     stacked cards (no sideways scroll),
  *   - secondary controls meet the phone touch-target minimums.
  *
  * Usage:
@@ -83,7 +84,6 @@ const TARGETS = [
   [".hero-whatsapp-link", 0, 36],
   [".inv-pill", 0, 36],
   [".inv-filter-toggle", 0, 36],
-  [".dashboard-menu-btn", 44, 44],
   [".dashboard-logout", 0, 36],
   [".notif__trigger", 40, 40],
   [".filter-btn", 0, 36],
@@ -171,6 +171,17 @@ const AUDIT = `(() => {
     bodyPadB: parseInt(getComputedStyle(document.body).paddingBottom, 10) || 0,
     drawerBtn: Boolean(document.querySelector(".nav-toggle")),
     dashboardShell: Boolean(document.querySelector(".dashboard-shell")),
+    dashTabbar: (() => {
+      const el = document.querySelector(".dashboard-tabbar");
+      if (!el || !vis(el)) return null;
+      const r = rectOf(el);
+      const items = [...el.querySelectorAll(".dashboard-tabbar__item")];
+      return {
+        h: Math.round(r.h),
+        tabs: items.length,
+        itemH: Math.min(...items.map((i) => rectOf(i).h)),
+      };
+    })(),
     tables,
     shelves,
     prose: {
@@ -416,8 +427,14 @@ try {
       check(`${path}: staff area hides the site tab bar`, m.tabs === 0 && !m.tabbar, `tabs=${m.tabs}`);
       check(`${path}: no dead tab-bar bottom padding`, m.bodyPadB === 0, `${m.bodyPadB}px`);
       if (m.dashboardShell) {
-        const menu = m.targets[".dashboard-menu-btn"];
-        check(`${path}: 44px dashboard menu`, Boolean(menu) && menu.minW >= 44 && menu.minH >= 44, menu ? `${menu.minW}x${menu.minH}` : "missing");
+        check(
+          `${path}: dashboard bottom tab bar (4–5 tabs, ≥48px)`,
+          Boolean(m.dashTabbar) && m.dashTabbar.tabs >= 4 && m.dashTabbar.h >= 48 &&
+            m.dashTabbar.itemH >= 44,
+          m.dashTabbar
+            ? `${m.dashTabbar.tabs} tabs, ${m.dashTabbar.h}px, item=${m.dashTabbar.itemH}px`
+            : "missing",
+        );
         check(
           `${path}: data tables render as stacked cards (no sideways scroll)`,
           m.tables.count === 0 || m.tables.cards === m.tables.count,

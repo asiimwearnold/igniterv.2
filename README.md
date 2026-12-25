@@ -86,4 +86,5 @@ Android TWA asset links. See the runbook for the full checklist.
 - [`docs/v1.0-user-flows-audit-and-plan.md`](docs/v1.0-user-flows-audit-and-plan.md)
   — flow audit, v1.0 plan and execution log
 - [`docs/pwa-mobile.md`](docs/pwa-mobile.md) — PWA install + phone app shell
+- [`docs/trip-telemetry.md`](docs/trip-telemetry.md) — rental GPS telemetry + end-of-trip cost (Traccar / simulated)
 - [`docs/android-app-plan.md`](docs/android-app-plan.md) — Android TWA plan

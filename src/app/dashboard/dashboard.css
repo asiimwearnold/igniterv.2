@@ -253,7 +253,7 @@
   display: inline-block;
   padding: 2px 8px;
   border-radius: 4px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -405,7 +405,7 @@
 }
 
 .license-admin-pipeline span {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   padding: 0.35rem 0.6rem;
   background: #161616;
   border: 1px solid #2a2a2a;
@@ -588,7 +588,7 @@
 }
 
 .dashboard-header-role-badge {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   padding: 2px 7px;
   border-radius: 4px;
   background: rgba(232, 68, 10, 0.15);
@@ -691,7 +691,7 @@ tr.row--mine td {
 }
 
 .cars-edit-field span {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -780,7 +780,7 @@ tr.row--mine td {
   border-radius: 999px;
   background: #e8440a;
   color: #fff;
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -824,7 +824,7 @@ tr.row--mine td {
   border: none;
   padding: 0;
   color: #e8440a;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
@@ -883,14 +883,14 @@ tr.row--mine td {
 }
 
 .notif__item span {
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   color: #9a9a9a;
   line-height: 1.4;
 }
 
 .notif__item em {
   font-style: normal;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   color: #666;
 }
 
@@ -901,7 +901,7 @@ tr.row--mine td {
   left: 8px;
   background: rgba(0,0,0,0.75);
   color: #888;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1286,7 +1286,7 @@ tr.row--mine td {
   border-radius: 999px;
   border: 1px solid rgba(37, 211, 102, 0.4);
   color: #4cd985;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1328,6 +1328,198 @@ tr.row--mine td {
    body cells as data-label; these rules render each row as
    a card instead of a sideways-scrolling table.
    ═══════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════
+   PHONE BOTTOM TAB BAR + TODAY SCREEN
+   ═══════════════════════════════════════════════════════════ */
+
+/* Bottom tab bar: hidden on desktop, fixed at the bottom on phones. */
+.dashboard-tabbar {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .dashboard-tabbar {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    background: #111;
+    border-top: 1px solid #222;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .dashboard-tabbar__item {
+    flex: 1 1 0;
+    min-height: 56px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    color: #888;
+    text-decoration: none;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .dashboard-tabbar__item.is-active,
+  .dashboard-tabbar__item.is-active svg {
+    color: #e8440a;
+  }
+
+  /* Tab bar replaces the drawer: hide hamburger + sidebar on phones. */
+  .dashboard-menu-btn {
+    display: none;
+  }
+  .dashboard-sidebar {
+    display: none;
+  }
+
+  /* Clear the fixed tab bar so content is never hidden behind it. */
+  .dashboard-main {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ── "More" sheet ── */
+.more-groups {
+  display: grid;
+  gap: 1rem;
+  padding: 0.25rem 0 0.5rem;
+}
+.more-group {
+  display: grid;
+  gap: 0.2rem;
+}
+.more-group__title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #888;
+  margin: 0.25rem 0 0.1rem;
+}
+.more-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.5rem 0.5rem;
+  border-radius: 8px;
+  color: #ddd;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-family: inherit;
+}
+.more-row:hover {
+  background: #1a1a1a;
+  color: #fff;
+}
+.more-row--logout {
+  width: 100%;
+  background: none;
+  border: 1px solid #2a2a2a;
+  margin-top: 0.75rem;
+  color: #ff8a8a;
+  cursor: pointer;
+}
+
+/* ── Today screen ── */
+.today-skel {
+  display: grid;
+  gap: 0.75rem;
+}
+.today-skel div {
+  height: 64px;
+  border-radius: 12px;
+  background: #161616;
+  border: 1px solid #222;
+}
+.today-counters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin-bottom: 1.5rem;
+}
+.today-counter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  background: #161616;
+  border: 1px solid #222;
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  text-decoration: none;
+}
+.today-counter__value {
+  font-family: var(--font-bebas), "Bebas Neue", sans-serif;
+  font-size: 1.8rem;
+  color: var(--off-white);
+  line-height: 1;
+}
+.today-counter__label {
+  font-size: 0.78rem;
+  color: #888;
+}
+.today-section {
+  margin-bottom: 1.5rem;
+}
+.today-heading {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #888;
+  margin: 0 0 0.6rem;
+}
+.today-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.today-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 52px;
+  padding: 0.6rem 0.85rem;
+  background: #161616;
+  border: 1px solid #222;
+  border-radius: 10px;
+  text-decoration: none;
+  color: inherit;
+}
+.today-row__main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+}
+.today-row__main strong {
+  font-size: 0.95rem;
+  color: var(--off-white);
+}
+.today-row__what {
+  font-size: 0.8rem;
+  color: #888;
+  line-height: 1.35;
+}
+.today-row__age {
+  flex: 0 0 auto;
+  font-size: 0.75rem;
+  color: #666;
+}
+
 @media (max-width: 768px) {
   .dashboard-table-wrap {
     overflow: visible;
@@ -1387,7 +1579,7 @@ tr.row--mine td {
     flex-shrink: 0;
     max-width: 44%;
     text-align: left;
-    font-size: 0.66rem;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -1555,5 +1747,149 @@ tr.row--mine td {
   .dashboard-table--compact tbody td:empty {
     display: none;
   }
+}
+
+
+/* ── Students panel (cards + sheet) ── */
+.student-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.student-card {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  min-height: 64px;
+  padding: 0.7rem 0.85rem;
+  background: #161616;
+  border: 1px solid #222;
+  border-radius: 12px;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.student-card__main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.student-card__main strong {
+  font-size: 1rem;
+  color: var(--off-white);
+}
+.student-card__course {
+  font-size: 0.82rem;
+  color: #888;
+}
+.student-card__next {
+  font-size: 0.8rem;
+  color: var(--fire);
+}
+.student-card__progress {
+  width: 80px;
+  height: 5px;
+  background: #1f1f1f;
+  border-radius: 999px;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+.student-card__progress i {
+  display: block;
+  height: 100%;
+  background: var(--fire);
+}
+.student-card__pct {
+  flex: 0 0 auto;
+  font-family: var(--font-bebas), "Bebas Neue", sans-serif;
+  font-size: 1.2rem;
+  color: var(--off-white);
+}
+
+/* ── Student sheet ── */
+.student-sheet {
+  display: grid;
+  gap: 1rem;
+  padding: 0.25rem 0 0.5rem;
+}
+.student-sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.student-sheet__course {
+  font-size: 0.9rem;
+  color: #bbb;
+}
+.student-sheet__phases {
+  display: grid;
+  gap: 0.4rem;
+}
+.student-sheet__phase {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  background: #141414;
+  border: 1px solid #222;
+  border-radius: 8px;
+}
+.student-sheet__phase-label {
+  font-size: 0.9rem;
+  color: var(--off-white);
+  font-weight: 600;
+}
+.student-sheet__phase-count {
+  font-size: 0.85rem;
+  color: #888;
+}
+.student-sheet__next {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.85rem;
+  border: 1px solid #222;
+  border-left: 3px solid var(--fire);
+  border-radius: 10px;
+}
+.student-sheet__eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fire);
+}
+.student-sheet__next strong {
+  font-size: 1.05rem;
+  color: var(--off-white);
+}
+.student-sheet__note {
+  font-size: 0.85rem;
+  color: #888;
+  margin: 0;
+}
+
+/* ── Settings: collapsed developer block ── */
+.settings-dev {
+  margin-bottom: 1rem;
+}
+.settings-dev summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--fire);
+  padding: 0.5rem 0;
+  list-style: none;
+}
+.settings-dev summary::-webkit-details-marker {
+  display: none;
 }
 

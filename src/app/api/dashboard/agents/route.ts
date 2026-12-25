@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAgent, deactivateAgent, getAgents } from "@/lib/agents";
-import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { agentCreateSchema } from "@/lib/validation";
 import type { Agent } from "@/lib/types";
@@ -19,7 +19,7 @@ function publicAgent(agent: Agent) {
 
 export async function GET() {
   try {
-    await requireAdmin();
+    await requirePermission("agents", "view");
     const agents = await getAgents();
     return NextResponse.json(agents.map(publicAgent));
   } catch (e) {
@@ -31,7 +31,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const actor = await requireAdmin();
+    const actor = await requirePermission("agents", "edit");
     const body = await request.json();
     const parsed = agentCreateSchema.safeParse(body);
     if (!parsed.success) {
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
-    const actor = await requireAdmin();
+    const actor = await requirePermission("agents", "delete");
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
     if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });

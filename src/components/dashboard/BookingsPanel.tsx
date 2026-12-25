@@ -14,12 +14,62 @@ const STATUSES: BookingStatus[] = [
   "cancelled",
 ];
 
+type LiveTrip = {
+  booking: {
+    id: string;
+    kind: string;
+    itemName: string;
+    customerName: string;
+    phone: string;
+    status: string;
+  };
+  view: {
+    active: boolean;
+    simulated: boolean;
+    startedAt?: string;
+    endedAt?: string;
+    live: { speedKph?: number } | null;
+    summary: { distanceKm: number; maxSpeedKph: number; avgSpeedKph: number; durationS: number };
+  };
+};
+
 export default function BookingsPanel() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [statusFilter, setStatusFilter] = useState<"all" | BookingStatus>("all");
   const [updating, setUpdating] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
   const [msgType, setMsgType] = useState<"ok" | "err">("ok");
+  const [trips, setTrips] = useState<LiveTrip[]>([]);
+
+  const loadTrips = useCallback(async () => {
+    const res = await fetch("/api/dashboard/trips");
+    if (res.ok) setTrips(await res.json());
+  }, []);
+
+  async function tripAction(id: string, action: "start" | "end" | "simulate") {
+    setMsg("");
+    const res = await fetch(`/api/dashboard/bookings/${id}/trip`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action }),
+    });
+    if (res.ok) {
+      setMsg(
+        action === "end"
+          ? "Trip ended and booking completed."
+          : action === "start"
+            ? "Trip started."
+            : "Simulated trip started.",
+      );
+      setMsgType("ok");
+    } else {
+      const json = await res.json().catch(() => ({}));
+      setMsg(json.error ?? "Could not update trip.");
+      setMsgType("err");
+    }
+    loadTrips();
+    load();
+  }
 
   const load = useCallback(async () => {
     const res = await fetch("/api/dashboard/bookings");
@@ -32,6 +82,12 @@ export default function BookingsPanel() {
       .then((res) => (res.ok ? res.json() : []))
       .then((data: Booking[]) => {
         if (active) setBookings(data);
+      })
+      .catch(() => {});
+    fetch("/api/dashboard/trips")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: LiveTrip[]) => {
+        if (active) setTrips(data);
       })
       .catch(() => {});
     return () => {
@@ -107,6 +163,50 @@ export default function BookingsPanel() {
         </div>
       </div>
 
+      {trips.length > 0 && (
+        <div style={{ marginBottom: "1rem" }}>
+          {trips.map((t) => {
+            const speed = t.view.live?.speedKph ?? t.view.summary.avgSpeedKph;
+            const mins = Math.round(t.view.summary.durationS / 60);
+            return (
+              <div
+                key={t.booking.id}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "0.75rem",
+                  padding: "0.6rem 0.8rem",
+                  background: "#141414",
+                  border: "1px solid #2a2a2a",
+                  borderRadius: "10px",
+                  marginBottom: "0.5rem",
+                }}
+              >
+                <div>
+                  <strong>{t.booking.itemName}</strong>
+                  <span style={{ color: "#888", fontSize: "0.8rem" }}>
+                    {" "}
+                    · {t.booking.customerName}
+                    {t.view.simulated ? " · simulated" : ""}
+                  </span>
+                  <div style={{ color: "#888", fontSize: "0.8rem" }}>
+                    {Math.round(speed)} km/h · {t.view.summary.distanceKm} km · {mins} min
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="btn-outline"
+                  onClick={() => tripAction(t.booking.id, "end")}
+                >
+                  End trip
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       {msg && (
         <p
           className={msgType === "ok" ? "dashboard-msg" : "dashboard-error"}
@@ -172,7 +272,11 @@ export default function BookingsPanel() {
                   <td>
                     <strong>{b.itemName}</strong>
                     <div style={{ color: "#888", fontSize: "0.8rem" }}>
-                      {b.kind === "car_rental" ? "Car rental" : "Equipment rental"}
+                      {b.kind === "car_rental"
+                        ? "Car rental"
+                        : b.kind === "bike_rental"
+                          ? "Bike rental"
+                          : "Equipment rental"}
                     </div>
                     {b.pickupLocation && (
                       <div style={{ color: "#777", fontSize: "0.78rem" }}>
@@ -226,6 +330,45 @@ export default function BookingsPanel() {
                         </select>
                       )}
                     </div>
+                    {(b.status === "confirmed" || b.status === "active") && (
+                      <div
+                        style={{
+                          marginTop: "0.4rem",
+                          display: "flex",
+                          gap: "0.3rem",
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        {b.status === "confirmed" && (
+                          <button
+                            type="button"
+                            className="btn-outline"
+                            style={{ fontSize: "0.75rem" }}
+                            onClick={() => tripAction(b.id, "start")}
+                          >
+                            Start trip
+                          </button>
+                        )}
+                        {b.status === "active" && (
+                          <button
+                            type="button"
+                            className="btn-outline"
+                            style={{ fontSize: "0.75rem" }}
+                            onClick={() => tripAction(b.id, "end")}
+                          >
+                            End trip
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="btn-outline"
+                          style={{ fontSize: "0.75rem" }}
+                          onClick={() => tripAction(b.id, "simulate")}
+                        >
+                          Simulate
+                        </button>
+                      </div>
+                    )}
                   </td>
                 </tr>
               ))}

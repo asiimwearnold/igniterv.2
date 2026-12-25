@@ -51,6 +51,9 @@ import { invalidateClientCache } from "@/lib/client-cache";
 import SchoolTab from "./school/SchoolTab";
 import LicenceTab from "./school/LicenceTab";
 import ContinueLearningCard from "./school/ContinueLearningCard";
+import TripCard from "./trips/TripCard";
+import StatusStepper from "./account/StatusStepper";
+import { hostSteps, mechanicSteps, orderSteps, sellSteps } from "@/lib/status-steps";
 import PageSidebarLayout from "./PageSidebarLayout";
 import { useIsPhone } from "@/hooks/useIsPhone";
 import { useCall } from "./call/CallProvider";
@@ -59,7 +62,7 @@ import { setScreenOverride } from "./shell/screen-store";
 
 type AccountBooking = {
   id: string;
-  kind: "car_rental" | "equipment_rental";
+  kind: "car_rental" | "bike_rental" | "equipment_rental";
   itemName: string;
   startDate: string;
   endDate: string;
@@ -136,6 +139,8 @@ type Overview = {
   })[];
   sellRequests: SellRequest[];
   hostApplications: HostApplication[];
+  /** bookingId → { active, provider } for the rentals tab trip cards. */
+  trips?: Record<string, { active: boolean; provider: string }>;
 };
 
 type TabKey =
@@ -564,6 +569,7 @@ export default function AccountDashboard({
                         {dateLabel(order.createdAt)}
                         {order.deliveryAddress ? ` · ${order.deliveryAddress}` : ""}
                       </p>
+                      <StatusStepper steps={orderSteps(order.status)} />
                       {payment && canPay && payment.instructions && (
                         <p>
                           {payment.ref} · {payment.instructions}
@@ -659,10 +665,15 @@ export default function AccountDashboard({
                     payment.status === "failed" ||
                     payment.status === "expired");
                 return (
-                  <article key={b.id} className="garage-card">
+                  <div key={b.id}>
+                  <article className="garage-card">
                     <div className="garage-card__main">
                       <span className="garage-card__kind">
-                        {b.kind === "car_rental" ? "Car rental" : "Equipment rental"}
+                        {b.kind === "car_rental"
+                          ? "Car rental"
+                          : b.kind === "bike_rental"
+                            ? "Bike rental"
+                            : "Equipment rental"}
                       </span>
                       <h3>{b.itemName}</h3>
                       <p>
@@ -722,6 +733,8 @@ export default function AccountDashboard({
                       )}
                     </div>
                   </article>
+                  {data.trips?.[b.id] && <TripCard bookingId={b.id} />}
+                  </div>
                 );
               })
             )}
@@ -745,6 +758,7 @@ export default function AccountDashboard({
                       {b.vehicle} · {b.preferredDate} ({b.preferredTime})
                       {b.mechanicName ? ` · ${b.mechanicName}` : ""}
                     </p>
+                    <StatusStepper steps={mechanicSteps(b.status)} />
                     {b.repairReport && (
                       <p>
                         Repair report: {b.repairReport.summary}
@@ -807,6 +821,7 @@ export default function AccountDashboard({
                       {r.price}
                       {r.reviewNote ? ` · ${r.reviewNote}` : ""}
                     </p>
+                    <StatusStepper steps={sellSteps(r.status)} />
                     {r.inspection && (
                       <p>
                         Inspection {r.inspection.score}/100
@@ -881,6 +896,7 @@ export default function AccountDashboard({
                       {formatRate(h.expectedDailyRate)}/day · plan {h.planId}
                       {h.reviewNote ? ` · ${h.reviewNote}` : ""}
                     </p>
+                    <StatusStepper steps={hostSteps(h.status)} />
                   </div>
                   <div className="garage-card__side">
                     <span className={`status-badge status-badge--${h.status}`}>

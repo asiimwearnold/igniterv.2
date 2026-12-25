@@ -1,10 +1,12 @@
 import DashboardShell from "@/components/dashboard/DashboardShell";
-import LeadsPanel from "@/components/dashboard/LeadsPanel";
+import TodayPanel from "@/components/dashboard/TodayPanel";
+import { requireDashboardPage } from "@/lib/dashboard-guard";
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  await requireDashboardPage(null);
   return (
     <DashboardShell>
-      <LeadsPanel />
+      <TodayPanel />
     </DashboardShell>
   );
 }

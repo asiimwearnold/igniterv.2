@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireSales } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { apiError } from "@/lib/api";
 import { addLeadNote, setLeadFollowUp, logLeadCall } from "@/lib/store";
 import { z } from "zod";
@@ -20,7 +20,7 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const agent = await requireSales();
+    const agent = await requirePermission("leads", "edit");
     const { id } = await params;
     const parsed = activitySchema.safeParse(await request.json().catch(() => ({})));
     if (!parsed.success) {

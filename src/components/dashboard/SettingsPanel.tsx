@@ -156,7 +156,9 @@ export default function SettingsPanel() {
           <p style={{ color: "#888", fontSize: "0.85rem", marginBottom: "1rem" }}>
             Configure SMTP and WhatsApp in <code>.env.local</code>, then test alerts below.
           </p>
-          <pre className="settings-pre">
+          <details className="settings-dev">
+            <summary>Developer setup (advanced)</summary>
+            <pre className="settings-pre">
 {`SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_USER=your@email.com
@@ -171,7 +173,8 @@ NOTIFY_WHATSAPP=256772436362
 TWILIO_ACCOUNT_SID=
 TWILIO_AUTH_TOKEN=
 TWILIO_WHATSAPP_FROM=whatsapp:+14155238886`}
-          </pre>
+            </pre>
+          </details>
           <button type="button" className="btn-primary" onClick={testNotifications}>
             Send test notification
           </button>

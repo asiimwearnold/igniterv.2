@@ -15,6 +15,7 @@ import { getEnrollmentsByCustomer } from "@/lib/enrollments-store";
 import { getSellRequests } from "@/lib/sell-store";
 import { getHostApplications } from "@/lib/host-store";
 import { belongsToCustomer } from "@/lib/customer-link";
+import { listTrips } from "@/lib/telemetry-store";
 import { listingHref } from "@/lib/slug";
 
 /** Submission types shown as "enquiries" (not tied to a booking/order record). */
@@ -42,6 +43,7 @@ export async function GET() {
       allHostApplications,
       payments,
       enrollments,
+      allTrips,
     ] = await Promise.all([
       getBookings(),
       getMechanicBookings(),
@@ -55,6 +57,7 @@ export async function GET() {
       getHostApplications(),
       getPaymentsByCustomer(customer.id),
       getEnrollmentsByCustomer(customer),
+      listTrips(),
     ]);
 
     const mine = (record: { customerId?: string; email?: string; phone?: string }) =>
@@ -73,6 +76,18 @@ export async function GET() {
     });
     const sellRequests = allSellRequests.filter(mine);
     const hostApplications = allHostApplications.filter(mine);
+
+    // Lightweight trip flags so the rentals tab can show a "Live trip" chip
+    // without an extra round-trip; the full live view is served per booking.
+    const myBookingIds = new Set(bookings.map((b) => b.id));
+    const tripFlags: Record<string, { active: boolean; provider: string }> = {};
+    for (const { bookingId, trip } of allTrips) {
+      if (!myBookingIds.has(bookingId)) continue;
+      tripFlags[bookingId] = {
+        active: Boolean(trip.startedAt) && !trip.endedAt,
+        provider: trip.provider,
+      };
+    }
 
     const enrichedSaved = await Promise.all(
       savedListings.map(async (saved) => {
@@ -120,6 +135,7 @@ export async function GET() {
       sellRequests,
       hostApplications,
       payments: payments.map(toPublicPayment),
+      trips: tripFlags,
     });
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Error";

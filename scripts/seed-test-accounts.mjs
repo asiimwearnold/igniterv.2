@@ -52,6 +52,7 @@ if (CLEAN) {
   cleanList("bookings.json", "bookings", (b) => isTestId(b.id));
   cleanList("orders.json", "orders", (o) => isTestId(o.id));
   cleanList("store.json", "submissions", (s) => isTestId(s.id) || s.metadata?.test === "1" || isTestEmail(s.email));
+  cleanList("enrollments.json", "enrollments", (e) => isTestId(e.id) || isTestEmail(e.email));
   console.log(`Removed ${removed} test record(s). Real data untouched.`);
   process.exit(0);
 }
@@ -314,6 +315,37 @@ upsert(licenses, (x) => x.id === "test-license-1", {
   notes: "Demo licence application for the student account.", createdAt: now, updatedAt: now,
 });
 write("store.json", { ...storeData, submissions, licenseApplications: licenses });
+
+// Real driving-school enrolment (2/21 steps done) for the account School tab
+// and the staff Students panel. The enrolment API reads enrollments.json.
+const stdPath = [
+  { id: "standard-s1" },
+  { id: "standard-s2" },
+  ...Array.from({ length: 16 }, (_, i) => ({ id: `standard-s${i + 3}` })),
+  { id: "standard-s19" },
+  { id: "standard-s20" },
+  { id: "standard-s21" },
+];
+const enrollmentsData = read("enrollments.json", { enrollments: [] });
+const enrollments = enrollmentsData.enrollments ?? [];
+upsert(enrollments, (x) => x.id === "test-enroll-standard", {
+  id: "test-enroll-standard",
+  customerId: "test-cust-student",
+  name: "Test Student",
+  phone: "+256700100005",
+  email: `student${DOMAIN}`,
+  courseId: "standard",
+  courseName: "Standard Package ★",
+  status: "active",
+  steps: stdPath.map((s, i) => ({
+    stepId: s.id,
+    status: i < 2 ? "completed" : "not_started",
+    completedAt: i < 2 ? now : undefined,
+  })),
+  startedAt: now,
+  updatedAt: now,
+});
+write("enrollments.json", { ...enrollmentsData, enrollments });
 
 // ── Summary ─────────────────────────────────────────────────────────────────
 console.log("Seeded test accounts (password for every @test.igniterv.co.ug account):");

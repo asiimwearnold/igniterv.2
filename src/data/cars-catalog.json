@@ -329,6 +329,88 @@
         ],
         "notes": "Attention noted: Body & paint"
       }
+    },
+    {
+      "id": "bike-boxer-150",
+      "name": "Bajaj Boxer 150",
+      "subtitle": "2023 · 150cc · Manual",
+      "price": "UGX 7,500,000",
+      "priceValue": 7500000,
+      "year": 2023,
+      "color": "Black",
+      "mileage": "1,200 km",
+      "specs": [
+        "150cc",
+        "Single",
+        "Kick start",
+        "5-Speed",
+        "Petrol"
+      ],
+      "highlights": [
+        "Low mileage — 1,200 km, still running in",
+        "55+ km/l — the most economical commuter on the market",
+        "Rugged build for Kampala's roads and upcountry trips",
+        "Full service history from new",
+        "Spare parts widely available"
+      ],
+      "description": "The Bajaj Boxer 150 is Uganda's workhorse commuter — famously frugal, easy to fix, and built for rough roads. This 2023 example has covered only 1,200 km and is still running in. Ideal for daily city riding, deliveries, or a first bike.",
+      "condition": "used",
+      "category": "bike",
+      "imageUrl": "/uploads/seed/1558618666-fcd25c85cd64.jpg",
+      "images": [
+        "/uploads/seed/1558618666-fcd25c85cd64.jpg",
+        "/uploads/seed/1494976388531-d1058494cdd8.jpg"
+      ],
+      "videoUrl": "",
+      "featured": true,
+      "available": true,
+      "createdAt": "2026-05-17T14:12:18.097Z",
+      "updatedAt": "2026-05-17T14:12:18.097Z",
+      "listingMode": "sale_and_rent",
+      "dailyRate": 60000,
+      "weeklyRate": 360000,
+      "rentalDeposit": 150000
+    },
+    {
+      "id": "bike-apache-160",
+      "name": "TVS Apache 160",
+      "subtitle": "2024 · 160cc · Manual",
+      "price": "UGX 9,800,000",
+      "priceValue": 9800000,
+      "year": 2024,
+      "color": "Racing Red",
+      "mileage": "0 km (Brand New)",
+      "specs": [
+        "160cc",
+        "Single",
+        "Self start",
+        "5-Speed",
+        "Petrol"
+      ],
+      "highlights": [
+        "Brand new — full manufacturer warranty",
+        "Sporty 160cc engine with confident overtaking power",
+        "Front disc brake for sharp stopping",
+        "LED headlamp and digital instrument cluster",
+        "Free first service included"
+      ],
+      "description": "The TVS Apache 160 brings a sportier ride for riders who want more than a commuter. This brand-new 2024 unit comes in Racing Red with a full manufacturer warranty, front disc brake, and a punchy 160cc engine. Available to buy outright or rent by the day.",
+      "condition": "new",
+      "category": "bike",
+      "imageUrl": "/uploads/seed/1494976388531-d1058494cdd8.jpg",
+      "images": [
+        "/uploads/seed/1494976388531-d1058494cdd8.jpg",
+        "/uploads/seed/1558618666-fcd25c85cd64.jpg"
+      ],
+      "videoUrl": "",
+      "featured": false,
+      "available": true,
+      "createdAt": "2026-05-17T14:12:18.098Z",
+      "updatedAt": "2026-05-17T14:12:18.098Z",
+      "listingMode": "sale_and_rent",
+      "dailyRate": 80000,
+      "weeklyRate": 480000,
+      "rentalDeposit": 200000
     }
   ]
 }

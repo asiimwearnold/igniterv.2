@@ -42,7 +42,8 @@ export async function POST(request: Request) {
       );
     }
 
-    if (d.kind !== "car_rental") {
+    const isVehicleRental = d.kind === "car_rental" || d.kind === "bike_rental";
+    if (!isVehicleRental) {
       return NextResponse.json(
         { error: "Parts and accessories are sold in the store, not rented." },
         { status: 400 },
@@ -59,6 +60,17 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: "This item is not currently available." },
         { status: 409 },
+      );
+    }
+
+    // A bike must be booked as a bike rental and vice-versa.
+    if (d.kind === "bike_rental" && item.category !== "bike") {
+      return NextResponse.json({ error: "This item is not a bike." }, { status: 400 });
+    }
+    if (d.kind === "car_rental" && item.category === "bike") {
+      return NextResponse.json(
+        { error: "This is a bike — book it as a bike rental." },
+        { status: 400 },
       );
     }
 
@@ -124,7 +136,7 @@ export async function POST(request: Request) {
       name: d.customerName,
       phone: d.phone,
       email: d.email || undefined,
-      message: `Car rental: ${item.name} — ${d.startDate} to ${d.endDate} (${days} day${days > 1 ? "s" : ""}). Estimated total ${formatUGX(total)}.`,
+      message: `${d.kind === "bike_rental" ? "Bike rental" : "Car rental"}: ${item.name} — ${d.startDate} to ${d.endDate} (${days} day${days > 1 ? "s" : ""}). Estimated total ${formatUGX(total)}.`,
       metadata: {
         bookingId: booking.id,
         item: item.name,

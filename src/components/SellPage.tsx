@@ -15,6 +15,7 @@ const CAR_CATEGORIES = [
   { value: "suv", label: "SUV" },
   { value: "sedan", label: "Sedan" },
   { value: "truck", label: "Truck / Pickup" },
+  { value: "bike", label: "Bike / Motorcycle" },
 ];
 
 type SuccessState = { reference: string; name: string; kind: Kind };

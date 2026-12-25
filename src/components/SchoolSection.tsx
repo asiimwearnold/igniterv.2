@@ -1,14 +1,14 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { drivingPackages, getCourseByName } from "@/data/packages";
+import { allCourses, getCourseByName } from "@/data/packages";
 import FormToast from "./FormToast";
 import { useSubmitForm } from "@/hooks/useSubmitForm";
 
 export default function SchoolSection() {
   const { submit, loading, toast, dismissToast } = useSubmitForm();
   const [selectedPkg, setSelectedPkg] = useState(
-    drivingPackages.find((p) => p.featured)?.name ?? drivingPackages[0].name,
+    allCourses.find((p) => p.featured)?.name ?? allCourses[0].name,
   );
 
   async function handleEnroll(event: FormEvent<HTMLFormElement>) {
@@ -34,7 +34,7 @@ export default function SchoolSection() {
     <section className="school-section" id="school">
       {/* Left — packages */}
       <div>
-        <div className="section-label">Driving School</div>
+        <div className="section-label">Automotive School</div>
         <h2>
           Learn With
           <br />
@@ -46,7 +46,7 @@ export default function SchoolSection() {
         </p>
 
         <div className="packages">
-          {drivingPackages.map((pkg) => (
+          {allCourses.map((pkg) => (
             <button
               key={pkg.name}
               type="button"
