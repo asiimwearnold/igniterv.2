@@ -495,6 +495,21 @@ export const callSignalSchema = z.object({
 
 export const staffCallCreateSchema = z.object({
   customerId: z.string().min(1).max(80),
+  /** Optional lead (submission) id so the call is attributed to a specific lead. */
+  submissionId: z.string().min(1).max(80).optional(),
+});
+
+export const leadNoteSchema = z.object({
+  note: z.string().trim().min(1).max(1000),
+});
+
+export const leadFollowUpSchema = z.object({
+  /** YYYY-MM-DD; empty string clears the follow-up. */
+  date: z.string().max(20),
+});
+
+export const leadLogCallSchema = z.object({
+  note: z.string().trim().max(500).optional(),
 });
 
 export const licenseApplicationSchema = z.object({

@@ -1,6 +1,7 @@
 "use client";
 
 import PhoneContact from "./PhoneContact";
+import LeadDetailDrawer from "./LeadDetailDrawer";
 import { useCallback, useEffect, useState } from "react";
 import { IconPhone } from "@tabler/icons-react";
 import { useCall } from "@/components/call/CallProvider";
@@ -20,7 +21,7 @@ type Stats = {
 };
 
 type AgentOption = { id: string; name: string };
-type ViewFilter = "all" | "students" | "sales" | "fleet" | "new";
+type ViewFilter = "all" | "students" | "sales" | "fleet" | "new" | "called";
 
 type EnrichedSubmission = Submission & {
   account?: {
@@ -113,6 +114,7 @@ export default function LeadsPanel() {
   const [typeFilter, setTypeFilter] = useState("");
   const [agents, setAgents] = useState<AgentOption[]>([]);
   const [assigning, setAssigning] = useState<string | null>(null);
+  const [selected, setSelected] = useState<EnrichedSubmission | null>(null);
 
   const isAdmin = agent?.role === "admin";
   const myId = agent?.id ?? "";
@@ -177,6 +179,7 @@ export default function LeadsPanel() {
     if (view === "sales") return leadGroup(s) === "sales";
     if (view === "fleet") return leadGroup(s) === "fleet";
     if (view === "new") return s.status === "new";
+    if (view === "called") return (s.callCount ?? 0) > 0;
     if (typeFilter) return s.type === typeFilter;
     return true;
   });
@@ -220,7 +223,7 @@ export default function LeadsPanel() {
       )}
 
       <div className="dashboard-filters">
-        {(["all", "new", "students", "sales", "fleet"] as const).map((v) => (
+        {(["all", "new", "called", "students", "sales", "fleet"] as const).map((v) => (
           <button
             key={v}
             type="button"
@@ -249,6 +252,14 @@ export default function LeadsPanel() {
         </select>
       </div>
 
+      {selected && (
+        <LeadDetailDrawer
+          lead={selected}
+          onClose={() => setSelected(null)}
+          onChanged={load}
+        />
+      )}
+
       <div className="dashboard-table-wrap">
         {filtered.length === 0 ? (
           <p className="dashboard-empty">No submissions match this filter.</p>
@@ -259,6 +270,7 @@ export default function LeadsPanel() {
                 <th>Date</th>
                 <th>Name</th>
                 <th>Phone</th>
+                <th>Contacted</th>
                 <th>Request</th>
                 <th>Details</th>
                 {isAdmin ? <th>Assign / status</th> : <th>Status</th>}
@@ -285,6 +297,20 @@ export default function LeadsPanel() {
                   </td>
                   <td>
                     <PhoneContact phone={s.phone} name={s.name} />
+                  </td>
+                  <td>
+                    {s.lastContactedAt ? (
+                      <div className="lead-contacted">
+                        {new Date(s.lastContactedAt).toLocaleDateString("en-UG", {
+                          day: "numeric",
+                          month: "short",
+                        })}
+                        {" · "}
+                        {s.callCount ?? 0}×
+                      </div>
+                    ) : (
+                      <span style={{ color: "#666", fontSize: "0.78rem" }}>—</span>
+                    )}
                   </td>
                   <td>
                     <div style={{ fontWeight: 600 }}>{submissionTypeLabels[s.type]}</div>
@@ -318,12 +344,20 @@ export default function LeadsPanel() {
                   </td>
                   <td>
                     <div className="lead-manage">
+                      <button
+                        type="button"
+                        className="btn-outline"
+                        onClick={() => setSelected(s)}
+                        style={{ fontSize: "0.78rem", padding: "0.35rem 0.7rem" }}
+                      >
+                        Details
+                      </button>
                       {s.account?.customerId && (
                         <button
                           type="button"
                           className="btn-outline"
                           disabled={phase.kind !== "idle"}
-                          onClick={() => callClient(s.account!.customerId!)}
+                          onClick={() => callClient(s.account!.customerId!, s.id)}
                           style={{
                             gap: "0.3rem",
                             fontSize: "0.78rem",

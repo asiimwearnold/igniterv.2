@@ -574,6 +574,35 @@ export type LicenseApplication = {
   updatedAt: string;
 };
 
+export type LeadActivityKind =
+  | "assigned"
+  | "unassigned"
+  | "status"
+  | "note"
+  | "follow_up"
+  | "call"; // "call" is used only for externally logged (out-of-app) contacts
+
+/** A single event in a lead's progress timeline. In-app calls are read from the
+ *  call log via `submissionId` instead of being duplicated here. */
+export type LeadActivity = {
+  id: string;
+  at: string;              // ISO timestamp
+  kind: LeadActivityKind;
+  /** Staff account that performed the action (absent for system events). */
+  byAgentId?: string;
+  byAgentName?: string;
+  /** For "status": the previous pipeline status. */
+  from?: string;
+  /** For "status"/"assigned"/"follow_up": the new status / assignee id / date. */
+  to?: string;
+  /** For "call": outcome label (e.g. "external"). */
+  callStatus?: string;
+  /** For "note"/"call": free-text. */
+  note?: string;
+  /** For "follow_up": when to follow up (YYYY-MM-DD). */
+  followUpAt?: string;
+};
+
 export type Submission = {
   id: string;
   type: SubmissionType;
@@ -589,11 +618,71 @@ export type Submission = {
   assignedAgentId?: string;
   createdAt: string;
   source: "website" | "dashboard";
+  /** When the lead was last (re)assigned; set by assignSubmission. */
+  assignedAt?: string;
+  /** Last in-app or logged contact — drives the "called" indicator. */
+  lastContactedAt?: string;
+  /** Agent account id that made the last contact. */
+  lastContactedBy?: string;
+  /** Total recorded contacts (in-app + logged). */
+  callCount?: number;
+  /** Next follow-up date (YYYY-MM-DD). */
+  followUpAt?: string;
+  /** Progress timeline (assignments, status changes, notes, follow-ups, logged calls). */
+  activities?: LeadActivity[];
 };
 
 export type Store = {
   submissions: Submission[];
   licenseApplications: LicenseApplication[];
+};
+
+// ── Driving school: courses, learning path & progress ──
+
+export type CourseStepKind = "theory" | "practical" | "assessment" | "license";
+
+export type CourseStep = {
+  id: string;
+  kind: CourseStepKind;
+  title: string;
+  description?: string;
+  durationMin?: number;
+  order: number;
+};
+
+export type EnrollmentStatus = "active" | "paused" | "completed" | "cancelled";
+export type EnrollmentStepStatus = "not_started" | "in_progress" | "completed";
+
+export type EnrollmentStep = {
+  stepId: string;
+  status: EnrollmentStepStatus;
+  completedAt?: string;
+  /** Staff / instructor who signed this step off. */
+  signedOffBy?: string;
+  score?: number;
+};
+
+export type Enrollment = {
+  id: string;
+  customerId?: string;
+  name: string;
+  phone: string;
+  email?: string;
+  courseId: string;
+  courseName: string;
+  status: EnrollmentStatus;
+  /** One entry per catalogue step, initialized to `not_started`. */
+  steps: EnrollmentStep[];
+  licenseApplicationId?: string;
+  startedAt: string;
+  updatedAt: string;
+};
+
+export const enrollmentStatusLabels: Record<EnrollmentStatus, string> = {
+  active: "In progress",
+  paused: "Paused",
+  completed: "Completed",
+  cancelled: "Cancelled",
 };
 
 export const submissionTypeLabels: Record<SubmissionType, string> = {

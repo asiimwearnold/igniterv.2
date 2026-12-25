@@ -1,4 +1,4 @@
-import { updateJson } from "./json-db";
+import { readJson, updateJson } from "./json-db";
 
 export type CallParty = {
   role: "customer" | "provider" | "staff";
@@ -26,6 +26,8 @@ export type CallDescription = { type: "offer" | "answer"; sdp: string };
 export type CallSession = {
   id: string;
   bookingId?: string;
+  /** Lead (submission) this staff-initiated call is about — enables per-lead history. */
+  submissionId?: string;
   caller: CallParty;
   callee: CallParty;
   status: CallStatus;
@@ -54,6 +56,7 @@ const emptyLog = (): CallLogFile => ({ calls: [] });
 export type CallLogEntry = {
   id: string;
   bookingId?: string;
+  submissionId?: string;
   caller: CallParty;
   callee: CallParty;
   status: CallStatus;
@@ -96,10 +99,12 @@ export async function createCallSession(input: {
   caller: CallParty;
   callee: CallParty;
   bookingId?: string;
+  submissionId?: string;
 }): Promise<CallSession> {
   const session: CallSession = {
     id: crypto.randomUUID(),
     bookingId: input.bookingId,
+    submissionId: input.submissionId,
     caller: input.caller,
     callee: input.callee,
     status: "ringing",
@@ -191,6 +196,7 @@ function logCall(s: CallSession): Promise<void> {
       const entry: CallLogEntry = {
         id: s.id,
         bookingId: s.bookingId,
+        submissionId: s.submissionId,
         caller: s.caller,
         callee: s.callee,
         status: s.status,
@@ -209,4 +215,19 @@ function logCall(s: CallSession): Promise<void> {
       /* call log is best-effort */
     }
   })();
+}
+
+/** Completed/attempted call history, optionally scoped to a lead or to staff calls. */
+export async function getCallLog(filter: {
+  submissionId?: string;
+  staffOnly?: boolean;
+  limit?: number;
+} = {}): Promise<CallLogEntry[]> {
+  const data = await readJson(CALLS_FILE, emptyLog);
+  let calls = data.calls ?? [];
+  if (filter.submissionId) calls = calls.filter((c) => c.submissionId === filter.submissionId);
+  if (filter.staffOnly) calls = calls.filter((c) => c.caller.role === "staff");
+  calls = [...calls].sort((a, b) => b.createdAt - a.createdAt);
+  if (filter.limit) calls = calls.slice(0, filter.limit);
+  return calls;
 }

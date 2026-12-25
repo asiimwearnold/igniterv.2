@@ -14,6 +14,7 @@ const TABLE_SQL = `
 CREATE TABLE IF NOT EXISTS call_sessions (
   id text PRIMARY KEY,
   booking_id text,
+  submission_id text,
   caller jsonb NOT NULL,
   callee jsonb NOT NULL,
   status text NOT NULL,
@@ -29,7 +30,12 @@ CREATE TABLE IF NOT EXISTS call_sessions (
 
 const INDEX_SQL = `
 CREATE INDEX IF NOT EXISTS call_sessions_status_created_idx
-  ON call_sessions (status, created_at);`;
+  ON call_sessions (status, created_at);
+CREATE INDEX IF NOT EXISTS call_sessions_submission_idx
+  ON call_sessions (submission_id);`;
+
+const MIGRATE_SQL = `
+ALTER TABLE call_sessions ADD COLUMN IF NOT EXISTS submission_id text;`;
 
 let ensureTablePromise: Promise<void> | undefined;
 
@@ -37,6 +43,7 @@ async function ensureTable(): Promise<void> {
   if (!ensureTablePromise) {
     ensureTablePromise = getPool()
       .query(TABLE_SQL)
+      .then(() => getPool().query(MIGRATE_SQL))
       .then(() => getPool().query(INDEX_SQL))
       .then(
         () => undefined,
@@ -54,6 +61,7 @@ function rowToSession(row: Record<string, unknown>): CallSession {
   return {
     id: row.id as string,
     bookingId: (row.booking_id as string | null) ?? undefined,
+    submissionId: (row.submission_id as string | null) ?? undefined,
     caller: row.caller as CallSession["caller"],
     callee: row.callee as CallSession["callee"],
     status: row.status as CallStatus,
@@ -72,11 +80,12 @@ export async function insertCallSession(s: CallSession): Promise<void> {
   await ensureTable();
   await getPool().query(
     `INSERT INTO call_sessions
-       (id, booking_id, caller, callee, status, offer, answer, caller_ice, callee_ice, created_at, accepted_at, ended_at, ended_by)
-     VALUES ($1, $2, $3::jsonb, $4::jsonb, $5, $6::jsonb, $7::jsonb, $8::jsonb, $9::jsonb, $10, $11, $12, $13)`,
+       (id, booking_id, submission_id, caller, callee, status, offer, answer, caller_ice, callee_ice, created_at, accepted_at, ended_at, ended_by)
+     VALUES ($1, $2, $3, $4::jsonb, $5::jsonb, $6, $7::jsonb, $8::jsonb, $9::jsonb, $10::jsonb, $11, $12, $13, $14)`,
     [
       s.id,
       s.bookingId ?? null,
+      s.submissionId ?? null,
       JSON.stringify(s.caller),
       JSON.stringify(s.callee),
       s.status,
@@ -114,13 +123,14 @@ export async function updateCallSession(
     const next: CallSession = { ...rowToSession(res.rows[0]), ...patch };
     await client.query(
       `UPDATE call_sessions SET
-         booking_id = $2, caller = $3::jsonb, callee = $4::jsonb, status = $5,
-         offer = $6::jsonb, answer = $7::jsonb, caller_ice = $8::jsonb, callee_ice = $9::jsonb,
-         created_at = $10, accepted_at = $11, ended_at = $12, ended_by = $13
+         booking_id = $2, submission_id = $3, caller = $4::jsonb, callee = $5::jsonb, status = $6,
+         offer = $7::jsonb, answer = $8::jsonb, caller_ice = $9::jsonb, callee_ice = $10::jsonb,
+         created_at = $11, accepted_at = $12, ended_at = $13, ended_by = $14
        WHERE id = $1`,
       [
         next.id,
         next.bookingId ?? null,
+        next.submissionId ?? null,
         JSON.stringify(next.caller),
         JSON.stringify(next.callee),
         next.status,

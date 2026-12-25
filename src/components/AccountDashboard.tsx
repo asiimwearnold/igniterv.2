@@ -24,6 +24,7 @@ import {
   IconUserCircle,
 } from "@tabler/icons-react";
 import type {
+  Enrollment,
   HostApplication,
   LicenseApplication,
   Order,
@@ -47,6 +48,7 @@ import {
 import { formatRate, formatUGX } from "@/lib/pricing";
 import { listingSlug } from "@/lib/slug";
 import { invalidateClientCache } from "@/lib/client-cache";
+import { drivingPackages, getCourseById, type DrivingPackage } from "@/data/packages";
 import PageSidebarLayout from "./PageSidebarLayout";
 import { useIsPhone } from "@/hooks/useIsPhone";
 import { useCall } from "./call/CallProvider";
@@ -124,7 +126,7 @@ type Overview = {
   savedListings: EnrichedSaved[];
   savedSearches: SavedSearch[];
   reviews: Review[];
-  enrollments: Submission[];
+  enrollments: Enrollment[];
   inquiries: Submission[];
   /** NIN is withheld by the API; only whether one is on file comes back. */
   licenseApplications: (Omit<LicenseApplication, "nationalId"> & {
@@ -227,6 +229,22 @@ function dateLabel(iso: string) {
 
 function statusText(status: string) {
   return status.replace(/_/g, " ");
+}
+
+function progressOf(e: Enrollment): { pct: number; completed: number; total: number } {
+  const total = e.steps.length;
+  const completed = e.steps.filter((s) => s.status === "completed").length;
+  return { pct: total ? Math.round((completed / total) * 100) : 0, completed, total };
+}
+
+function stepTitle(course: DrivingPackage | undefined, stepId: string): string {
+  return course?.path.find((s) => s.id === stepId)?.title ?? stepId;
+}
+
+function nextStep(e: Enrollment): string | null {
+  const next = e.steps.find((s) => s.status !== "completed");
+  if (!next) return null;
+  return stepTitle(getCourseById(e.courseId), next.stepId);
 }
 
 export default function AccountDashboard({
@@ -333,6 +351,18 @@ export default function AccountDashboard({
     }
   }
 
+  async function load() {
+    try {
+      const res = await fetch("/api/account/overview");
+      if (!res.ok) throw new Error("load");
+      const json: Overview = await res.json();
+      setData(json);
+      setError("");
+    } catch {
+      setError("Could not load your account right now.");
+    }
+  }
+
   useEffect(() => {
     let active = true;
     fetch("/api/account/overview")
@@ -379,6 +409,24 @@ export default function AccountDashboard({
         ? { ...prev, savedSearches: prev.savedSearches.filter((s) => s.id !== id) }
         : prev,
     );
+  }
+
+  async function enroll(courseId: string) {
+    await fetch("/api/account/enrollments", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ courseId }),
+    });
+    await load();
+  }
+
+  async function markTheoryStep(enrollmentId: string, stepId: string) {
+    await fetch(`/api/account/enrollments/${enrollmentId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ stepId, status: "completed" }),
+    });
+    await load();
   }
 
   const info = data?.customer ?? customer;
@@ -733,32 +781,88 @@ export default function AccountDashboard({
 
         {tab === "school" && (
           <div className="garage-panel">
+            <h4 className="garage-panel__heading">Your courses</h4>
             {data.enrollments.length === 0 ? (
               <div className="mp-empty">
-                <p>No driving-school enrolment yet.</p>
-                <Link href="/school" className="btn-outline">View packages</Link>
+                <p>No driving-school course yet — pick one below to start learning.</p>
               </div>
             ) : (
-              data.enrollments.map((e) => (
-                <article key={e.id} className="garage-card">
-                  <div className="garage-card__main">
-                    <span className="garage-card__kind">
-                      Driving school · {e.type === "license_help" ? "Licence help" : "Enrolment"}
-                    </span>
-                    <h3>{e.metadata?.package ?? "Driving package"}</h3>
-                    <p>
-                      {dateLabel(e.createdAt)}
-                      {e.message ? ` · ${e.message}` : ""}
-                    </p>
-                  </div>
-                  <div className="garage-card__side">
-                    <span className={`status-badge status-badge--${e.status}`}>
-                      {statusText(e.status)}
-                    </span>
-                  </div>
-                </article>
-              ))
+              data.enrollments.map((e) => {
+                const p = progressOf(e);
+                const course = getCourseById(e.courseId);
+                return (
+                  <article key={e.id} className="garage-card">
+                    <div className="garage-card__main">
+                      <span className="garage-card__kind">Driving school · {e.courseName}</span>
+                      <h3>{p.pct}% complete</h3>
+                      <div className="school-progress">
+                        <div className="school-progress__bar" style={{ width: `${p.pct}%` }} />
+                      </div>
+                      <p>
+                        {p.completed} of {p.total} steps · Next: {nextStep(e) ?? "Complete ✓"}
+                      </p>
+                    </div>
+                    <div className="garage-card__side">
+                      <span className={`status-badge status-badge--${e.status}`}>
+                        {statusText(e.status)}
+                      </span>
+                    </div>
+                    <div className="garage-card__full">
+                      <ol className="school-path">
+                        {(course?.path ?? []).map((step) => {
+                          const s = e.steps.find((x) => x.stepId === step.id);
+                          const done = s?.status === "completed";
+                          return (
+                            <li key={step.id} className={done ? "is-done" : ""}>
+                              <span className="school-path__check">{done ? "✓" : "○"}</span>
+                              <span className="school-path__title">{step.title}</span>
+                              {step.kind === "theory" && !done && (
+                                <button
+                                  type="button"
+                                  className="service-link"
+                                  onClick={() => markTheoryStep(e.id, step.id)}
+                                >
+                                  Mark done
+                                </button>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    </div>
+                  </article>
+                );
+              })
             )}
+
+            <h4 className="garage-panel__heading">Available courses</h4>
+            <div className="school-catalogue">
+              {drivingPackages.map((pkg) => {
+                const enrolled = data.enrollments.some(
+                  (e) => e.courseId === pkg.id && e.status !== "cancelled",
+                );
+                return (
+                  <div key={pkg.id} className="garage-card">
+                    <div className="garage-card__main">
+                      <span className="garage-card__kind">Course</span>
+                      <h3>{pkg.name}</h3>
+                      <p>
+                        {pkg.description} · {pkg.price} · {pkg.path.length} steps
+                      </p>
+                    </div>
+                    <div className="garage-card__side">
+                      {enrolled ? (
+                        <span className="status-badge status-badge--completed">Enrolled</span>
+                      ) : (
+                        <button type="button" className="btn-outline" onClick={() => enroll(pkg.id)}>
+                          Enroll
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
 

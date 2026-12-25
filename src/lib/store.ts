@@ -1,5 +1,6 @@
 import { readJson, writeJson } from "./json-db";
 import type {
+  LeadActivity,
   LicenseApplication,
   LicenseStage,
   Store,
@@ -108,11 +109,25 @@ export async function updateSubmissionByMeta(
 export async function updateSubmissionStatus(
   id: string,
   status: SubmissionStatus,
+  agent?: { id: string; name: string },
 ): Promise<Submission | null> {
   const store = await ensureStore();
   const index = store.submissions.findIndex((s) => s.id === id);
   if (index === -1) return null;
-  store.submissions[index] = { ...store.submissions[index], status };
+  const current = store.submissions[index];
+  const activities = [...(current.activities ?? [])];
+  if (agent && current.status !== status) {
+    activities.push({
+      id: crypto.randomUUID(),
+      at: new Date().toISOString(),
+      kind: "status",
+      byAgentId: agent.id,
+      byAgentName: agent.name,
+      from: current.status,
+      to: status,
+    });
+  }
+  store.submissions[index] = { ...current, status, activities };
   await writeStore(store);
   return store.submissions[index];
 }
@@ -142,6 +157,7 @@ export async function addLicenseApplication(
   await addSubmission({
     type: "license_help",
     role: "student",
+    customerId: app.customerId,
     name: app.name,
     phone: app.phone,
     email: app.email,
@@ -248,13 +264,133 @@ export async function getAgentStats(agentId: string) {
 export async function assignSubmission(
   id: string,
   agentId: string | null,
+  agent?: { id: string; name: string },
 ): Promise<Submission | null> {
   const store = await ensureStore();
   const index = store.submissions.findIndex((s) => s.id === id);
   if (index === -1) return null;
+  const current = store.submissions[index];
+  const activities = [...(current.activities ?? [])];
+  if (agent) {
+    activities.push({
+      id: crypto.randomUUID(),
+      at: new Date().toISOString(),
+      kind: agentId ? "assigned" : "unassigned",
+      byAgentId: agent.id,
+      byAgentName: agent.name,
+      to: agentId ?? undefined,
+    });
+  }
   store.submissions[index] = {
-    ...store.submissions[index],
+    ...current,
     assignedAgentId: agentId ?? undefined,
+    assignedAt: agentId ? new Date().toISOString() : current.assignedAt,
+    activities,
+  };
+  await writeStore(store);
+  return store.submissions[index];
+}
+
+export async function getSubmissionById(id: string): Promise<Submission | null> {
+  const store = await ensureStore();
+  return store.submissions.find((s) => s.id === id) ?? null;
+}
+
+function makeActivity(partial: Omit<LeadActivity, "id" | "at">): LeadActivity {
+  return { id: crypto.randomUUID(), at: new Date().toISOString(), ...partial };
+}
+
+/**
+ * Stamp a lead as contacted by an in-app call. The call itself is recorded in
+ * the call log (via `submissionId`), so no activity is appended here.
+ */
+export async function recordLeadCall(
+  id: string,
+  agent: { id: string; name: string },
+): Promise<Submission | null> {
+  const store = await ensureStore();
+  const index = store.submissions.findIndex((s) => s.id === id);
+  if (index === -1) return null;
+  const current = store.submissions[index];
+  store.submissions[index] = {
+    ...current,
+    lastContactedAt: new Date().toISOString(),
+    lastContactedBy: agent.id,
+    callCount: (current.callCount ?? 0) + 1,
+    status: current.status === "new" ? "contacted" : current.status,
+  };
+  await writeStore(store);
+  return store.submissions[index];
+}
+
+export async function addLeadNote(
+  id: string,
+  agent: { id: string; name: string },
+  note: string,
+): Promise<Submission | null> {
+  const store = await ensureStore();
+  const index = store.submissions.findIndex((s) => s.id === id);
+  if (index === -1) return null;
+  const current = store.submissions[index];
+  store.submissions[index] = {
+    ...current,
+    activities: [
+      ...(current.activities ?? []),
+      makeActivity({ kind: "note", byAgentId: agent.id, byAgentName: agent.name, note }),
+    ],
+  };
+  await writeStore(store);
+  return store.submissions[index];
+}
+
+export async function setLeadFollowUp(
+  id: string,
+  agent: { id: string; name: string },
+  date: string,
+): Promise<Submission | null> {
+  const store = await ensureStore();
+  const index = store.submissions.findIndex((s) => s.id === id);
+  if (index === -1) return null;
+  const current = store.submissions[index];
+  const followUpAt = date || undefined;
+  store.submissions[index] = {
+    ...current,
+    followUpAt,
+    activities: [
+      ...(current.activities ?? []),
+      makeActivity({ kind: "follow_up", byAgentId: agent.id, byAgentName: agent.name, followUpAt }),
+    ],
+  };
+  await writeStore(store);
+  return store.submissions[index];
+}
+
+/** Log an out-of-app call (e.g. a guest lead phoned from a desk phone). */
+export async function logLeadCall(
+  id: string,
+  agent: { id: string; name: string },
+  note?: string,
+): Promise<Submission | null> {
+  const store = await ensureStore();
+  const index = store.submissions.findIndex((s) => s.id === id);
+  if (index === -1) return null;
+  const current = store.submissions[index];
+  store.submissions[index] = {
+    ...current,
+    lastContactedAt: new Date().toISOString(),
+    lastContactedBy: agent.id,
+    callCount: (current.callCount ?? 0) + 1,
+    status: current.status === "new" ? "contacted" : current.status,
+    activities: [
+      ...(current.activities ?? []),
+      makeActivity({
+        kind: "call",
+        byAgentId: agent.id,
+        byAgentName: agent.name,
+        callStatus: "external",
+        note,
+      }),
+    ],
   };
   await writeStore(store);
   return store.submissions[index];

@@ -1788,6 +1788,77 @@
   gap: 0.45rem;
 }
 
+.garage-panel__heading {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mid);
+  margin: 0.35rem 0 0;
+}
+
+.garage-card__full {
+  flex: 1 1 100%;
+}
+
+.school-progress {
+  height: 6px;
+  background: #1f1f1f;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0.5rem 0;
+  max-width: 340px;
+}
+
+.school-progress__bar {
+  height: 100%;
+  background: var(--fire);
+  transition: width 0.3s ease;
+}
+
+.school-path {
+  list-style: none;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.school-path li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.82rem;
+  color: var(--mid);
+  padding: 0.3rem 0;
+  border-bottom: 1px solid #1d1d1d;
+}
+
+.school-path li.is-done .school-path__title {
+  color: #cfcfcf;
+  text-decoration: line-through;
+}
+
+.school-path__check {
+  color: var(--fire);
+  width: 1.1rem;
+  text-align: center;
+}
+
+.school-path li.is-done .school-path__check {
+  color: #5cdb5c;
+}
+
+.school-path__title {
+  flex: 1;
+}
+
+.school-catalogue {
+  display: grid;
+  gap: 0.85rem;
+}
+
+
 .garage-saved {
   display: flex;
   flex-direction: column;
