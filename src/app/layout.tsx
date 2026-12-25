@@ -4,6 +4,7 @@ import "./globals.css";
 import "./components.css";
 import "./marketplace.css";
 import "./listing-detail.css";
+import "./school.css";
 import "./mobile.css";
 import { CartProvider } from "@/context/CartContext";
 import { CompareProvider } from "@/context/CompareContext";

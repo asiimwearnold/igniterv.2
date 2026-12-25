@@ -63,10 +63,8 @@
   }
 
   .listing-pager__dots {
-    position: absolute;
-    left: 50%;
-    bottom: 0.7rem;
-    transform: translateX(-50%);
+    grid-column: 2;
+    justify-self: center;
     display: flex;
     gap: 0.3rem;
     z-index: 3;
@@ -78,12 +76,13 @@
     height: 6px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.4);
-    transition: background 0.15s, transform 0.15s;
+    transition: background 0.15s, width 0.15s;
   }
 
   .listing-pager__dots i.is-active {
     background: var(--fire);
-    transform: scale(1.25);
+    width: 18px;
+    border-radius: 999px;
   }
 
   /* ── Header block (eyebrow + title + subtitle + rating) ── */

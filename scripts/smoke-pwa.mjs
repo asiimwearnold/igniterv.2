@@ -7,7 +7,7 @@
  *     worker activated + controlling, server redirects survive the worker,
  *     offline routing (cached page + /offline fallback + offline pill), then
  *     phone emulation (390×844): bottom tab bar (Shop · Rent · Parts · Sell ·
- *     Account), 44px app-bar targets, category shelves → "See all" → 2-up
+ *     Account), 44px app-bar targets, category shelves → "See all" → single-column
  *     results grid, hidden website copy, no horizontal overflow, slide-in
  *     drawer, install sheet (auto once per session + manual).
  *
@@ -482,8 +482,8 @@ try {
         };
       })()`);
       check(
-        "/marketplace: shelf 'See all' → filtered 2-up results grid",
-        afterShelf.gridVisible && afterShelf.cols === 2 && afterShelf.shelvesGone && afterShelf.hasCat,
+        "/marketplace: shelf 'See all' → filtered single-column results grid",
+        afterShelf.gridVisible && afterShelf.cols === 1 && afterShelf.shelvesGone && afterShelf.hasCat,
         JSON.stringify(afterShelf),
       );
     }

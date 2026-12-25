@@ -79,17 +79,23 @@ export async function updateEnrollmentStep(
     const idx = enrollments.findIndex((e) => e.id === id);
     if (idx === -1) return data;
     const e = enrollments[idx];
-    const steps = e.steps.map((s) =>
-      s.stepId === stepId
-        ? {
-            ...s,
-            status,
-            completedAt: status === "completed" ? new Date().toISOString() : s.completedAt,
-            signedOffBy: signOffBy ?? s.signedOffBy,
-            score: score ?? s.score,
-          }
-        : s,
-    );
+    const steps = e.steps.map((s) => {
+      if (s.stepId !== stepId) return s;
+      if (status === "completed") {
+        return {
+          ...s,
+          status,
+          completedAt: new Date().toISOString(),
+          signedOffBy: signOffBy ?? s.signedOffBy,
+          score: score ?? s.score,
+        };
+      }
+      if (status === "not_started") {
+        // Undo: clear any completion evidence so the step reads as untouched.
+        return { ...s, status, completedAt: undefined, signedOffBy: undefined, score: undefined };
+      }
+      return { ...s, status };
+    });
     const allDone = steps.length > 0 && steps.every((s) => s.status === "completed");
     updated = {
       ...e,
