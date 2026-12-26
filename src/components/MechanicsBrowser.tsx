@@ -467,20 +467,16 @@ function MechanicCard({
         </span>
         <strong>{mechanic.rating.toFixed(1)}</strong>
         <span>
-          ({mechanic.reviews} reviews) · {mechanic.jobsDone.toLocaleString("en-US")}{" "}
-          jobs
+          ({mechanic.reviews}) · {mechanic.jobsDone.toLocaleString("en-US")} jobs
         </span>
       </div>
 
       <p className="mech-specialty">{mechanic.specialty}</p>
 
       <div className="mp-card__specs">
-        {mechanic.services.slice(0, 3).map((s) => (
+        {mechanic.services.slice(0, 2).map((s) => (
           <span key={s}>{s}</span>
         ))}
-        {mechanic.services.length > 3 && (
-          <span>+{mechanic.services.length - 3} more</span>
-        )}
       </div>
 
       <p className="mech-location">Serves {mechanic.location}</p>

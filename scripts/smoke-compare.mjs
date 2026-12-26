@@ -50,21 +50,34 @@ try {
   /* best-effort */
 }
 
+// Warm the first SSR render of /marketplace before Chrome boots, so a cold
+// prod server's slow first paint is not charged against the wait budget below.
+try {
+  await fetch(`${BASE}/marketplace`).catch(() => {});
+} catch {
+  /* the checks below still report a missing card if this failed */
+}
+
+let chromeErrors = "";
 const chrome = spawn(
   CHROME,
   [
     "--headless=new", "--disable-gpu", "--no-sandbox",
+    "--no-first-run", "--no-default-browser-check",
     "--remote-allow-origins=*", "--disable-dev-shm-usage",
     "--remote-debugging-address=127.0.0.1",
     `--remote-debugging-port=${PORT}`,
     `--user-data-dir=${PROFILE}`,
     "--window-size=1400,1000", "about:blank",
   ],
-  { stdio: "ignore" },
+  { stdio: ["ignore", "ignore", "pipe"] },
 );
+chrome.stderr?.on("data", (d) => {
+  chromeErrors = (chromeErrors + d.toString()).slice(-4000);
+});
 
 let target = null;
-for (let i = 0; i < 60 && !target; i++) {
+for (let i = 0; i < 120 && !target; i++) {
   await sleep(200);
   try {
     const res = await fetch(`http://127.0.0.1:${PORT}/json/list`);
@@ -74,6 +87,7 @@ for (let i = 0; i < 60 && !target; i++) {
 }
 if (!target) {
   console.error("smoke-compare: Chrome did not expose a page target.");
+  if (chromeErrors) console.error("Chrome stderr:\n" + chromeErrors);
   chrome.kill();
   process.exit(1);
 }
@@ -116,7 +130,7 @@ async function evaluate(expression) {
   return r.result?.result?.value;
 }
 
-async function waitFor(selector, tries = 25) {
+async function waitFor(selector, tries = 40) {
   for (let i = 0; i < tries; i++) {
     const n = await evaluate(`document.querySelectorAll(${JSON.stringify(selector)}).length`);
     if (n > 0) return n;
@@ -125,8 +139,34 @@ async function waitFor(selector, tries = 25) {
   return 0;
 }
 
+/** Poll a predicate until true (better than a fixed delay for async clicks). */
+async function waitUntil(fn, tries = 25) {
+  for (let i = 0; i < tries; i++) {
+    if (await fn()) return true;
+    await sleep(400);
+  }
+  return false;
+}
+
+/** Wait until React has attached to the marketplace DOM (clicks before hydration are no-ops). */
+async function waitForHydration(tries = 50) {
+  for (let i = 0; i < tries; i++) {
+    const ready = await evaluate(
+      `(() => { const el = document.querySelector(".mp-searchbar, .mp-card"); return Boolean(el && Object.keys(el).some((k) => k.startsWith("__reactFiber") || k.startsWith("__reactProps"))); })()`,
+    );
+    if (ready) return true;
+    await sleep(150);
+  }
+  return false;
+}
+
 async function goto(path, settle = 3200) {
   await send("Page.navigate", { url: BASE + path });
+  for (let i = 0; i < 20; i++) {
+    const ready = await evaluate(`document.readyState`).catch(() => "loading");
+    if (ready === "complete") break;
+    await sleep(200);
+  }
   await sleep(settle);
   await evaluate(`document.documentElement.style.scrollBehavior = "auto"; true`);
 }
@@ -181,16 +221,38 @@ try {
 
   // 1. Add two cars from the /marketplace cards
   await goto("/marketplace");
-  await waitFor(".mp-card");
-  await sleep(2500);
+  await waitFor(".mp-card", 40);
+  await waitForHydration();
   await evaluate(`try { localStorage.removeItem("igniterv_compare_v1"); } catch {}`);
   // Visible results grid only — the phone category shelves are also in the DOM
   // (hidden on desktop) and hold duplicate cards for the same listings.
   const sel = '.mp-grid .mp-card .mp-tool-btn[aria-label*="compare" i]';
+  const before = await evaluate(
+    `({ href: location.href, cards: document.querySelectorAll(".mp-card").length, compareBtns: document.querySelectorAll(${JSON.stringify(sel)}).length })`,
+  );
+  const hasTwo = await waitUntil(
+    async () => (await evaluate(`document.querySelectorAll(${JSON.stringify(sel)}).length`)) >= 2,
+    30,
+  );
+  check(
+    "marketplace: grid rendered with at least 2 compare buttons",
+    hasTwo,
+    JSON.stringify(before),
+  );
+  if (!hasTwo) {
+    check("smoke-compare script completed", false, "not enough compare buttons to continue");
+    throw new Error("abort: marketplace grid did not render 2 compare buttons");
+  }
   await evaluate(`document.querySelectorAll(${JSON.stringify(sel)})[0].click()`);
-  await sleep(700);
+  await waitUntil(
+    async () => (await evaluate(`JSON.parse(localStorage.getItem("igniterv_compare_v1") || "[]").length`)) === 1,
+    20,
+  );
   await evaluate(`document.querySelectorAll(${JSON.stringify(sel)})[1].click()`);
-  await sleep(900);
+  await waitUntil(
+    async () => (await evaluate(`JSON.parse(localStorage.getItem("igniterv_compare_v1") || "[]").length`)) === 2,
+    20,
+  );
   const s1 = await snapshot();
   check(
     "marketplace: 2 items saved to compare list",

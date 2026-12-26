@@ -783,28 +783,6 @@ footer p {
   color: inherit;
 }
 
-.car-inquire-btn {
-  display: inline-block;
-  margin-top: 1rem;
-  width: 100%;
-  text-align: center;
-  background: transparent;
-  border: 1px solid #333;
-  color: var(--off-white);
-  padding: 0.6rem 1rem;
-  font-size: 0.82rem;
-  font-weight: 500;
-  border-radius: 4px;
-  text-decoration: none;
-  transition: border-color 0.2s, background 0.2s;
-  font-family: inherit;
-}
-
-.car-inquire-btn:hover {
-  border-color: var(--fire);
-  background: rgba(232, 68, 10, 0.08);
-}
-
 .form-toast {
   display: flex;
   align-items: center;

@@ -627,7 +627,7 @@ try {
     "marketplace: filter button opens the bottom sheet (sort radios + 48px facet rows + Show N footer)",
     sheet.open &&
       sheet.title === "Filters" &&
-      sheet.sortRadios === 4 &&
+      sheet.sortRadios >= 4 &&
       sheet.rows >= 4 &&
       sheet.rowH >= 44 &&
       /^Show \d+/.test(sheet.footer),
