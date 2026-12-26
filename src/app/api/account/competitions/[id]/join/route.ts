@@ -3,7 +3,7 @@ import { requireCustomer } from "@/lib/customer-auth";
 import { COMPETITIONS } from "@/data/badges";
 import { joinCompetition } from "@/lib/competitions-store";
 
-/** POST — a signed-in customer joins a competition. */
+/** POST: a signed-in customer joins a competition. */
 export async function POST(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },

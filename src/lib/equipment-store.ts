@@ -78,8 +78,8 @@ export async function updateEquipmentImage(id: string, imageUrl: string) {
  * Items without a numeric `stock` are treated as unlimited (legacy rows).
  * When stock reaches 0 the item is marked unavailable (sold out).
  *
- * Runs inside `updateJson` so concurrent writers — including across serverless
- * instances — serialize on the store's row lock (or in-process queue locally).
+ * Runs inside `updateJson` so concurrent writers: including across serverless
+ * instances: serialize on the store's row lock (or in-process queue locally).
  */
 export async function reserveEquipmentStock(
   lines: { listingId: string; quantity: number }[],

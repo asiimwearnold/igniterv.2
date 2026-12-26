@@ -102,7 +102,7 @@ export default function MechanicRequests() {
       <div className="mech-block__head">
         <h2>Booking requests</h2>
         <p>
-          New customer requests land here — confirm the price and time, or
+          New customer requests land here: confirm the price and time, or
           decline. We also email you when a request comes in.
         </p>
       </div>
@@ -187,7 +187,7 @@ export default function MechanicRequests() {
                       </button>
                     ) : (
                       <span className="sell-note" style={{ margin: 0 }}>
-                        Jobs only — subscribe to call customers directly.
+                        Jobs only: subscribe to call customers directly.
                       </span>
                     )}
                     {r.status === "pending" && (

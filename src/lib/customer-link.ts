@@ -1,6 +1,6 @@
 import type { Customer } from "./types";
 
-/** Last 9 digits of a phone number — tolerates +256 / 0 prefixes. */
+/** Last 9 digits of a phone number: tolerates +256 / 0 prefixes. */
 export function phoneTail(phone: string | undefined): string {
   return String(phone ?? "").replace(/\D/g, "").slice(-9);
 }
@@ -12,8 +12,8 @@ type Identifiable = {
 };
 
 /**
- * A record belongs to a customer when it carries their id, or — for guest
- * records created before the customer signed up — when BOTH the email and the
+ * A record belongs to a customer when it carries their id, or: for guest
+ * records created before the customer signed up: when BOTH the email and the
  * phone match. Neither channel is verified at registration, so a single
  * matching field (especially a loose phone tail) must not hand over records
  * that contain another person's details.

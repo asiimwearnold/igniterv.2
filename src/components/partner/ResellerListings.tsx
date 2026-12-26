@@ -7,6 +7,7 @@ import { formatUGX } from "@/lib/pricing";
 import { listingHref } from "@/lib/slug";
 import type { EquipmentCategory, SellRequest } from "@/lib/types";
 import { equipmentCategoryLabels, sellRequestStatusLabels } from "@/lib/types";
+import ExcelImport from "@/components/shell/ExcelImport";
 
 const CATEGORIES = Object.keys(equipmentCategoryLabels) as EquipmentCategory[];
 
@@ -112,7 +113,7 @@ export default function ResellerListings() {
     form.reset();
     setPhotos([]);
     setShowForm(false);
-    setMsg({ ok: true, text: "Listing submitted — our team reviews and publishes it to the store." });
+    setMsg({ ok: true, text: "Listing submitted: our team reviews and publishes it to the store." });
   }
 
   async function act(id: string, action: "unpublish" | "delete") {
@@ -178,17 +179,24 @@ export default function ResellerListings() {
       )}
 
       {!showForm && (
-        <button
-          type="button"
-          className="btn-primary"
-          style={{ marginBottom: "1rem" }}
-          onClick={() => {
-            setShowForm(true);
-            setMsg(null);
-          }}
-        >
-          + Add a part or accessory
-        </button>
+        <>
+          <ExcelImport
+            endpoint="/api/partner/listings/import"
+            templateUrl="/templates/reseller-inventory.xlsx"
+            onDone={load}
+          />
+          <button
+            type="button"
+            className="btn-primary"
+            style={{ marginBottom: "1rem" }}
+            onClick={() => {
+              setShowForm(true);
+              setMsg(null);
+            }}
+          >
+            + Add a part or accessory
+          </button>
+        </>
       )}
 
       {showForm && (
@@ -201,7 +209,7 @@ export default function ResellerListings() {
           <div className="sell-form-grid">
             <label className="sell-field">
               <span>Item name</span>
-              <input name="name" required minLength={2} placeholder="e.g. Toyota RAV4 LED headlight — left" />
+              <input name="name" required minLength={2} placeholder="e.g. Toyota RAV4 LED headlight: left" />
             </label>
             <label className="sell-field">
               <span>Category</span>

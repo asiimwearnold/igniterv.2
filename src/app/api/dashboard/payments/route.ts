@@ -21,8 +21,8 @@ export async function GET() {
 
 /**
  * Ops/Admin actions:
- *   mark_paid — record an offline/manual collection (idempotent)
- *   refund    — refund a paid payment; online providers are called first
+ *   mark_paid: record an offline/manual collection (idempotent)
+ *   refund   : refund a paid payment; online providers are called first
  */
 export async function PATCH(request: Request) {
   try {
@@ -37,7 +37,7 @@ export async function PATCH(request: Request) {
     }
 
     if (parsed.data.action === "mark_paid") {
-      // Already settled — return as-is so a double click is harmless.
+      // Already settled: return as-is so a double click is harmless.
       if (payment.status === "paid" || payment.status === "refunded") {
         return NextResponse.json(payment);
       }

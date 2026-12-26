@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 type FormFieldProps = {
-  /** id of the input/select/textarea inside — connects the label and errors. */
+  /** id of the input/select/textarea inside: connects the label and errors. */
   id: string;
   label: string;
   hint?: string;

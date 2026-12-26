@@ -6,9 +6,9 @@ import FadeIn from "@/components/FadeIn";
 import { getEquipment } from "@/lib/equipment-store";
 
 export const metadata: Metadata = {
-  title: "Car Parts & Accessories Store — Buy Parts for Your Car | Ignite RV",
+  title: "Car Parts & Accessories Store: Buy Parts for Your Car | Ignite RV",
   description:
-    "Shop car parts and accessories in Kampala — headlights, bumpers, grilles, tyres, wheel caps, engine parts, mirrors and more. Every part lists the car make, model, year and import date. Buy in store or request delivery.",
+    "Shop car parts and accessories in Kampala: headlights, bumpers, grilles, tyres, wheel caps, engine parts, mirrors and more. Every part lists the car make, model, year and import date. Buy in store or request delivery.",
 };
 
 /** Pre-rendered with live stock; refreshes in the background every minute. */
@@ -28,7 +28,7 @@ export default async function EquipmentPage() {
               </h1>
               <p className="inner-page__sub">
                 Exterior trim, car lights, bumpers, tyres, wheel caps, engine
-                parts and more — each one listed with the car make, model, model
+                parts and more: each one listed with the car make, model, model
                 year and import date it fits. Order in store or request delivery
                 from Nakawa.
               </p>
@@ -40,7 +40,7 @@ export default async function EquipmentPage() {
             <div>
               <strong>Sell parts or accessories?</strong>
               <span>
-                Apply as an equipment reseller — approved partners list stock
+                Apply as an equipment reseller: approved partners list stock
                 with our team at Nakawa.
               </span>
             </div>

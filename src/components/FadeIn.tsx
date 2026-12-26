@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 /**
- * CSS-only entrance reveal (server component — zero client JS).
+ * CSS-only entrance reveal (server component: zero client JS).
  * Content is present in the server HTML and animates as soon as it paints,
  * instead of staying hidden until React hydrates.
  */

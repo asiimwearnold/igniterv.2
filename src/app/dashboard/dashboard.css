@@ -938,7 +938,7 @@ tr.row--mine td {
 }
 
 /* ═══════════════════════════════════════════════════════
-   MARKETPLACE ADDITIONS — bookings, equipment, sell requests
+   MARKETPLACE ADDITIONS: bookings, equipment, sell requests
    ═══════════════════════════════════════════════════════ */
 
 .badge--pending {
@@ -1204,7 +1204,7 @@ tr.row--mine td {
 }
 
 /* ═══════════════════════════════════════════════════════
-   PHONE APP POLISH (≤768px) — keeps staff tools usable on
+   PHONE APP POLISH (≤768px): keeps staff tools usable on
    a phone: scrollable tables, 44px header controls, no
    dead space from the site's bottom tab bar.
    ═══════════════════════════════════════════════════════ */

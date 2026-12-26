@@ -65,7 +65,7 @@ const screenshots: NonNullable<MetadataRoute.Manifest["screenshots"]> = [
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Ignite RV — Buy, Rent & Sell Cars",
+    name: "Ignite RV: Buy, Rent & Sell Cars",
     short_name: "Ignite RV",
     description:
       "Kampala's car marketplace. Buy or rent cars, shop parts & accessories, book mechanics, sell your car, or rent it out with a host plan.",

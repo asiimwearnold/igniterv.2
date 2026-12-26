@@ -29,7 +29,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const listing = await getListingDetail(parseListingSlug(slug));
-  if (!listing) return { title: "Listing not found — Ignite RV" };
+  if (!listing) return { title: "Listing not found | Ignite RV" };
 
   const action = listing.forRent ? "Rent or buy" : "Buy";
   const canonicalSlug = listingSlug(listing.name, listing.id);
@@ -38,11 +38,11 @@ export async function generateMetadata({
     `${listing.name} available on the Ignite RV marketplace in Kampala.`;
 
   return {
-    title: `${listing.name} — ${action} | Ignite RV Marketplace`,
+    title: `${listing.name}: ${action} | Ignite RV Marketplace`,
     description,
     alternates: { canonical: `/listings/${canonicalSlug}` },
     openGraph: {
-      title: `${listing.name} — Ignite RV`,
+      title: `${listing.name} | Ignite RV`,
       description,
       images: [listing.imageUrl],
     },

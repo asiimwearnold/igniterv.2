@@ -6,7 +6,7 @@ import { getSessionCustomer } from "@/lib/customer-auth";
 import { toPublicCustomer } from "@/lib/customers-store";
 
 export const metadata: Metadata = {
-  title: "My Account — Ignite RV",
+  title: "My Account | Ignite RV",
   description:
     "Your orders, bookings, school enrolments, licence applications, sell requests and saved items at Ignite RV.",
 };

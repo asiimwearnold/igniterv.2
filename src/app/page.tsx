@@ -10,7 +10,7 @@ import ContactSection from "@/components/ContactSection";
 import { getCars } from "@/lib/cars-store";
 
 export const metadata = {
-  title: "Ignite RV — Buy, Rent & Sell Cars, Parts & Accessories in Kampala",
+  title: "Ignite RV: Buy, Rent & Sell Cars, Parts & Accessories in Kampala",
   description:
     "Kampala's car marketplace: buy or rent inspected cars, shop car parts and accessories, book rentals online, and sell your car free. Financing, driving school and licenses at Ignite RV on Nakawa Industrial Road.",
 };

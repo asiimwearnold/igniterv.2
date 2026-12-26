@@ -1,9 +1,9 @@
-# Trip telemetry — rental GPS & end-of-trip cost
+# Trip telemetry: rental GPS & end-of-trip cost
 
 Rental bookings now carry **live GPS/trip telemetry**: current position, speed,
 distance travelled, and an **end-of-trip cost** (excess distance + late return).
 Customers see it in their account's rental tab; ops see it in the dashboard
-Bookings panel. There is **no live tracker hardware wired yet** — the app ships
+Bookings panel. There is **no live tracker hardware wired yet**: the app ships
 a **simulated** provider out of the box, with a **Traccar** adapter behind the
 same interface for when real devices (or the Traccar Client phone app) are
 connected.
@@ -32,7 +32,7 @@ booking, so the customer and ops endpoints return the exact same shape.
 Persistence is `src/lib/telemetry-store.ts` (`data/trip-telemetry.json`, or the
 Postgres `documents` table when `DATABASE_URL` is set): a map of
 `bookingId → { provider, deviceId, startedAt, endedAt, odometer, summary }`.
-Samples are **not** persisted — they are resolved from the provider on read, so
+Samples are **not** persisted: they are resolved from the provider on read, so
 the store stays tiny.
 
 Endpoints:
@@ -64,7 +64,7 @@ trackers, following NMEA 0183 semantics) report **speed in knots** and
 | `ReportTrips.distance` (m) | `summary.distanceKm` | ÷ 1000, used by the cost calculator |
 | `ReportTrips.duration` (s) | `summary.durationS` | |
 
-Standards this leans on: **NMEA 0183** (`$GGA`/`$RMC`/`$VTG` — the field set
+Standards this leans on: **NMEA 0183** (`$GGA`/`$RMC`/`$VTG`: the field set
 every receiver speaks; IEC 61162-1 is the equivalent international standard),
 **GeoJSON RFC 7946** for any track export, and the **Traccar** OpenAPI spec
 (`GET /api/positions`, `GET /api/reports/trips`, `/api/socket` WebSocket).
@@ -75,7 +75,7 @@ every receiver speaks; IEC 61162-1 is the equivalent international standard),
 
 Traccar is a free, Apache-2.0, self-hostable GPS server that accepts ~180
 device protocols (Teltonika, GT06, H02, …) **and** the simple **OsmAnd** HTTP
-protocol used by the official **Traccar Client** app (Android + iOS) — so a
+protocol used by the official **Traccar Client** app (Android + iOS): so a
 renter's phone can be the tracker with no hardware.
 
 ### Self-host
@@ -84,9 +84,9 @@ renter's phone can be the tracker with no hardware.
 docker run -d --name traccar -p 8082:8082 -p 5055:5055 traccar/traccar:latest
 ```
 
-- **REST API** — `http://<host>:8082/api` (default port 8082). Auth: Basic,
+- **REST API**: `http://<host>:8082/api` (default port 8082). Auth: Basic,
   API key, or a session token (`POST /api/session/token`).
-- **Device ingest** — port `5055` (OsmAnd HTTP GET, e.g.
+- **Device ingest**: port `5055` (OsmAnd HTTP GET, e.g.
   `/?id=<device>&lat=..&lon=..&speed=..&timestamp=..`).
 
 ### Wire it up
@@ -99,7 +99,7 @@ docker run -d --name traccar -p 8082:8082 -p 5055:5055 traccar/traccar:latest
 
 **Booking → device mapping:** for the mock provider the `deviceId` is the
 booking id. For Traccar, map the booking to a Traccar device id when the trip
-is started — extend `telemetry-store.startTrip` to look it up from your own
+is started: extend `telemetry-store.startTrip` to look it up from your own
 registry. The adapter never leaks the provider id to the browser.
 
 ### Future: WebSocket
@@ -115,10 +115,10 @@ live push is needed.
 `src/lib/trip-pricing.ts` is pure and unit-testable. Total = **base rental
 (booked) + excess distance + late return**:
 
-- **Included** — `includedKmPerDay` (default `100`) × rental days.
-- **Excess** — `max(0, distanceKm − included) × excessKmRate`. Default rate
+- **Included**: `includedKmPerDay` (default `100`) × rental days.
+- **Excess**: `max(0, distanceKm − included) × excessKmRate`. Default rate
   `dailyRate / 100` per km.
-- **Late return** — whole hours after the scheduled end date (23:59), at
+- **Late return**: whole hours after the scheduled end date (23:59), at
   `lateHourRate` (default `dailyRate / 24` per hour).
 
 Listings can override `includedKmPerDay`, `excessKmRate` and `lateHourRate` on
@@ -132,7 +132,7 @@ is required for the calculator to work.
 A renter's live position is personal data. The read endpoint is scoped to the
 **renter of record** (`belongsToCustomer`) and to **ops**; provider credentials
 stay server-side; only the last 200 samples are returned per read; and the
-store keeps no sample history at all — only trip meta + a frozen summary. Show
+store keeps no sample history at all: only trip meta + a frozen summary. Show
 a location-sharing notice in the customer rental UI (Part 3).
 
 ---
@@ -140,7 +140,7 @@ a location-sharing notice in the customer rental UI (Part 3).
 ## 6. Verify
 
 - **Default (mock):** start a rental (`Simulate` on a confirmed/active booking
-  in Dashboard → Bookings), then open the account rentals tab — the trip card
+  in Dashboard → Bookings), then open the account rentals tab: the trip card
   shows speed, distance, elapsed and a cost preview labelled *simulated*.
 - **Traccar:** set `TRACCAR_URL` + `TRACCAR_TOKEN`, start a trip, and confirm
   `GET /api/account/bookings/[id]/trip` returns real positions (speed in km/h).

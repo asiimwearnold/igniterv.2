@@ -75,7 +75,7 @@ export default function OrdersPanel() {
       <div className="dashboard-page-title">
         <h2>Equipment Orders</h2>
         <p>
-          Order requests from customer accounts — confirm stock and fulfilment, and track
+          Order requests from customer accounts: confirm stock and fulfilment, and track
           payment status under Payments
         </p>
       </div>

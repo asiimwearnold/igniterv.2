@@ -103,10 +103,13 @@ const GET_ROUTES = {
 const WRITE_ROUTES = new Set([
   "/api/dashboard/agents/password",
   "/api/dashboard/calls",
+  "/api/dashboard/cars/import",
   "/api/dashboard/cars/upload",
   "/api/dashboard/enrollments/[id]",
   "/api/dashboard/bookings/[id]/trip",
+  "/api/dashboard/equipment/import",
   "/api/dashboard/equipment/upload",
+  "/api/dashboard/hosts/import",
   "/api/dashboard/notify-test",
   "/api/dashboard/providers/subscription",
   "/api/dashboard/submissions/assign",
@@ -244,6 +247,9 @@ try {
     // ── Representative write denials (guard runs before body validation) ──
     const writes = [
       ["POST", "/api/dashboard/cars", "inventory:edit"],
+      ["POST", "/api/dashboard/cars/import", "inventory:edit"],
+      ["POST", "/api/dashboard/equipment/import", "inventory:edit"],
+      ["POST", "/api/dashboard/hosts/import", "hosts:edit"],
       ["PATCH", "/api/dashboard/bookings", "bookings:edit"],
       ["PATCH", "/api/dashboard/enrollments/test-enroll-standard", "students:edit"],
       ["PATCH", "/api/dashboard/submissions", "leads:edit"],

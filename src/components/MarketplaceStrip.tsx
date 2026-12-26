@@ -27,28 +27,28 @@ const actions = [
   {
     icon: IconTool,
     title: "Car parts & accessories",
-    desc: "Lights, bumpers, tyres, wheel caps, engine parts and more — fitted by make, model and year.",
+    desc: "Lights, bumpers, tyres, wheel caps, engine parts and more: fitted by make, model and year.",
     href: "/equipment",
     cta: "Shop parts",
   },
   {
     icon: IconEngine,
     title: "Mechanics",
-    desc: "Verified garages and mobile mechanics — book a service slot online.",
+    desc: "Verified garages and mobile mechanics: book a service slot online.",
     href: "/mechanics",
     cta: "Find a mechanic",
   },
   {
     icon: IconCoin,
     title: "Rent out your car",
-    desc: "Earn from your car — pick a host plan, from free to fully managed.",
+    desc: "Earn from your car: pick a host plan, from free to fully managed.",
     href: "/hosts",
     cta: "See host plans",
   },
   {
     icon: IconTag,
     title: "Sell your car",
-    desc: "List your car or equipment free — we verify and publish it.",
+    desc: "List your car or equipment free: we verify and publish it.",
     href: "/sell",
     cta: "List for free",
   },
@@ -62,7 +62,7 @@ export default function MarketplaceStrip() {
           One Marketplace, <em>Every Way</em> to Drive
         </h2>
         <p>
-          Buy, rent, equip, service and sell — or earn from your own car. All under
+          Buy, rent, equip, service and sell: or earn from your own car. All under
           one roof, backed by our Nakawa team.
         </p>
       </div>

@@ -117,7 +117,7 @@ export default function CarModal({ car, onClose }: CarModalProps) {
               className="car-modal__main-img"
               tabIndex={0}
               onKeyDown={handleGalleryKey}
-              aria-label="Vehicle gallery — use arrow keys to navigate"
+              aria-label="Vehicle gallery: use arrow keys to navigate"
             >
               {showVideo && car.videoUrl ? (
                 <iframe
@@ -131,7 +131,7 @@ export default function CarModal({ car, onClose }: CarModalProps) {
                 <>
                   <Image
                     src={images[activeImg]}
-                    alt={`${car.name} — photo ${activeImg + 1}`}
+                    alt={`${car.name}: photo ${activeImg + 1}`}
                     fill
                     sizes="(max-width: 900px) 100vw, 55vw"
                     className="car-modal__img"
@@ -418,7 +418,7 @@ function TestDriveForm({ car }: { car: CarRecord }) {
           <option value="4pm-6pm">4pm – 6pm</option>
         </select>
       </div>
-      <textarea name="notes" placeholder="Any notes — e.g. specific route, accessibility needs (optional)" rows={2} />
+      <textarea name="notes" placeholder="Any notes: e.g. specific route, accessibility needs (optional)" rows={2} />
       <button type="submit" className="btn-primary" disabled={loading} style={{ width: "100%" }}>
         {loading ? "Booking…" : "Book Test Drive ↗"}
       </button>

@@ -244,7 +244,7 @@ function OverviewPanel({
             Thanks {provider.contactName}! We&apos;ve received{" "}
             <strong>{provider.businessName}</strong>&apos;s application as a{" "}
             <strong>{kindLabel}</strong>. Our partnerships team reviews new partners within
-            one business day — we&apos;ll call or email <strong>{provider.email}</strong>{" "}
+            one business day: we&apos;ll call or email <strong>{provider.email}</strong>{" "}
             once you&apos;re approved.
           </p>
           <p className="sell-note">
@@ -260,7 +260,7 @@ function OverviewPanel({
             <>
               <p>
                 You&apos;re approved to sell car equipment with Ignite RV. Add your parts
-                under <strong>Listings</strong> — our team checks and publishes them to the
+                under <strong>Listings</strong>: our team checks and publishes them to the
                 store. Orders and payouts appear automatically as customers buy.
               </p>
               <div className="car-modal__cta-row">
@@ -292,7 +292,7 @@ function OverviewPanel({
               <p>
                 <strong>{provider.businessName}</strong> is now live in the mechanics
                 directory. Customers can find you, see your services and send
-                booking requests — new requests appear in your{" "}
+                booking requests: new requests appear in your{" "}
                 <strong>Requests</strong> tab (and we email you), and any profile
                 edits you save here update your listing.
               </p>
@@ -358,7 +358,7 @@ function OverviewPanel({
           <p>
             {provider.reviewNote ??
               "Our team couldn't verify your details this time."}{" "}
-            Update your profile in the Profile tab and resubmit — we&apos;ll take another
+            Update your profile in the Profile tab and resubmit: we&apos;ll take another
             look within one business day.
           </p>
           <p className="sell-note">
@@ -436,9 +436,9 @@ function ProfilePanel({
       setServices(updated.services ?? services);
       setMsg(
         action === "resubmit"
-          ? "Profile saved and resubmitted — our team will review it again."
+          ? "Profile saved and resubmitted: our team will review it again."
           : updated.status === "approved" && updated.kind === "mechanic"
-            ? "Profile saved — your public directory listing is updated."
+            ? "Profile saved: your public directory listing is updated."
             : "Profile saved.",
       );
     } catch {
@@ -462,7 +462,7 @@ function ProfilePanel({
             : "Your partner profile"}
         </h2>
         <p>
-          Keep your details accurate — customers and our team rely on them
+          Keep your details accurate: customers and our team rely on them
           {provider.status === "approved" && provider.kind === "mechanic"
             ? ", and saving updates your public listing"
             : ""}
@@ -568,7 +568,7 @@ function ProfilePanel({
           )}
         </div>
         <p className="sell-note">
-          Signed in as {provider.email}. Partner type: {kindLabel} — call{" "}
+          Signed in as {provider.email}. Partner type: {kindLabel}: call{" "}
           {SITE.phoneDisplay} to change it.
         </p>
       </form>

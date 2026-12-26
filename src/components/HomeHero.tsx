@@ -23,7 +23,7 @@ export default function HomeHero() {
               Buy, Rent or <em>Sell</em><br />Your Next Ride
             </h1>
             <p className="home-hero__sub" style={{ marginTop: "1rem" }}>
-              Cars, parts and accessories in one place — buy outright, book a
+              Cars, parts and accessories in one place: buy outright, book a
               rental online, or list your own car free. Transparent pricing on
               Nakawa Industrial Road.
             </p>

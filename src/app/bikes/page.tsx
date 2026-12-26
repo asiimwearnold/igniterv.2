@@ -6,7 +6,7 @@ import { getCars } from "@/lib/cars-store";
 import { getEquipment } from "@/lib/equipment-store";
 
 export const metadata: Metadata = {
-  title: "Bikes & Motorcycles in Kampala — Buy or Rent | Ignite RV",
+  title: "Bikes & Motorcycles in Kampala: Buy or Rent | Ignite RV",
   description:
     "Buy or rent a motorcycle in Kampala with transparent pricing. Commuters and sport bikes, daily rental rates, and instant price estimates.",
 };
@@ -29,7 +29,7 @@ export default async function BikesPage() {
               <p className="inner-page__sub">
                 Buy or rent a motorcycle with transparent pricing. Commuters and
                 sport bikes, daily and weekly rental rates, and instant estimates
-                — pick up at our Nakawa showroom or arrange delivery.
+               : pick up at our Nakawa showroom or arrange delivery.
               </p>
             </FadeIn>
           </div>

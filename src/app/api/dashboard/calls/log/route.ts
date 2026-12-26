@@ -3,7 +3,7 @@ import { requirePermission } from "@/lib/auth";
 import { apiError } from "@/lib/api";
 import { getCallLog } from "@/lib/calls-store";
 
-/** GET — admin feed of staff-initiated calls (caller agent + customer + outcome). */
+/** GET: admin feed of staff-initiated calls (caller agent + customer + outcome). */
 export async function GET(request: Request) {
   try {
     await requirePermission("calls", "view");

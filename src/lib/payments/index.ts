@@ -6,7 +6,7 @@ export type { PaymentProvider, CheckoutRequest, CheckoutResult, WebhookEvent } f
 
 /**
  * Registered adapters. Mobile Money aggregators (mtn_momo / airtel_money) plug
- * in here once the provider is chosen — see docs §4.6 #3.
+ * in here once the provider is chosen: see docs §4.6 #3.
  */
 const PROVIDERS: Record<string, PaymentProvider> = {
   manual: manualProvider,
@@ -15,6 +15,11 @@ const PROVIDERS: Record<string, PaymentProvider> = {
 
 export function getProvider(id: string): PaymentProvider | null {
   return PROVIDERS[id.trim().toLowerCase()] ?? null;
+}
+
+/** True when the card gateway (Stripe) has its credentials configured. */
+export function isCardPaymentsEnabled(): boolean {
+  return getProvider("stripe")?.configured() ?? false;
 }
 
 /**
@@ -30,7 +35,7 @@ export function getActiveProvider(): { provider: PaymentProvider; fallback: bool
   console.warn(
     `[payments] ${provider.id} is selected but not configured (missing: ${provider
       .missingConfig()
-      .join(", ")}) — falling back to manual payments`,
+      .join(", ")}): falling back to manual payments`,
   );
   return { provider: manualProvider, fallback: true };
 }

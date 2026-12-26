@@ -5,9 +5,9 @@ import PageSidebarLayout from "@/components/PageSidebarLayout";
 import FadeIn from "@/components/FadeIn";
 
 export const metadata: Metadata = {
-  title: "Rent Out Your Car — Host Plans & Earnings | Ignite RV Kampala",
+  title: "Rent Out Your Car: Host Plans & Earnings | Ignite RV Kampala",
   description:
-    "Turn your car into income. Choose a host plan — free commission-only, flat monthly, fleet or fully managed — and rent your car out through the Ignite RV marketplace in Kampala.",
+    "Turn your car into income. Choose a host plan: free commission-only, flat monthly, fleet or fully managed: and rent your car out through the Ignite RV marketplace in Kampala.",
 };
 
 export default function HostsPage() {
@@ -23,7 +23,7 @@ export default function HostsPage() {
               </h1>
               <p className="inner-page__sub">
                 Put your car on the Ignite RV marketplace for rent. You set the rate and the
-                dates — we bring the renters, handle the paperwork and send your payout. Pick
+                dates: we bring the renters, handle the paperwork and send your payout. Pick
                 the plan that fits how hands-on you want to be.
               </p>
             </FadeIn>

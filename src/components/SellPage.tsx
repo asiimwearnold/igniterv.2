@@ -9,7 +9,7 @@ import SellFlowMobile from "./SellFlowMobile";
 import { useCustomer } from "@/hooks/useCustomer";
 import { useIsPhone } from "@/hooks/useIsPhone";
 
-type Kind = "car" | "equipment";
+type Kind = "car" | "equipment" | "swap";
 
 const CAR_CATEGORIES = [
   { value: "suv", label: "SUV" },
@@ -18,9 +18,15 @@ const CAR_CATEGORIES = [
   { value: "bike", label: "Bike / Motorcycle" },
 ];
 
+const PAYMENT_OPTIONS = [
+  { value: "cash", label: "Cash" },
+  { value: "hire_purchase", label: "Hire purchase" },
+  { value: "card", label: "Card (payment gateway)" },
+] as const;
+
 type SuccessState = { reference: string; name: string; kind: Kind };
 
-export default function SellPage() {
+export default function SellPage({ cardEnabled = false }: { cardEnabled?: boolean }) {
   const customer = useCustomer();
   // Phones get the step-by-step app flow; desktop keeps this page as-is.
   const isPhone = useIsPhone();
@@ -29,6 +35,7 @@ export default function SellPage() {
   const [equipCategory, setEquipCategory] =
     useState<EquipmentCategory>("exterior");
   const [openToRent, setOpenToRent] = useState(false);
+  const [paymentOptions, setPaymentOptions] = useState<string[]>(["cash"]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState<SuccessState | null>(null);
@@ -44,9 +51,15 @@ export default function SellPage() {
     const yearFromRaw = String(data.get("yearFrom") || "").trim();
     const yearToRaw = String(data.get("yearTo") || "").trim();
     const rentable = kind === "car" && openToRent;
+    const swapFor = String(data.get("swapFor") || "").trim();
+    const swapBudgetRaw = String(data.get("swapBudget") || "").trim();
 
     if (!Number.isFinite(priceValue) || priceValue <= 0) {
       setError("Enter a valid asking price in UGX.");
+      return;
+    }
+    if (kind === "swap" && swapFor.length < 3) {
+      setError("Tell us what you want to swap for.");
       return;
     }
     if (rentable && (!dailyRateRaw || Number(dailyRateRaw) <= 0)) {
@@ -64,9 +77,9 @@ export default function SellPage() {
     const payload = {
       kind,
       name: String(data.get("name") || "").trim(),
-      category: kind === "car" ? carCategory : equipCategory,
+      category: kind === "equipment" ? equipCategory : carCategory,
       condition: String(data.get("condition") || "used"),
-      year: kind === "car" && yearRaw ? Number(yearRaw) : undefined,
+      year: (kind === "car" || kind === "swap") && yearRaw ? Number(yearRaw) : undefined,
       // Parts are sold, never rented; fitment + import details apply to equipment.
       brand: kind === "equipment" ? optionalText("brand") : undefined,
       partNumber: kind === "equipment" ? optionalText("partNumber") : undefined,
@@ -83,6 +96,9 @@ export default function SellPage() {
       priceValue,
       openToRent: rentable,
       dailyRate: rentable && dailyRateRaw ? Number(dailyRateRaw) : undefined,
+      swapFor: kind === "swap" ? swapFor : undefined,
+      swapBudget: kind === "swap" && swapBudgetRaw ? Number(swapBudgetRaw) : undefined,
+      paymentOptions: kind === "equipment" ? undefined : paymentOptions,
       description: String(data.get("description") || "").trim() || undefined,
       imageUrl: String(data.get("imageUrl") || "").trim() || undefined,
       sellerName: String(data.get("sellerName") || "").trim(),
@@ -118,15 +134,27 @@ export default function SellPage() {
     }
   }
 
+  function togglePaymentOption(value: string) {
+    setPaymentOptions((prev) => {
+      if (prev.includes(value)) {
+        const next = prev.filter((p) => p !== value);
+        return next.length ? next : prev;
+      }
+      return [...prev, value];
+    });
+  }
+
   function reset() {
     setSuccess(null);
     setOpenToRent(false);
+    setPaymentOptions(["cash"]);
     setFormKey((k) => k + 1);
   }
 
   if (isPhone) {
     return (
       <SellFlowMobile
+        cardEnabled={cardEnabled}
         customer={
           customer
             ? { name: customer.name, phone: customer.phone, email: customer.email }
@@ -252,6 +280,13 @@ export default function SellPage() {
                 >
                   🧰 I&apos;m selling parts or accessories
                 </button>
+                <button
+                  type="button"
+                  className={`sell-kind-btn${kind === "swap" ? " active" : ""}`}
+                  onClick={() => setKind("swap")}
+                >
+                  🔁 I want to swap my car
+                </button>
               </div>
 
               <div className="sell-form-grid">
@@ -262,7 +297,7 @@ export default function SellPage() {
                     placeholder={
                       kind === "car"
                         ? "e.g. Toyota Land Cruiser Prado TX"
-                        : "e.g. LED Headlight Assembly — Toyota RAV4"
+                        : "e.g. LED Headlight Assembly: Toyota RAV4"
                     }
                     required
                     minLength={2}
@@ -308,7 +343,7 @@ export default function SellPage() {
                   </select>
                 </label>
 
-                {kind === "car" && (
+                {(kind === "car" || kind === "swap") && (
                   <label className="sell-field">
                     <span>Year</span>
                     <input
@@ -319,6 +354,29 @@ export default function SellPage() {
                       placeholder="e.g. 2018"
                     />
                   </label>
+                )}
+
+                {kind === "swap" && (
+                  <>
+                    <label className="sell-field sell-field--full">
+                      <span>What do you want to swap for?</span>
+                      <textarea
+                        name="swapFor"
+                        rows={2}
+                        required
+                        placeholder="e.g. Toyota Premio 2016 or newer, automatic, or a similar SUV"
+                      />
+                    </label>
+                    <label className="sell-field">
+                      <span>Cash you can add on top (UGX, optional)</span>
+                      <input
+                        type="number"
+                        name="swapBudget"
+                        min={0}
+                        placeholder="e.g. 8000000"
+                      />
+                    </label>
+                  </>
                 )}
 
                 {kind === "equipment" && (
@@ -394,12 +452,12 @@ export default function SellPage() {
                 )}
 
                 <label className="sell-field">
-                  <span>Asking price (UGX)</span>
+                  <span>{kind === "swap" ? "Your car's value (UGX)" : "Asking price (UGX)"}</span>
                   <input
                     type="number"
                     name="priceValue"
                     min={1}
-                    placeholder={kind === "car" ? "e.g. 35000000" : "e.g. 480000"}
+                    placeholder={kind === "equipment" ? "e.g. 480000" : "e.g. 35000000"}
                     required
                   />
                 </label>
@@ -430,12 +488,40 @@ export default function SellPage() {
                   </>
                 )}
 
+                {kind !== "equipment" && (
+                  <div className="sell-field sell-field--full">
+                    <span>Payment options</span>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
+                      {PAYMENT_OPTIONS.map((opt) => {
+                        const checked = paymentOptions.includes(opt.value);
+                        const disabled = opt.value === "card" && !cardEnabled;
+                        return (
+                          <label
+                            key={opt.value}
+                            className="sell-check-row"
+                            style={disabled ? { opacity: 0.5, cursor: "not-allowed" } : undefined}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              disabled={disabled}
+                              onChange={() => togglePaymentOption(opt.value)}
+                            />
+                            {opt.label}
+                            {disabled && <small> (coming soon)</small>}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
                 <label className="sell-field sell-field--full">
                   <span>Photo URL (optional)</span>
                   <input
                     type="text"
                     name="imageUrl"
-                    placeholder="https://… — or our team can add photos at inspection"
+                    placeholder="https://…: or our team can add photos at inspection"
                   />
                 </label>
 
@@ -488,7 +574,7 @@ export default function SellPage() {
               </div>
               <p className="sell-note">
                 Listing is free. Every car is inspected by our team against the
-                Ignite RV 8-point standard before it can be published — cars that
+                Ignite RV 8-point standard before it can be published: cars that
                 don&apos;t meet the standard (75+ score and all critical checks)
                 are not listed until issues are fixed. A listing fee or commission
                 (agreed upfront) may apply only when your item sells. Questions? Call{" "}

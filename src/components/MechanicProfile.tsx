@@ -189,7 +189,7 @@ export default function MechanicProfile({
             </button>
           ) : (
             <span className="mech-direct-note">
-              Direct calls are a Pro-garage feature — book instead.
+              Direct calls are a Pro-garage feature: book instead.
             </span>
           )}
         </div>
@@ -212,7 +212,7 @@ export default function MechanicProfile({
           ))}
         </div>
         <p className="sell-note">
-          Tap a service to start a request. No payment now — you pay the garage
+          Tap a service to start a request. No payment now: you pay the garage
           after the service. &ldquo;From&rdquo; prices are estimates; the mechanic
           confirms the final quote before starting.
         </p>
@@ -225,7 +225,7 @@ export default function MechanicProfile({
               <div className="mech-block__head">
                 <h2>Request a booking</h2>
                 <p>
-                  Pick a service, date and slot — {mechanic.name} confirms the
+                  Pick a service, date and slot: {mechanic.name} confirms the
                   price and time before any work starts.
                 </p>
               </div>
@@ -242,7 +242,7 @@ export default function MechanicProfile({
                 <h2>Not accepting bookings right now</h2>
                 <p>
                   {mechanic.name} at {mechanic.garage} isn&apos;t taking online
-                  bookings at the moment — call to check availability or pick
+                  bookings at the moment: call to check availability or pick
                   another verified mechanic.
                 </p>
               </div>
@@ -277,7 +277,7 @@ export default function MechanicProfile({
 
           {reviews.length === 0 ? (
             <p className="reviews-empty">
-              No written reviews yet — be the first to share your experience.
+              No written reviews yet: be the first to share your experience.
             </p>
           ) : (
             <ul className="reviews-list">

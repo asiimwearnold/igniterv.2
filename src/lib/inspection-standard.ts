@@ -7,7 +7,7 @@ import {
 /**
  * Ignite RV inspection standard.
  *
- * The score is never typed in by hand — it is derived from the 8-point
+ * The score is never typed in by hand: it is derived from the 8-point
  * checklist. To go live (listing approval, rental approval, post-repair
  * release) a car must reach MIN_SCORE and pass every critical check.
  */
@@ -91,7 +91,7 @@ export function evaluateInspection(
       failedItems: [...INSPECTION_CHECKLIST],
       failedCritical: [...CRITICAL_INSPECTION_ITEMS],
       reasons: ["No inspection recorded"],
-      summary: "No inspection on file — a passing inspection is required.",
+      summary: "No inspection on file: a passing inspection is required.",
     };
   }
 
@@ -141,8 +141,8 @@ export function evaluateInspection(
     failedCritical,
     reasons,
     summary: ok
-      ? `${score}/100 — ${inspectionGradeLabels[grade]}`
-      : `${score}/100 — ${reasons.join("; ")}`,
+      ? `${score}/100 (${inspectionGradeLabels[grade]})`
+      : `${score}/100 (${reasons.join("; ")})`,
   };
 }
 

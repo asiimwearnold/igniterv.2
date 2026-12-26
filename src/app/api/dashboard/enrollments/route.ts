@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requirePermission } from "@/lib/auth";
 import { getEnrollments } from "@/lib/enrollments-store";
 
-/** GET — every driving-school enrollment with its learning-path progress. */
+/** GET: every driving-school enrollment with its learning-path progress. */
 export async function GET() {
   try {
     await requirePermission("students", "view");

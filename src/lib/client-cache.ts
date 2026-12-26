@@ -31,7 +31,7 @@ export async function fetchJsonCached<T>(url: string, ttlMs = 30000): Promise<T>
   return request;
 }
 
-/** Never throws — returns the fallback on failure (e.g. 401 for guests). */
+/** Never throws: returns the fallback on failure (e.g. 401 for guests). */
 export async function fetchJsonCachedOptional<T>(
   url: string,
   fallback: T,

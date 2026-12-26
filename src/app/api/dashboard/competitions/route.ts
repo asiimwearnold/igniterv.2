@@ -5,7 +5,7 @@ import { standingsFor } from "@/lib/achievements";
 import { getEntries } from "@/lib/competitions-store";
 import { getEnrollments } from "@/lib/enrollments-store";
 
-/** GET — ops view of competitions and their leaderboards. */
+/** GET: ops view of competitions and their leaderboards. */
 export async function GET() {
   try {
     await requirePermission("students", "view");

@@ -5,7 +5,7 @@ import { requireProvider } from "@/lib/provider-auth";
 import { isDirectContactActive } from "@/lib/providers-store";
 import { serviceLocationLabels } from "@/lib/types";
 
-/** GET — this mechanic partner's booking requests (never other garages'). */
+/** GET: this mechanic partner's booking requests (never other garages'). */
 export async function GET() {
   try {
     const provider = await requireProvider();

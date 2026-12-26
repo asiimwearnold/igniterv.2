@@ -23,12 +23,12 @@ export default function Services() {
           Ecosystem
         </h2>
         <p className="services-intro">
-          From your first lesson to your next vehicle — sales, training, financing,
+          From your first lesson to your next vehicle: sales, training, financing,
           and fleet solutions under one roof in Kampala.
         </p>
       </div>
 
-      {/* Featured 4 — large cards */}
+      {/* Featured 4: large cards */}
       <div className="services-grid services-grid--featured">
         {featured.map((service) => (
           <article key={service.title} className="service-card service-card--featured">
@@ -51,7 +51,7 @@ export default function Services() {
         ))}
       </div>
 
-      {/* Remaining services — compact list */}
+      {/* Remaining services: compact list */}
       {(showAll || rest.length > 0) && (
         <div className={`services-more${showAll ? " services-more--open" : ""}`}>
           {showAll && (

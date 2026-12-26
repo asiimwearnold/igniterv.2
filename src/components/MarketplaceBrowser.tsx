@@ -5,8 +5,6 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   IconAdjustmentsHorizontal,
-  IconCalendar,
-  IconCar,
   IconCheck,
   IconChevronDown,
   IconGitCompare,
@@ -22,7 +20,8 @@ import type {
 import { equipmentCategoryLabels } from "@/lib/types";
 import { formatRate } from "@/lib/pricing";
 import { listingHref } from "@/lib/slug";
-import { equipmentFitment, formatImportDate } from "@/lib/equipment";
+import { equipmentFitment } from "@/lib/equipment";
+import { joinMeta, trimSpecs } from "@/lib/card-meta";
 import SidebarExplore from "./SidebarExplore";
 import {
   evaluateInspection,
@@ -77,9 +76,17 @@ type MarketplaceListing = {
   brand?: string;
   partNumber?: string;
   stock?: number;
+  createdAt?: string;
 };
 
-type SortKey = "featured" | "price-asc" | "price-desc" | "rate-asc" | "import-desc";
+type SortKey =
+  | "featured"
+  | "price-asc"
+  | "price-desc"
+  | "rate-asc"
+  | "import-desc"
+  | "rated-desc"
+  | "newest";
 
 const SORT_LABELS: Record<SortKey, string> = {
   featured: "Featured first",
@@ -87,6 +94,8 @@ const SORT_LABELS: Record<SortKey, string> = {
   "price-desc": "Price: high → low",
   "rate-asc": "Daily rate: low → high",
   "import-desc": "Newest imports",
+  "rated-desc": "Top rated",
+  newest: "Newest first",
 };
 
 const DEPARTMENTS: [MarketplaceView, string][] = [
@@ -134,7 +143,7 @@ const BUDGET_BANDS = [
   { key: "100m-plus", label: "UGX 100M +", min: 100_000_000, max: Infinity },
 ] as const;
 
-/** Equipment prices sit in a lower range — dedicated bands for /equipment. */
+/** Equipment prices sit in a lower range: dedicated bands for /equipment. */
 const EQUIPMENT_BUDGET_BANDS = [
   { key: "eq-under-100k", label: "Under UGX 100K", min: 0, max: 100_000 },
   { key: "eq-100k-300k", label: "UGX 100K – 300K", min: 100_000, max: 300_000 },
@@ -180,6 +189,7 @@ function toListing(car: CarRecord): MarketplaceListing {
     mileage: car.mileage,
     featured: car.featured,
     available: car.available !== false,
+    createdAt: car.createdAt,
     inspectionScore: inspectionEval?.score,
     inspectionGrade: inspectionEval?.grade,
     inspectionOk: inspectionEval?.ok,
@@ -215,6 +225,7 @@ function toEquipmentListing(item: EquipmentRecord): MarketplaceListing {
     brand: item.brand,
     partNumber: item.partNumber,
     stock: item.stock,
+    createdAt: item.createdAt,
   };
 }
 
@@ -377,6 +388,11 @@ export default function MarketplaceBrowser({
       const rent = params.get("rent");
       const bud = params.get("budget");
       const sortParam = params.get("sort");
+      const eqType = params.get("eqtype");
+      const eqMake = params.get("eqmake");
+      const eqModel = params.get("eqmodel");
+      const eqYear = params.get("eqyear");
+      const importAgeParam = params.get("importage");
       if (q) setSearch(q);
       if (!locked) {
         if (kind === "equipment") setView("equipment");
@@ -398,11 +414,20 @@ export default function MarketplaceBrowser({
         if (expanded.length) setBudgets([...new Set(expanded)]);
       }
       if (params.get("inspected") === "1") setInspectedOnly(true);
+      if (eqType) setEqTypes(eqType.split(",").filter(Boolean));
+      if (eqMake) setEqMakes(eqMake.split(",").filter(Boolean));
+      if (eqModel) setEqModels(eqModel.split(",").filter(Boolean));
+      if (eqYear) setEqYears(eqYear.split(",").filter(Boolean));
+      if (importAgeParam === "3m" || importAgeParam === "6m" || importAgeParam === "older") {
+        setImportAge(importAgeParam);
+      }
       if (
         sortParam === "price-asc" ||
         sortParam === "price-desc" ||
         sortParam === "rate-asc" ||
         sortParam === "import-desc" ||
+        sortParam === "rated-desc" ||
+        sortParam === "newest" ||
         sortParam === "featured"
       ) {
         setSort(sortParam);
@@ -415,7 +440,7 @@ export default function MarketplaceBrowser({
   useEffect(() => {
     if (!urlReady || typeof window === "undefined") return;
     const path = window.location.pathname;
-    if (!path.startsWith("/marketplace") && !path.startsWith("/rent") && !path.startsWith("/equipment")) {
+    if (!path.startsWith("/marketplace") && !path.startsWith("/rent") && !path.startsWith("/equipment") && !path.startsWith("/bikes")) {
       return;
     }
     const params = new URLSearchParams();
@@ -431,6 +456,11 @@ export default function MarketplaceBrowser({
     }
     if (budgets.length > 0 && view !== "rent") params.set("budget", budgets.join(","));
     if (inspectedOnly) params.set("inspected", "1");
+    if (eqTypes.length > 0) params.set("eqtype", eqTypes.join(","));
+    if (eqMakes.length > 0) params.set("eqmake", eqMakes.join(","));
+    if (eqModels.length > 0) params.set("eqmodel", eqModels.join(","));
+    if (eqYears.length > 0) params.set("eqyear", eqYears.join(","));
+    if (importAge !== "all") params.set("importage", importAge);
     if (sort !== "featured") params.set("sort", sort);
     const qs = params.toString();
     window.history.replaceState(null, "", qs ? `${path}?${qs}` : path);
@@ -444,6 +474,11 @@ export default function MarketplaceBrowser({
     rentFilter,
     budgets,
     inspectedOnly,
+    eqTypes,
+    eqMakes,
+    eqModels,
+    eqYears,
+    importAge,
     sort,
   ]);
 
@@ -631,7 +666,7 @@ export default function MarketplaceBrowser({
     [eqFacetSource],
   );
 
-  // Everything except the sidebar facets — facets show counts against this set.
+  // Everything except the sidebar facets: facets show counts against this set.
   const base = useMemo(() => {
     let result = [...scoped];
 
@@ -768,6 +803,14 @@ export default function MarketplaceBrowser({
       sorted.sort((a, b) => (a.dailyRate ?? Infinity) - (b.dailyRate ?? Infinity));
     } else if (sort === "import-desc") {
       sorted.sort((a, b) => (b.importDate ?? "").localeCompare(a.importDate ?? ""));
+    } else if (sort === "rated-desc") {
+      sorted.sort((a, b) => {
+        const ra = summaries[`listing:${a.id}`];
+        const rb = summaries[`listing:${b.id}`];
+        return (rb && rb.count > 0 ? rb.average : -1) - (ra && ra.count > 0 ? ra.average : -1);
+      });
+    } else if (sort === "newest") {
+      sorted.sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
     } else {
       sorted.sort(
         (a, b) =>
@@ -776,7 +819,7 @@ export default function MarketplaceBrowser({
       );
     }
     return sorted;
-  }, [base, categories, conditions, budgets, sort, view]);
+  }, [base, categories, conditions, budgets, sort, view, summaries]);
 
   const activeFilterCount =
     categories.length +
@@ -797,9 +840,13 @@ export default function MarketplaceBrowser({
     { key: "featured", label: SORT_LABELS.featured },
     { key: "price-asc", label: SORT_LABELS["price-asc"] },
     { key: "price-desc", label: SORT_LABELS["price-desc"] },
-    view === "equipment"
-      ? { key: "import-desc", label: SORT_LABELS["import-desc"] }
-      : { key: "rate-asc", label: SORT_LABELS["rate-asc"] },
+    ...(view === "equipment"
+      ? [{ key: "import-desc" as SortKey, label: SORT_LABELS["import-desc"] }]
+      : [
+          { key: "rate-asc" as SortKey, label: SORT_LABELS["rate-asc"] },
+          { key: "rated-desc" as SortKey, label: SORT_LABELS["rated-desc"] },
+          { key: "newest" as SortKey, label: SORT_LABELS.newest },
+        ]),
   ];
 
   // One removable chip per facet selection (search stays in the field). Drives
@@ -904,7 +951,7 @@ export default function MarketplaceBrowser({
 
   /**
    * Facet panel shared by the desktop sidebar (all groups open) and the phone
-   * filter sheet (sort radios on top; groups with selections open — or just
+   * filter sheet (sort radios on top; groups with selections open: or just
    * Category when nothing is chosen yet, so the sheet stays short).
    */
   function renderFacets(compact: boolean) {
@@ -1190,11 +1237,11 @@ export default function MarketplaceBrowser({
 
   const searchPlaceholder =
     view === "equipment"
-      ? "Search parts — headlight, bumper, tyre, wheel cap…"
+      ? "Search parts: headlight, bumper, tyre, wheel cap…"
       : view === "rent"
-        ? "Search rental cars — RAV4, Hilux, SUV…"
+        ? "Search rental cars: RAV4, Hilux, SUV…"
         : view === "buy"
-          ? "Search cars for sale — make, model, budget…"
+          ? "Search cars for sale: make, model, budget…"
           : "Search cars, equipment and rentals…";
 
   const resultsNoun =
@@ -1298,8 +1345,9 @@ export default function MarketplaceBrowser({
           </div>
         ))}
 
-      {/* Phones: one removable chip per active facet (search stays in the field) */}
-      {isPhone && activeChips.length > 0 && (
+      {/* Removable chips per active facet (search stays in the field); phones get
+          the horizontal scroll row, desktop wraps them above the layout. */}
+      {activeChips.length > 0 && (
         <div className="mp-afchips" aria-label="Active filters">
           {activeChips.map((chip) => (
             <button
@@ -1384,14 +1432,9 @@ export default function MarketplaceBrowser({
               value={sort}
               onChange={(e) => setSort(e.target.value as SortKey)}
             >
-              <option value="featured">Featured first</option>
-              <option value="price-asc">Price: low → high</option>
-              <option value="price-desc">Price: high → low</option>
-              {view === "equipment" ? (
-                <option value="import-desc">Newest imports</option>
-              ) : (
-                <option value="rate-asc">Daily rate: low → high</option>
-              )}
+              {sortOptions.map((opt) => (
+                <option key={opt.key} value={opt.key}>{opt.label}</option>
+              ))}
             </select>
             {hasFilters && (
               <button type="button" className="inv-clear-btn" onClick={clearFilters}>
@@ -1401,7 +1444,7 @@ export default function MarketplaceBrowser({
           </div>
           )}
 
-          {/* Phones: compact meta row — back to shelves, count, save search, sort chip */}
+          {/* Phones: compact meta row: back to shelves, count, save search, sort chip */}
           {isPhone && !loading && (
             <div className="mp-phonemeta">
               {!hasFilters && (gridView || sort !== "featured") ? (
@@ -1424,7 +1467,7 @@ export default function MarketplaceBrowser({
                     </>
                   ) : (
                     <>
-                      Showing <strong>{filtered.length}</strong> {resultsNoun}
+                      Showing <strong>{filtered.length}</strong> of <strong>{scoped.length}</strong> {resultsNoun}
                       {filtered.length === 1 ? "" : "s"}
                     </>
                   )}
@@ -1463,7 +1506,7 @@ export default function MarketplaceBrowser({
       {!isPhone && !loading && (
         <div className="mp-results-line">
           <span>
-            Showing <strong>{filtered.length}</strong> {resultsNoun}
+            Showing <strong>{filtered.length}</strong> of <strong>{scoped.length}</strong> {resultsNoun}
             {filtered.length !== 1 ? "s" : ""}
           </span>
           <div className="mp-results-actions">
@@ -1550,11 +1593,32 @@ export default function MarketplaceBrowser({
       ) : filtered.length === 0 ? (
         <div className="mp-empty">
           <p>
-            No {resultsNoun}s match your filters right now.
+            No {resultsNoun}s match{" "}
+            {hasFilters ? "your filters" : search.trim() ? `“${search.trim()}”` : "right now"}.
           </p>
-          <button type="button" className="btn-outline" onClick={clearFilters}>
-            Clear filters
-          </button>
+          {hasFilters && (
+            <button type="button" className="btn-outline" onClick={clearFilters}>
+              Clear filters
+            </button>
+          )}
+          <div className="mp-empty__suggest">
+            <span>Browse:</span>
+            {categoryOptions.slice(0, 4).map((opt) =>
+              opt.count === 0 ? null : (
+                <button
+                  key={opt.key}
+                  type="button"
+                  className="mp-empty__chip"
+                  onClick={() => {
+                    clearFilters();
+                    setCategories([opt.key]);
+                  }}
+                >
+                  {opt.label} ({opt.count})
+                </button>
+              ),
+            )}
+          </div>
         </div>
       ) : (
         <div className="mp-grid">
@@ -1630,6 +1694,20 @@ function ListingCard({
           ? "View & book"
           : "View details";
 
+  const conditionLabel = listing.condition === "new" ? "Brand New" : "Pre-owned";
+  const ratingLabel =
+    rating && rating.count > 0 ? `★ ${rating.average.toFixed(1)} (${rating.count})` : undefined;
+  const meta =
+    listing.kind === "equipment"
+      ? joinMeta(
+          listing.subtitle,
+          conditionLabel,
+          listing.brand,
+          listing.fitmentLabel ? `Fits ${listing.fitmentLabel}` : undefined,
+        )
+      : joinMeta(listing.subtitle, conditionLabel, listing.mileage, ratingLabel);
+  const specs = trimSpecs(listing.specs, meta, 3);
+
   return (
     <article className="mp-card">
       <div className="mp-card__img">
@@ -1642,38 +1720,13 @@ function ListingCard({
             className="car-img__photo"
           />
         </Link>
-        <div className="mp-card__badges">
-          <span className="mp-badge">
-            {listing.kind === "car"
-              ? `Car · ${listing.categoryLabel}`
-              : listing.categoryLabel}
-          </span>
-          {listing.kind === "equipment" ? (
-            listing.available ? (
-              <span className="mp-badge mp-badge--sale">In Stock</span>
-            ) : (
-              <span className="mp-badge mp-badge--sold">Out of Stock</span>
-            )
-          ) : (
-            <>
-              {listing.forSale && <span className="mp-badge mp-badge--sale">For Sale</span>}
-              {listing.forRent && <span className="mp-badge mp-badge--rent">For Rent</span>}
-            </>
-          )}
-          {typeof listing.inspectionScore === "number" && (
-            <span className="mp-badge mp-badge--inspected">
-              {listing.inspectionOk === false
-                ? "Conditional"
-                : listing.inspectionGrade === "certified"
-                  ? "Certified"
-                  : "Inspected"}{" "}
-              {listing.inspectionScore}
+        {!listing.available && (
+          <div className="mp-card__badges">
+            <span className="mp-badge mp-badge--sold">
+              {listing.kind === "equipment" ? "Out of Stock" : "Sold"}
             </span>
-          )}
-          {listing.kind === "car" && !listing.available && (
-            <span className="mp-badge mp-badge--sold">Sold</span>
-          )}
-        </div>
+          </div>
+        )}
         <div className="mp-card__tools">
           <button
             type="button"
@@ -1713,35 +1766,8 @@ function ListingCard({
 
       <Link href={href} className="mp-card__link" aria-label={`View ${listing.name}`}>
         <div className="mp-card__body">
-          <div className="mp-card__kind">
-            {listing.condition === "new" ? "Brand New" : "Pre-owned"}
-            {listing.kind === "equipment" && listing.brand
-              ? ` · ${listing.brand}`
-              : ""}
-            {listing.mileage ? ` · ${listing.mileage}` : ""}
-            {rating && rating.count > 0 ? (
-              <span className="mp-card__rating">
-                {" "}· ★ {rating.average.toFixed(1)} ({rating.count})
-              </span>
-            ) : null}
-          </div>
           <h3 className="mp-card__name">{listing.name}</h3>
-          <p className="mp-card__sub">{listing.subtitle}</p>
-
-          {listing.kind === "equipment" && listing.fitmentLabel && (
-            <div className="mp-card__fit">
-              <span>
-                <IconCar size={14} stroke={1.9} aria-hidden /> Fits{" "}
-                {listing.fitmentLabel}
-              </span>
-              {listing.importDate && (
-                <span>
-                  <IconCalendar size={14} stroke={1.9} aria-hidden /> Imported{" "}
-                  {formatImportDate(listing.importDate)}
-                </span>
-              )}
-            </div>
-          )}
+          <p className="mp-card__meta">{meta}</p>
 
           <div className="mp-card__prices">
             {listing.forSale && <span className="mp-card__price">{listing.price}</span>}
@@ -1752,11 +1778,13 @@ function ListingCard({
             ) : null}
           </div>
 
-          <div className="mp-card__specs">
-            {listing.specs.slice(0, 4).map((spec) => (
-              <span key={spec}>{spec}</span>
-            ))}
-          </div>
+          {specs.length > 0 && (
+            <div className="mp-card__specs">
+              {specs.map((spec) => (
+                <span key={spec}>{spec}</span>
+              ))}
+            </div>
+          )}
 
           <div className="mp-card__footer">
             <span className="mp-card__seller">

@@ -4,7 +4,7 @@ import CartView from "@/components/CartView";
 import PageSidebarLayout from "@/components/PageSidebarLayout";
 
 export const metadata: Metadata = {
-  title: "Cart — Ignite RV",
+  title: "Cart | Ignite RV",
   description: "Your car equipment cart at Ignite RV.",
 };
 

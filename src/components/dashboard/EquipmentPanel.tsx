@@ -6,6 +6,7 @@ import type { EquipmentRecord } from "@/lib/types";
 import { equipmentCategoryLabels } from "@/lib/types";
 import { formatUGX } from "@/lib/pricing";
 import { equipmentFitment, formatImportDate } from "@/lib/equipment";
+import ExcelImport from "@/components/shell/ExcelImport";
 
 type EditingEquipment = Partial<EquipmentRecord> & { id: string };
 
@@ -104,7 +105,7 @@ export default function EquipmentPanel() {
       return;
     }
     if (specs.length === 0) {
-      setMsg("Add at least one spec (comma separated) — e.g. 265/65 R17, Set of 4.");
+      setMsg("Add at least one spec (comma separated): e.g. 265/65 R17, Set of 4.");
       setMsgType("err");
       return;
     }
@@ -192,13 +193,19 @@ export default function EquipmentPanel() {
         <div className="dashboard-page-title">
           <h2>Car Equipment</h2>
           <p>
-            Manage parts &amp; accessories — category, vehicle fitment, import
+            Manage parts &amp; accessories: category, vehicle fitment, import
             batch, price and stock
           </p>
         </div>
         <button type="button" className="btn-primary" onClick={addNew}>
           + Add equipment
         </button>
+        <ExcelImport
+          endpoint="/api/dashboard/equipment/import"
+          templateUrl="/templates/equipment-store.xlsx"
+          label="Import parts (Excel)"
+          onDone={load}
+        />
       </div>
 
       {msg && (
@@ -229,7 +236,7 @@ export default function EquipmentPanel() {
                 <input
                   name="name"
                   defaultValue={editing.name ?? ""}
-                  placeholder="e.g. LED Headlight Assembly — Left"
+                  placeholder="e.g. LED Headlight Assembly: Left"
                   required
                 />
               </label>
@@ -420,8 +427,8 @@ export default function EquipmentPanel() {
                   name="available"
                   defaultValue={editing.available === false ? "false" : "true"}
                 >
-                  <option value="true">Yes — available</option>
-                  <option value="false">No — hidden / out of stock</option>
+                  <option value="true">Yes, available</option>
+                  <option value="false">No, hidden / out of stock</option>
                 </select>
               </label>
               <label className="cars-edit-field">

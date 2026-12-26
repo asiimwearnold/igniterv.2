@@ -457,7 +457,7 @@ html {
   }
 }
 
-/* Fade in — pure CSS keyframes so content never waits for JavaScript.
+/* Fade in: pure CSS keyframes so content never waits for JavaScript.
    `both` fill keeps the final state if animations are disabled. */
 @keyframes ignite-fade-up {
   from {
@@ -554,7 +554,7 @@ html {
 }
 
 /* ─────────────────────────────────────────────
-   HERO — revised CTA hierarchy
+   HERO: revised CTA hierarchy
 ───────────────────────────────────────────── */
 .hero-btns {
   display: flex;
@@ -635,7 +635,7 @@ html {
 }
 
 /* ─────────────────────────────────────────────
-   TRUST BAR — expanded
+   TRUST BAR: expanded
 ───────────────────────────────────────────── */
 .trust-bar {
   gap: 1.5rem 2.5rem;
@@ -643,7 +643,7 @@ html {
 }
 
 /* ─────────────────────────────────────────────
-   SERVICES — featured + compact
+   SERVICES: featured + compact
 ───────────────────────────────────────────── */
 .services-grid--featured {
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -737,7 +737,7 @@ html {
 }
 
 /* ─────────────────────────────────────────────
-   CARS SECTION — improved
+   CARS SECTION: improved
 ───────────────────────────────────────────── */
 .cars-section__header {
   display: flex;
@@ -760,13 +760,6 @@ html {
   backdrop-filter: blur(6px);
   border: 1px solid rgba(232, 68, 10, 0.4);
   color: var(--fire);
-}
-
-.car-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin-top: 1rem;
 }
 
 .car-action-primary {
@@ -794,7 +787,7 @@ html {
 }
 
 /* ─────────────────────────────────────────────
-   SCHOOL SECTION — form card
+   SCHOOL SECTION: form card
 ───────────────────────────────────────────── */
 .school-form-col {
   display: flex;
@@ -850,7 +843,7 @@ html {
 }
 
 /* ─────────────────────────────────────────────
-   PROCESS SECTION — intro text
+   PROCESS SECTION: intro text
 ───────────────────────────────────────────── */
 .process-intro {
   font-size: 0.95rem;
@@ -861,7 +854,7 @@ html {
 }
 
 /* ─────────────────────────────────────────────
-   TESTIMONIALS — stars + avatar
+   TESTIMONIALS: stars + avatar
 ───────────────────────────────────────────── */
 .testimonials-sub {
   font-size: 0.9rem;
@@ -991,7 +984,7 @@ html {
 }
 
 /* ─────────────────────────────────────────────
-   CONTACT SECTION — form heading on mobile
+   CONTACT SECTION: form heading on mobile
 ───────────────────────────────────────────── */
 .contact-form-heading {
   font-family: var(--font-bebas), "Bebas Neue", sans-serif;
@@ -1007,92 +1000,12 @@ html {
   }
 }
 
-/* ═══════════════════════════════════════════════
-   CAR CARD — clickable state + media hints
-═══════════════════════════════════════════════ */
-.car-card--clickable {
-  cursor: pointer;
-  position: relative;
-}
-
-.car-card--clickable:focus-visible {
-  outline: 2px solid var(--fire);
-  outline-offset: 2px;
-}
-
-.car-card__hover-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(232, 68, 10, 0.0);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.22s ease;
-  border-radius: 10px 10px 0 0;
-  pointer-events: none;
-}
-
-.car-card__hover-overlay span {
-  color: #fff;
-  font-weight: 700;
-  font-size: 0.9rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 0.22s ease, transform 0.22s ease;
-  background: rgba(14, 14, 14, 0.75);
-  backdrop-filter: blur(6px);
-  padding: 0.5rem 1.25rem;
-  border-radius: 4px;
-  border: 1px solid rgba(255,255,255,0.15);
-}
-
-.car-card--clickable:hover .car-card__hover-overlay {
-  background: rgba(232, 68, 10, 0.08);
-}
-
-.car-card--clickable:hover .car-card__hover-overlay span {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.car-card__media-hints {
-  position: absolute;
-  bottom: 10px;
-  left: 10px;
-  display: flex;
-  gap: 6px;
-  z-index: 2;
-}
-
-.car-card__media-hint {
-  background: rgba(14, 14, 14, 0.82);
-  backdrop-filter: blur(6px);
-  color: #ccc;
-  font-size: 0.68rem;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 3px;
-  letter-spacing: 0.04em;
-}
-
-.car-card__media-hint--video {
-  color: var(--fire);
-}
-
 .car-badge--sold-overlay {
   top: 12px;
   left: 12px;
   right: auto;
   background: #333;
   color: #aaa;
-}
-
-.car-mileage {
-  font-size: 0.78rem;
-  color: var(--mid);
-  margin-bottom: 0.35rem;
 }
 
 /* ═══════════════════════════════════════════════

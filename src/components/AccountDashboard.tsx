@@ -502,7 +502,7 @@ export default function AccountDashboard({
           : prev,
       );
     } catch {
-      /* network — leave the payment as it was */
+      /* network: leave the payment as it was */
     } finally {
       setPayBusy(null);
     }
@@ -533,7 +533,7 @@ export default function AccountDashboard({
     }
   }
 
-  /** One panel per account section — shared by the desktop tabs and the phone sections. */
+  /** One panel per account section: shared by the desktop tabs and the phone sections. */
   function renderPanel(tab: TabKey) {
     if (!data) return null;
     return (
@@ -814,7 +814,12 @@ export default function AccountDashboard({
                 <article key={r.id} className="garage-card">
                   <div className="garage-card__main">
                     <span className="garage-card__kind">
-                      {r.kind === "car" ? "Car" : "Part / accessory"} · {dateLabel(r.createdAt)}
+                      {r.kind === "car"
+                        ? "Car"
+                        : r.kind === "swap"
+                          ? "Car swap"
+                          : "Part / accessory"}{" "}
+                      · {dateLabel(r.createdAt)}
                     </span>
                     <h3>{r.name}</h3>
                     <p>
@@ -1035,7 +1040,7 @@ export default function AccountDashboard({
                     <span className="garage-card__kind">Review</span>
                     <h3>
                       {"★".repeat(review.rating)}
-                      {review.title ? ` — ${review.title}` : ""}
+                      {review.title ? `: ${review.title}` : ""}
                     </h3>
                     <p>{review.body}</p>
                   </div>
@@ -1069,7 +1074,7 @@ export default function AccountDashboard({
             Hi, <em>{info.name.split(" ")[0]}</em>
           </h1>
           <p className="inner-page__sub">
-            Your orders, bookings, school, licence, listings and saved items — all in one place.
+            Your orders, bookings, school, licence, listings and saved items: all in one place.
           </p>
           {isPhone ? (
             <div className="acct-id">

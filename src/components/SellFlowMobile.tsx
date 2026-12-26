@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   IconArrowRight,
+  IconArrowsExchange,
   IconBrandWhatsapp,
   IconCamera,
   IconCar,
@@ -12,14 +13,19 @@ import {
   IconTool,
   IconX,
 } from "@tabler/icons-react";
-import { equipmentCategoryLabels, type EquipmentCategory } from "@/lib/types";
+import {
+  equipmentCategoryLabels,
+  sellPaymentOptionLabels,
+  type EquipmentCategory,
+  type SellPaymentOption,
+} from "@/lib/types";
 import { SITE, whatsappMessage } from "@/lib/site";
 import { resizeImageFile, uploadSellPhoto } from "@/lib/image-resize";
 import { setScreenOverride } from "@/components/shell/screen-store";
 import { toast } from "@/components/shell/Toast";
 import FormField from "@/components/shell/FormField";
 
-type Kind = "car" | "equipment";
+type Kind = "car" | "equipment" | "swap";
 type CustomerInfo = {
   name?: string | null;
   phone?: string | null;
@@ -32,6 +38,11 @@ const CAR_CATEGORIES = [
   { value: "truck", label: "Truck / Pickup" },
   { value: "bike", label: "Bike / Motorcycle" },
 ];
+
+const PAYMENT_OPTIONS = Object.entries(sellPaymentOptionLabels) as [
+  SellPaymentOption,
+  string,
+][];
 
 const STEPS = ["What", "Details", "Price", "Photos", "About", "Contact", "Review"] as const;
 const DRAFT_KEY = "igniterv:sell-draft-v1";
@@ -58,6 +69,9 @@ type Draft = {
   priceValue: string;
   openToRent: boolean;
   dailyRate: string;
+  swapFor: string;
+  swapBudget: string;
+  paymentOptions: string[];
   description: string;
   imageUrls: string[];
   sellerName: string;
@@ -87,6 +101,9 @@ function emptyDraft(customer: CustomerInfo): Draft {
     priceValue: "",
     openToRent: false,
     dailyRate: "",
+    swapFor: "",
+    swapBudget: "",
+    paymentOptions: ["cash"],
     description: "",
     imageUrls: [],
     sellerName: customer?.name ?? "",
@@ -140,6 +157,9 @@ function validateStep(draft: Draft, step: number): string | null {
     if (!Number.isFinite(price) || price <= 0) {
       return "Enter a valid asking price in UGX.";
     }
+    if (draft.kind === "swap" && draft.swapFor.trim().length < 3) {
+      return "Tell us what you want to swap for.";
+    }
     if (draft.kind === "car" && draft.openToRent) {
       const rate = Number(draft.dailyRate);
       if (!Number.isFinite(rate) || rate <= 0) {
@@ -165,7 +185,13 @@ type SuccessState = { reference: string; name: string };
  * root; steps 2+ take over the AppBar (back chevron + step title) and hide the
  * tab bar. The draft survives reloads; the phone Back button walks one step.
  */
-export default function SellFlowMobile({ customer }: { customer: CustomerInfo }) {
+export default function SellFlowMobile({
+  customer,
+  cardEnabled = false,
+}: {
+  customer: CustomerInfo;
+  cardEnabled?: boolean;
+}) {
   const [draft, setDraft] = useState<Draft>(() => emptyDraft(customer));
   const [hydrated, setHydrated] = useState(false);
   const [error, setError] = useState("");
@@ -247,6 +273,16 @@ export default function SellFlowMobile({ customer }: { customer: CustomerInfo })
     setDraft((prev) => ({ ...prev, ...next }));
   }
 
+  function togglePaymentOption(value: string) {
+    setDraft((prev) => {
+      if (prev.paymentOptions.includes(value)) {
+        const next = prev.paymentOptions.filter((p) => p !== value);
+        return { ...prev, paymentOptions: next.length ? next : prev.paymentOptions };
+      }
+      return { ...prev, paymentOptions: [...prev.paymentOptions, value] };
+    });
+  }
+
   function goNext() {
     const message = validateStep(draft, step);
     if (message) {
@@ -309,9 +345,9 @@ export default function SellFlowMobile({ customer }: { customer: CustomerInfo })
     const payload = {
       kind: draft.kind,
       name: draft.name.trim(),
-      category: draft.kind === "car" ? draft.carCategory : draft.equipCategory,
+      category: draft.kind === "equipment" ? draft.equipCategory : draft.carCategory,
       condition: draft.condition,
-      year: draft.kind === "car" && draft.year.trim() ? Number(draft.year) : undefined,
+      year: draft.kind !== "equipment" && draft.year.trim() ? Number(draft.year) : undefined,
       brand: draft.kind === "equipment" ? draft.brand.trim() || undefined : undefined,
       partNumber: draft.kind === "equipment" ? draft.partNumber.trim() || undefined : undefined,
       vehicleType: draft.kind === "equipment" ? draft.vehicleType.trim() || undefined : undefined,
@@ -327,6 +363,12 @@ export default function SellFlowMobile({ customer }: { customer: CustomerInfo })
       priceValue: Number(draft.priceValue),
       openToRent: rentable,
       dailyRate: rentable && draft.dailyRate.trim() ? Number(draft.dailyRate) : undefined,
+      swapFor: draft.kind === "swap" ? draft.swapFor.trim() : undefined,
+      swapBudget:
+        draft.kind === "swap" && draft.swapBudget.trim()
+          ? Number(draft.swapBudget)
+          : undefined,
+      paymentOptions: draft.kind === "equipment" ? undefined : draft.paymentOptions,
       description: draft.description.trim() || undefined,
       imageUrls: draft.imageUrls.length ? draft.imageUrls : undefined,
       sellerName: draft.sellerName.trim(),
@@ -428,7 +470,7 @@ export default function SellFlowMobile({ customer }: { customer: CustomerInfo })
 
       {step === 0 && (
         <div className="sell-flow__fields">
-          <h1 className="sell-flow__title">What are you selling?</h1>
+          <h1 className="sell-flow__title">What would you like to do?</h1>
           <div className="sell-flow__choices" role="group" aria-label="What are you selling?">
             <button
               type="button"
@@ -438,7 +480,7 @@ export default function SellFlowMobile({ customer }: { customer: CustomerInfo })
             >
               <IconCar size={26} stroke={1.7} aria-hidden />
               <strong>Sell a car</strong>
-              <span>Cars, SUVs and pickups — for sale or rent</span>
+              <span>Cars, SUVs and pickups: for sale or rent</span>
             </button>
             <button
               type="button"
@@ -449,6 +491,16 @@ export default function SellFlowMobile({ customer }: { customer: CustomerInfo })
               <IconTool size={26} stroke={1.7} aria-hidden />
               <strong>Sell parts or accessories</strong>
               <span>Parts, lighting, tyres, tools and more</span>
+            </button>
+            <button
+              type="button"
+              className={`sell-choice${draft.kind === "swap" ? " is-active" : ""}`}
+              aria-pressed={draft.kind === "swap"}
+              onClick={() => patch({ kind: "swap" })}
+            >
+              <IconArrowsExchange size={26} stroke={1.7} aria-hidden />
+              <strong>Swap my car</strong>
+              <span>Trade your car for another one from our lot</span>
             </button>
           </div>
         </div>
@@ -463,9 +515,9 @@ export default function SellFlowMobile({ customer }: { customer: CustomerInfo })
               value={draft.name}
               onChange={(e) => patch({ name: e.target.value })}
               placeholder={
-                draft.kind === "car"
-                  ? "e.g. Toyota Land Cruiser Prado TX"
-                  : "e.g. LED Headlight Assembly — Toyota RAV4"
+                draft.kind === "equipment"
+                  ? "e.g. LED Headlight Assembly: Toyota RAV4"
+                  : "e.g. Toyota Land Cruiser Prado TX"
               }
               autoComplete="off"
             />
@@ -512,7 +564,7 @@ export default function SellFlowMobile({ customer }: { customer: CustomerInfo })
             </select>
           </FormField>
 
-          {draft.kind === "car" ? (
+          {draft.kind !== "equipment" ? (
             <FormField id="sell-year" label="Year" optional>
               <input
                 id="sell-year"
@@ -597,7 +649,10 @@ export default function SellFlowMobile({ customer }: { customer: CustomerInfo })
       {step === 2 && (
         <div className="sell-flow__fields">
           <h1 className="sell-flow__title">Price</h1>
-          <FormField id="sell-price" label="Asking price (UGX)">
+          <FormField
+            id="sell-price"
+            label={draft.kind === "swap" ? "Your car's value (UGX)" : "Asking price (UGX)"}
+          >
             <input
               id="sell-price"
               type="number"
@@ -605,9 +660,33 @@ export default function SellFlowMobile({ customer }: { customer: CustomerInfo })
               min={1}
               value={draft.priceValue}
               onChange={(e) => patch({ priceValue: e.target.value })}
-              placeholder={draft.kind === "car" ? "e.g. 35000000" : "e.g. 480000"}
+              placeholder={draft.kind === "equipment" ? "e.g. 480000" : "e.g. 35000000"}
             />
           </FormField>
+          {draft.kind === "swap" && (
+            <>
+              <FormField id="sell-swap-for" label="What do you want to swap for?">
+                <textarea
+                  id="sell-swap-for"
+                  rows={2}
+                  value={draft.swapFor}
+                  onChange={(e) => patch({ swapFor: e.target.value })}
+                  placeholder="e.g. Toyota Premio 2016 or newer, automatic"
+                />
+              </FormField>
+              <FormField id="sell-swap-budget" label="Cash you can add on top (UGX)" optional>
+                <input
+                  id="sell-swap-budget"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  value={draft.swapBudget}
+                  onChange={(e) => patch({ swapBudget: e.target.value })}
+                  placeholder="e.g. 8000000"
+                />
+              </FormField>
+            </>
+          )}
           {draft.kind === "car" && (
             <>
               <label className="sell-flow__check">
@@ -632,6 +711,33 @@ export default function SellFlowMobile({ customer }: { customer: CustomerInfo })
                 </FormField>
               )}
             </>
+          )}
+          {draft.kind !== "equipment" && (
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
+              <span className="sell-flow__hint">How do you want to be paid?</span>
+              {PAYMENT_OPTIONS.map(([value, label]) => {
+                const checked = draft.paymentOptions.includes(value);
+                const disabled = value === "card" && !cardEnabled;
+                return (
+                  <label
+                    key={value}
+                    className="sell-flow__check"
+                    style={disabled ? { opacity: 0.5 } : undefined}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      disabled={disabled}
+                      onChange={() => togglePaymentOption(value)}
+                    />
+                    <span>
+                      {label}
+                      {disabled ? " (coming soon)" : ""}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
           )}
         </div>
       )}
@@ -759,7 +865,13 @@ export default function SellFlowMobile({ customer }: { customer: CustomerInfo })
             </div>
             <div className="sell-review__row">
               <span>Type</span>
-              <strong>{draft.kind === "car" ? "Car" : "Parts & accessories"}</strong>
+              <strong>
+                {draft.kind === "car"
+                  ? "Car"
+                  : draft.kind === "swap"
+                    ? "Car swap"
+                    : "Parts & accessories"}
+              </strong>
             </div>
             <div className="sell-review__row">
               <span>Asking price</span>
@@ -769,6 +881,30 @@ export default function SellFlowMobile({ customer }: { customer: CustomerInfo })
                   : "—"}
               </strong>
             </div>
+            {draft.kind === "swap" && (
+              <>
+                <div className="sell-review__row">
+                  <span>Swap for</span>
+                  <strong>{draft.swapFor || "—"}</strong>
+                </div>
+                {draft.swapBudget ? (
+                  <div className="sell-review__row">
+                    <span>Cash on top</span>
+                    <strong>{`UGX ${Number(draft.swapBudget).toLocaleString("en-UG")}`}</strong>
+                  </div>
+                ) : null}
+              </>
+            )}
+            {draft.kind !== "equipment" && (
+              <div className="sell-review__row">
+                <span>Payment</span>
+                <strong>
+                  {draft.paymentOptions
+                    .map((p) => sellPaymentOptionLabels[p as SellPaymentOption] ?? p)
+                    .join(", ")}
+                </strong>
+              </div>
+            )}
             {draft.kind === "car" && draft.openToRent && draft.dailyRate ? (
               <div className="sell-review__row">
                 <span>Daily rate</span>

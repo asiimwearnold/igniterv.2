@@ -90,7 +90,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
 
   // A short, gentle two-pulse ring while an incoming call awaits an answer.
   // Browsers block audio without a prior user gesture on the page, so this may
-  // be silent on a fresh tab — the visual overlay still rings regardless.
+  // be silent on a fresh tab: the visual overlay still rings regardless.
   const startRing = useCallback(() => {
     try {
       const Ctx =

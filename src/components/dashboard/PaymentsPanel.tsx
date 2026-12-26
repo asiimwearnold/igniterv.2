@@ -141,7 +141,7 @@ export default function PaymentsPanel() {
         <p className="dashboard-msg" style={{ marginBottom: "1rem", marginTop: 0 }}>
           Payment provider: <strong>{provider.active}</strong>
           {provider.fallback
-            ? ` — "${provider.requested}" is selected but not configured (missing: ${missingForRequested}). Falling back to manual payments.`
+            ? `: "${provider.requested}" is selected but not configured (missing: ${missingForRequested}). Falling back to manual payments.`
             : ""}
         </p>
       )}

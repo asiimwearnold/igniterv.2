@@ -5,7 +5,7 @@ import CompareView from "@/components/CompareView";
 import PageSidebarLayout from "@/components/PageSidebarLayout";
 
 export const metadata: Metadata = {
-  title: "Compare Cars & Equipment — Ignite RV",
+  title: "Compare Cars & Equipment | Ignite RV",
   description: "Compare price, rates, inspection scores and specs side by side.",
 };
 

@@ -55,7 +55,7 @@ export async function POST(request: Request) {
       name: d.contactName,
       phone: d.phone,
       email: d.email,
-      message: `Applied to join as ${providerKindLabels[d.kind]} — ${d.businessName} (${d.location}).`,
+      message: `Applied to join as ${providerKindLabels[d.kind]}: ${d.businessName} (${d.location}).`,
       metadata: {
         providerId: provider.id,
         kind: d.kind,

@@ -38,7 +38,7 @@ function LoginForm() {
         <h1>
           IGNITE <span>RV</span>
         </h1>
-        <p>Agent sign-in — use your assigned email and password.</p>
+        <p>Agent sign-in: use your assigned email and password.</p>
         {error && <p className="dashboard-error">{error}</p>}
         <form onSubmit={handleSubmit}>
           <input

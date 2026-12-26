@@ -33,7 +33,7 @@ export default function LandingHighlights() {
     <section className="landing-highlights" aria-labelledby="landing-highlights-title">
       <div className="landing-highlights__intro">
         <div className="section-label">Why customers choose Ignite RV</div>
-        <h2 id="landing-highlights-title">More than cars — a full driving experience</h2>
+        <h2 id="landing-highlights-title">More than cars: a full driving experience</h2>
         <p>
           We make buying, financing, and licensing easier with a single local team
           that handles everything from showroom selection to UNEB support.

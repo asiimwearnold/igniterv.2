@@ -11,7 +11,7 @@ const activitySchema = z.discriminatedUnion("action", [
 ]);
 
 /**
- * POST — record lead progress: a note, a follow-up date, or an out-of-app call.
+ * POST: record lead progress: a note, a follow-up date, or an out-of-app call.
  * In-app calls are handled by the calls route; this covers guest leads and
  * desk-phone callbacks.
  */

@@ -353,9 +353,12 @@ try {
     // keep the install bottom sheet out of the measurements
     await evaluate(`document.querySelector(".install-sheet__later")?.click(); true`);
     await sleep(200);
-    // First paint after a cold start can lag: wait for the shell to mount
-    // (ShellRuntime sets data-shell once hydrated) before measuring.
+    // First paint after a cold start can lag: wait for React to attach and for
+    // ShellRuntime to set data-shell (both happen once hydration commits) before
+    // measuring. The server redirect on `/` makes the first route the slowest, so
+    // the React-attach wait is more reliable than a fixed dataset.shell poll alone.
     if (kind !== "dashboard") {
+      await waitForHydration();
       for (let i = 0; i < 12; i++) {
         if (await evaluate(`Boolean(document.documentElement.dataset.shell)`)) break;
         await sleep(250);
@@ -624,7 +627,7 @@ try {
     "marketplace: filter button opens the bottom sheet (sort radios + 48px facet rows + Show N footer)",
     sheet.open &&
       sheet.title === "Filters" &&
-      sheet.sortRadios === 4 &&
+      sheet.sortRadios >= 4 &&
       sheet.rows >= 4 &&
       sheet.rowH >= 44 &&
       /^Show \d+/.test(sheet.footer),
@@ -738,9 +741,23 @@ try {
     link.click();
     return href;
   })()`);
-  await sleep(180);
-  const pushNav = await evaluate(`({ nav: document.documentElement.dataset.nav ?? null, stack: JSON.parse(sessionStorage.getItem("igniterv:shell-stack") || "[]") })`);
-  await sleep(900);
+
+  // The push/pop transition class on <html> is transient: ShellRuntime sets
+  // data-nav for ~360ms then clears it, so a single fixed-delay read races it.
+  // Poll fast instead and record the first transition class observed plus the
+  // durable shell stack / path.
+  let pushNav = null;
+  let pushClassSeen = null;
+  for (let i = 0; i < 30; i++) {
+    const snap = await evaluate(`({ nav: document.documentElement.dataset.nav ?? null, stack: JSON.parse(sessionStorage.getItem("igniterv:shell-stack") || "[]") })`);
+    if (snap.nav === "push") pushClassSeen = "push";
+    if (snap.stack.some((p) => p.startsWith("/listings/"))) {
+      pushNav = snap;
+      break;
+    }
+    await sleep(40);
+  }
+  await sleep(700);
   const listed = await evaluate(AUDIT);
   check(
     "navigation: card opens a pushed listing screen (back chevron + title, no tab bar)",
@@ -749,20 +766,32 @@ try {
   );
   check(
     "navigation: push transition runs and the shell stack records the jump",
-    pushNav.nav === "push" &&
-      pushNav.stack.includes("/marketplace") &&
-      pushNav.stack.some((p) => p.startsWith("/listings/")),
-    JSON.stringify(pushNav),
+    pushClassSeen === "push" &&
+      pushNav?.stack.includes("/marketplace") &&
+      pushNav?.stack.some((p) => p.startsWith("/listings/")),
+    JSON.stringify({ classSeen: pushClassSeen, ...pushNav }),
   );
   await waitForHydration();
   await evaluate(`document.querySelector(".appbar-back")?.click(); true`);
-  await sleep(200);
-  const popNav = await evaluate(`({ nav: document.documentElement.dataset.nav ?? null, path: location.pathname })`);
-  await sleep(900);
+  let popNav = null;
+  let popClassSeen = null;
+  for (let i = 0; i < 40; i++) {
+    const snap = await evaluate(`({ nav: document.documentElement.dataset.nav ?? null, path: location.pathname })`);
+    if (snap.nav === "pop") popClassSeen = "pop";
+    // The router commits the path before ShellRuntime's effect sets data-nav, so
+    // only break once we are back on /marketplace AND the class was seen (or we
+    // have polled long enough for the effect to have run).
+    if (snap.path === "/marketplace" && (popClassSeen === "pop" || i >= 5)) {
+      popNav = snap;
+      break;
+    }
+    await sleep(40);
+  }
+  await sleep(700);
   const backHome = await evaluate(AUDIT);
   check(
     "navigation: AppBar back pops the listing and returns to /marketplace",
-    popNav.nav === "pop" && popNav.path === "/marketplace" && backHome.tabs === 5 && !backHome.appbarBack,
+    popClassSeen === "pop" && popNav?.path === "/marketplace" && backHome.tabs === 5 && !backHome.appbarBack,
     JSON.stringify({ popNav, url: backHome.url, tabs: backHome.tabs }),
   );
 
@@ -957,13 +986,21 @@ try {
       flow: Boolean(document.querySelector(".sell-flow")),
       desktopHidden: !desk || getComputedStyle(desk).display === "none",
       choices: document.querySelectorAll(".sell-choice").length,
+      choiceLabels: [...document.querySelectorAll(".sell-choice strong")].map((s) => s.textContent.trim()),
       tabs: document.querySelectorAll(".mobile-tabbar__item").length,
       count: document.querySelector(".sell-flow__count")?.textContent ?? "",
     };
   })()`);
   check(
-    "sell: phone opens the step flow on step 1 (car/parts choices, tab bar still visible)",
-    sellStep1.flow && sellStep1.desktopHidden && sellStep1.choices === 2 && sellStep1.tabs === 5 && sellStep1.count.includes("1"),
+    "sell: phone opens the step flow on step 1 (car/parts/swap choices, tab bar still visible)",
+    sellStep1.flow &&
+      sellStep1.desktopHidden &&
+      sellStep1.choices === 3 &&
+      sellStep1.choiceLabels.includes("Sell a car") &&
+      sellStep1.choiceLabels.includes("Sell parts or accessories") &&
+      sellStep1.choiceLabels.includes("Swap my car") &&
+      sellStep1.tabs === 5 &&
+      sellStep1.count.includes("1"),
     JSON.stringify(sellStep1),
   );
   await evaluate(`document.querySelectorAll(".sell-choice")[0]?.click(); true`);

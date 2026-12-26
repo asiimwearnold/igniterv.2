@@ -157,7 +157,7 @@ export const bookingStatusSchema = z.object({
 
 export const sellRequestSchema = z
   .object({
-    kind: z.enum(["car", "equipment"]),
+    kind: z.enum(["car", "equipment", "swap"]),
     name: z.string().min(2).max(120),
     category: z.string().min(1).max(40),
     condition: z.enum(["new", "used"]),
@@ -190,11 +190,25 @@ export const sellRequestSchema = z
     sellerName: z.string().min(2).max(120),
     phone: z.string().min(9).max(20),
     email: z.union([z.email(), z.literal("")]).optional(),
+    swapFor: z.string().max(300).optional(),
+    swapBudget: z.number().positive().max(10_000_000_000).optional(),
+    paymentOptions: z
+      .array(z.enum(["cash", "hire_purchase", "card"]))
+      .min(1)
+      .max(3)
+      .optional(),
   })
   .refine((d) => !d.openToRent || (d.dailyRate && d.dailyRate > 0), {
     message: "Add a daily rate when open to rental",
     path: ["dailyRate"],
-  });
+  })
+  .refine(
+    (d) => d.kind !== "swap" || Boolean(d.swapFor && d.swapFor.trim().length >= 3),
+    {
+      message: "Tell us what you want to swap for",
+      path: ["swapFor"],
+    },
+  );
 
 export const inspectionInputSchema = z.object({
   inspectedBy: z.string().min(2).max(80),
@@ -208,7 +222,7 @@ export const inspectionInputSchema = z.object({
 
 export const sellRequestActionSchema = z.object({
   id: z.string().min(1).max(80),
-  action: z.enum(["publish", "reject", "unpublish"]),
+  action: z.enum(["publish", "reject", "unpublish", "close"]),
   inspection: inspectionInputSchema.optional(),
   note: z.string().max(500).optional(),
 });

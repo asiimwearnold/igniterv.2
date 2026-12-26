@@ -23,7 +23,7 @@ const tabs: { key: TabKey; href: string; label: string; icon: typeof IconLayoutG
 
 /**
  * Bottom tab bar for phones (shown under 768px via mobile.css). Only the five
- * tab roots show it — every other screen is a pushed screen with an AppBar.
+ * tab roots show it: every other screen is a pushed screen with an AppBar.
  */
 export default function MobileTabBar() {
   const pathname = usePathname() ?? "/";

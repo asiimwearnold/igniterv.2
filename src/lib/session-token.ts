@@ -1,4 +1,4 @@
-/** Session lifetimes — must match the cookie max-age in each auth module. */
+/** Session lifetimes: must match the cookie max-age in each auth module. */
 export const AGENT_SESSION_MS = 7 * 24 * 60 * 60 * 1000;
 export const CUSTOMER_SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 export const PROVIDER_SESSION_MS = 30 * 24 * 60 * 60 * 1000;

@@ -15,7 +15,7 @@ type BottomSheetProps = {
   /** Hide the built-in header (grabber stays so the sheet can still be dragged). */
   bare?: boolean;
   /**
-   * `full` fills the screen for media viewers — no grabber, no drag, the body
+   * `full` fills the screen for media viewers: no grabber, no drag, the body
    * gets the whole panel (photo lightbox).
    */
   size?: "default" | "full";
@@ -98,6 +98,19 @@ export default function BottomSheet({
 
   function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    // Mouse users close with the X, Escape or the backdrop, never by dragging,
+    // and dragging the title on desktop fights text selection.
+    if (event.pointerType === "mouse") return;
+    // Never capture the pointer when the press began on an interactive control:
+    // capture would retarget pointerup to this handle and swallow the click on
+    // the close button (and any headerAction button).
+    if (
+      (event.target as Element | null)?.closest?.(
+        "button, a, input, select, textarea, label",
+      )
+    ) {
+      return;
+    }
     drag.current = { startY: event.clientY, startT: performance.now(), dy: 0 };
     event.currentTarget.setPointerCapture?.(event.pointerId);
   }

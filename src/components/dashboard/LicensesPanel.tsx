@@ -50,7 +50,7 @@ export default function LicensesPanel() {
     <>
       <div className="dashboard-page-title">
         <h2>License Applications</h2>
-        <p>UNEB & URA pipeline — advance each applicant through stages</p>
+        <p>UNEB & URA pipeline: advance each applicant through stages</p>
       </div>
       <div className="license-admin-pipeline">
         {STAGES.filter((s) => s !== "rejected").map((s) => (

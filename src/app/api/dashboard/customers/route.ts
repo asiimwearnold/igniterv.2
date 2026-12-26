@@ -3,7 +3,7 @@ import { requirePermission } from "@/lib/auth";
 import { getCustomers, toPublicCustomer } from "@/lib/customers-store";
 import { getSubmissions } from "@/lib/store";
 
-/** GET — every registered customer account (for the dashboard Customers screen). */
+/** GET: every registered customer account (for the dashboard Customers screen). */
 export async function GET() {
   try {
     const agent = await requirePermission("customers", "view");

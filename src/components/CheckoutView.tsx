@@ -114,7 +114,7 @@ export default function CheckoutView() {
         {payment?.redirectUrl ? (
           <>
             <p>
-              Pay securely online now, or pay later from your account — your order is
+              Pay securely online now, or pay later from your account: your order is
               reserved either way.
             </p>
             <div className="car-modal__cta-row" style={{ marginTop: "0.5rem" }}>

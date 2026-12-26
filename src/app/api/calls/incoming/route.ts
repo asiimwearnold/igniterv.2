@@ -3,7 +3,7 @@ import { apiError } from "@/lib/api";
 import { incomingFor } from "@/lib/calls-store";
 import { getSessionPartyIds } from "@/lib/call-auth";
 
-/** GET — poll for a call ringing for the current user. */
+/** GET: poll for a call ringing for the current user. */
 export async function GET() {
   try {
     const parties = await getSessionPartyIds();

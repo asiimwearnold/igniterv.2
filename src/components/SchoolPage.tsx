@@ -152,7 +152,7 @@ export default function SchoolPage() {
                 <input type="email" name="email" placeholder="Email (optional)" defaultValue={customer?.email ?? ""} />
                 <textarea
                   name="notes"
-                  placeholder="Preferred schedule — e.g. weekday mornings (optional)"
+                  placeholder="Preferred schedule: e.g. weekday mornings (optional)"
                 />
                 <button type="submit" className="btn-primary" disabled={loading}>
                   {loading ? "Submitting…" : `Enroll in ${selectedPkg} ↗`}

@@ -3,7 +3,7 @@ import { apiError } from "@/lib/api";
 import { getCallSession, sameParty } from "@/lib/calls-store";
 import { getRequestParties } from "@/lib/call-auth";
 
-/** GET — poll a call's signaling state (offer/answer/ICE + status). */
+/** GET: poll a call's signaling state (offer/answer/ICE + status). */
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },

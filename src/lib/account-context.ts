@@ -12,7 +12,7 @@ import type { ProviderKind, ProviderStatus, Purpose, Submission } from "./types"
 export type AccountContext = {
   /** Account / contact name (customer name, or partner business name). */
   name?: string;
-  /** Customer account id — present when the submitter has (or was matched to) a customer account. */
+  /** Customer account id: present when the submitter has (or was matched to) a customer account. */
   customerId?: string;
   purposes: Purpose[];
   providerKind?: ProviderKind;
@@ -46,7 +46,7 @@ export async function resolveAccountContext(
     if (ctx) return ctx;
   }
 
-  // Partner application / reseller listing — resolve the provider directly.
+  // Partner application / reseller listing: resolve the provider directly.
   if (submission.type === "provider_application" && submission.metadata?.providerId) {
     const provider = await getProviderById(submission.metadata.providerId).catch(
       () => null,

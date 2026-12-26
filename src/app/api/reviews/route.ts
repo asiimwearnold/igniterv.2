@@ -71,7 +71,7 @@ export async function POST(request: Request) {
       title: d.title || undefined,
       body: d.body,
     });
-    // Mechanic profiles server-render their reviews — refresh the cached page.
+    // Mechanic profiles server-render their reviews: refresh the cached page.
     if (d.targetType === "mechanic") {
       revalidatePath("/mechanics/[slug]", "page");
     }

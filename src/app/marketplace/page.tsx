@@ -6,7 +6,7 @@ import { getCars } from "@/lib/cars-store";
 import { getEquipment } from "@/lib/equipment-store";
 
 export const metadata: Metadata = {
-  title: "Car Marketplace — Buy, Rent, Equipment & Mechanics | Ignite RV Kampala",
+  title: "Car Marketplace: Buy, Rent, Equipment & Mechanics | Ignite RV Kampala",
   description:
     "Buy or rent inspected cars, browse car equipment, book a trusted mechanic, or sell your car. The Ignite RV marketplace in Kampala.",
 };
@@ -31,7 +31,7 @@ export default async function MarketplacePage() {
                 Everything for <em>Your Car</em>
               </h1>
               <p className="inner-page__sub">
-                The Amazon of Kampala motoring — buy a car, book a rental, shop
+                The Amazon of Kampala motoring: buy a car, book a rental, shop
                 car equipment, or have a trusted mechanic look after it.
               </p>
               <form

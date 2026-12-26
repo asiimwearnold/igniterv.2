@@ -1,5 +1,5 @@
 /**
- * Mobile app shell routing model — a native-style screen graph on top of the
+ * Mobile app shell routing model: a native-style screen graph on top of the
  * shared website routes.
  *
  *  - `tab-root`: a top-level tab screen. Shows the bottom tab bar and the
@@ -8,7 +8,7 @@
  *    a short title, and NO bottom tab bar. Back pops one screen; when there is
  *    no in-app history (deep link / shared listing) it goes to `parent`.
  *
- * URLs are unchanged between web and mobile — this module only decides how a
+ * URLs are unchanged between web and mobile: this module only decides how a
  * route is *presented* to the phone shell.
  */
 export type ShellKind = "tab-root" | "pushed";
@@ -16,7 +16,7 @@ export type TabKey = "shop" | "rent" | "parts" | "sell" | "account";
 
 export type ShellRoute = {
   kind: ShellKind;
-  /** Bottom tab to highlight (`null` on pushed screens — no tab bar shown). */
+  /** Bottom tab to highlight (`null` on pushed screens: no tab bar shown). */
   tab: TabKey | null;
   /** Short screen title for the pushed AppBar. */
   title: string;
@@ -101,7 +101,7 @@ function writeShellStack(stack: string[]) {
   try {
     window.sessionStorage.setItem(STACK_KEY, JSON.stringify(stack.slice(-STACK_MAX)));
   } catch {
-    /* private mode / quota — history is a nicety, never a requirement */
+    /* private mode / quota: history is a nicety, never a requirement */
   }
 }
 

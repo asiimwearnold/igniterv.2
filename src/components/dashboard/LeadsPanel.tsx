@@ -129,7 +129,7 @@ export default function LeadsPanel() {
     if (subsRes.ok) setSubmissions(await subsRes.json());
   }, []);
 
-  // Initial load — admins also load the agent list for assignment dropdown
+  // Initial load: admins also load the agent list for assignment dropdown
   useEffect(() => {
     let active = true;
     Promise.all([
@@ -190,7 +190,7 @@ export default function LeadsPanel() {
         <h2>Leads &amp; Inquiries</h2>
         <p>
           {isAdmin
-            ? "All website submissions — assign and track every lead"
+            ? "All website submissions: assign and track every lead"
             : "Your assigned leads and unassigned inquiries"}
         </p>
       </div>

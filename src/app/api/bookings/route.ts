@@ -69,7 +69,7 @@ export async function POST(request: Request) {
     }
     if (d.kind === "car_rental" && item.category === "bike") {
       return NextResponse.json(
-        { error: "This is a bike — book it as a bike rental." },
+        { error: "This is a bike: book it as a bike rental." },
         { status: 400 },
       );
     }
@@ -136,7 +136,7 @@ export async function POST(request: Request) {
       name: d.customerName,
       phone: d.phone,
       email: d.email || undefined,
-      message: `${d.kind === "bike_rental" ? "Bike rental" : "Car rental"}: ${item.name} — ${d.startDate} to ${d.endDate} (${days} day${days > 1 ? "s" : ""}). Estimated total ${formatUGX(total)}.`,
+      message: `${d.kind === "bike_rental" ? "Bike rental" : "Car rental"}: ${item.name}: ${d.startDate} to ${d.endDate} (${days} day${days > 1 ? "s" : ""}). Estimated total ${formatUGX(total)}.`,
       metadata: {
         bookingId: booking.id,
         item: item.name,
@@ -163,7 +163,7 @@ export async function POST(request: Request) {
           email: booking.email || sessionCustomer?.email,
           phone: booking.phone,
         },
-        description: `Rental ${item.name} — ${d.startDate} to ${d.endDate} (${days} day${
+        description: `Rental ${item.name}: ${d.startDate} to ${d.endDate} (${days} day${
           days > 1 ? "s" : ""
         })`,
       });

@@ -5,7 +5,7 @@ import { getCarById } from "@/lib/cars-store";
 import { listTrips } from "@/lib/telemetry-store";
 import { buildTripView } from "@/lib/telemetry";
 
-/** GET — every active rental trip, for the Bookings panel trip strip. */
+/** GET: every active rental trip, for the Bookings panel trip strip. */
 export async function GET() {
   try {
     await requirePermission("bookings", "view");

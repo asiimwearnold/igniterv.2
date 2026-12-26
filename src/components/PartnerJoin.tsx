@@ -310,7 +310,7 @@ export default function PartnerJoin({
         ) : partners.length === 0 ? (
           <div className="mp-empty">
             <p>
-              No approved partners yet — founding partners get priority placement.
+              No approved partners yet: founding partners get priority placement.
               Apply above to be one of the first.
             </p>
           </div>

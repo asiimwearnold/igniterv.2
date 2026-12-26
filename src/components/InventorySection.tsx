@@ -1,8 +1,12 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { IconEye } from "@tabler/icons-react";
 import type { CarRecord } from "@/lib/types";
+import { listingHref } from "@/lib/slug";
+import { joinMeta, trimSpecs } from "@/lib/card-meta";
 import CarModal from "./CarModal";
 import FadeIn from "./FadeIn";
 
@@ -331,82 +335,56 @@ export default function InventorySection({
 }
 
 function InventoryCard({ car, onClick }: { car: CarRecord; onClick: () => void }) {
+  const href = listingHref(car.name, car.id);
+  const meta = joinMeta(car.subtitle, car.mileage);
+  const specs = trimSpecs(car.specs, meta, 3);
+  const sold = car.available === false;
+
   return (
-    <article
-      className="car-card car-card--premium car-card--clickable"
-      onClick={onClick}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onClick();
-        }
-      }}
-      tabIndex={0}
-      role="button"
-      aria-label={`View details for ${car.name} — ${car.price}`}
-    >
+    <article className="car-card car-card--premium">
       <div className="car-img car-img--photo">
         <Image
           src={car.imageUrl}
-          alt={`${car.name} — ${car.subtitle}`}
+          alt={car.name}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 340px"
           className="car-img__photo"
         />
-        <div className={`car-badge${car.condition === "used" ? " used" : ""}`}>
-          {car.condition === "new" ? "New" : "Used"}
-        </div>
-        {car.available === false && (
+        {sold ? (
           <div className="car-badge car-badge--sold-overlay">Sold</div>
+        ) : (
+          <div className={`car-badge${car.condition === "used" ? " used" : ""}`}>
+            {car.condition === "new" ? "New" : "Used"}
+          </div>
         )}
-        <div className="car-card__media-hints">
-          {(car.images?.length ?? 0) > 1 && (
-            <span className="car-card__media-hint">
-              🖼 {car.images!.length}
-            </span>
-          )}
-          {car.videoUrl && (
-            <span className="car-card__media-hint car-card__media-hint--video">
-              ▶ Video
-            </span>
-          )}
-        </div>
-        <div className="car-card__hover-overlay" aria-hidden>
-          <span>View Details</span>
-        </div>
+        <button
+          type="button"
+          className="car-card__quick"
+          aria-haspopup="dialog"
+          aria-label={`Quick view ${car.name}`}
+          onClick={onClick}
+        >
+          <IconEye size={18} stroke={2} aria-hidden />
+        </button>
       </div>
 
-      <div className="car-info">
-        <div className="car-info__top">
-          <div className="car-name">{car.name}</div>
-          <div className="car-price">{car.price}</div>
+      <Link href={href} className="car-card__link" aria-label={`View ${car.name}`}>
+        <div className="car-info">
+          <div className="car-info__top">
+            <span className="car-name">{car.name}</span>
+            <span className="car-price">{car.price}</span>
+          </div>
+          <span className="car-sub">{meta}</span>
+          {specs.length > 0 && (
+            <div className="car-specs">
+              {specs.map((s) => (
+                <span key={s} className="car-spec-pill">{s}</span>
+              ))}
+            </div>
+          )}
+          <span className="car-action-primary">View details →</span>
         </div>
-        <div className="car-sub">{car.subtitle}</div>
-        {car.mileage && <div className="car-mileage">{car.mileage}</div>}
-        <div className="car-specs">
-          {car.specs.slice(0, 4).map((s) => (
-            <span key={s} className="car-spec-pill">{s}</span>
-          ))}
-        </div>
-        <div className="car-actions">
-          <button
-            type="button"
-            className="btn-primary car-action-primary"
-            aria-haspopup="dialog"
-            onClick={(e) => { e.stopPropagation(); onClick(); }}
-          >
-            Inquire Now
-          </button>
-          <button
-            type="button"
-            className="car-inquire-btn"
-            aria-haspopup="dialog"
-            onClick={(e) => { e.stopPropagation(); onClick(); }}
-          >
-            Test Drive
-          </button>
-        </div>
-      </div>
+      </Link>
     </article>
   );
 }

@@ -95,7 +95,7 @@ export default function PayoutsPanel() {
       <div className="dashboard-page-title">
         <h2>Payouts</h2>
         <p>
-          Vendor payout ledger for reseller stock — created automatically when an order
+          Vendor payout ledger for reseller stock: created automatically when an order
           completes, {commissionPct}% commission deducted, due two business days later.
           {canApprove
             ? " Approve a payout when it is ready, then mark it paid after the transfer."

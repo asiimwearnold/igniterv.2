@@ -98,7 +98,7 @@ export default function CustomersPanel() {
         <h2>Customers</h2>
         <p>
           Every account on the platform. Call a customer directly inside Ignite
-          RV — their device rings and they answer in the app, no phone numbers
+          RV: their device rings and they answer in the app, no phone numbers
           or external apps needed.
         </p>
       </div>

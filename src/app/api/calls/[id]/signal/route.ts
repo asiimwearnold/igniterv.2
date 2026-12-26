@@ -4,7 +4,7 @@ import { appendCallIce, getCallSession, patchCallSession, sameParty } from "@/li
 import { getRequestParties } from "@/lib/call-auth";
 import { callSignalSchema } from "@/lib/validation";
 
-/** POST — exchange offer / answer / ICE candidates during call setup. */
+/** POST: exchange offer / answer / ICE candidates during call setup. */
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },

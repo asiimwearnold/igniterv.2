@@ -3,7 +3,7 @@ import { apiError } from "@/lib/api";
 import { getCallSession, patchCallSession, sameParty } from "@/lib/calls-store";
 import { getRequestParties } from "@/lib/call-auth";
 
-/** POST — either party ends an active/ringing call. */
+/** POST: either party ends an active/ringing call. */
 export async function POST(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },

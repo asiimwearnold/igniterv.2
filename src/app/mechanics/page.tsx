@@ -6,7 +6,7 @@ import FadeIn from "@/components/FadeIn";
 import { getPublicMechanics } from "@/lib/mechanics-public";
 
 export const metadata: Metadata = {
-  title: "Mechanics & Garage Services in Kampala — Book Online | Ignite RV",
+  title: "Mechanics & Garage Services in Kampala: Book Online | Ignite RV",
   description:
     "Find trusted mechanics and garages in Kampala. Compare ratings, see from-prices, and book full service, diagnostics, brakes, tyres, electrical, bodywork and car wash slots online.",
 };
@@ -27,7 +27,7 @@ export default async function MechanicsPage() {
                 A Mechanic You Can <em>Trust</em>
               </h1>
               <p className="inner-page__sub">
-                Verified garages and mobile mechanics across Kampala — compare
+                Verified garages and mobile mechanics across Kampala: compare
                 ratings, pick a service and book a slot online. You pay the
                 garage after the work.
               </p>
@@ -39,7 +39,7 @@ export default async function MechanicsPage() {
             <div>
               <strong>Run a garage or mobile mechanic service?</strong>
               <span>
-                Create a partner account — once our team approves it, your
+                Create a partner account: once our team approves it, your
                 garage appears in this directory.
               </span>
             </div>

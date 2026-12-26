@@ -2,7 +2,7 @@
   "equipment": [
     {
       "id": "eq-headlight-corolla",
-      "name": "LED Headlight Assembly — Left",
+      "name": "LED Headlight Assembly: Left",
       "subtitle": "Projector LED · Plug-and-play · 6000K",
       "category": "lighting",
       "condition": "new",
@@ -28,7 +28,7 @@
       "imageUrl": "/uploads/equipment/headlight.svg",
       "description": "Bright, crisp projector LED headlight assembly for the 2014–2019 Toyota Corolla. Direct plug-and-play replacement for the factory halogen unit with no wiring modifications needed.",
       "highlights": [
-        "Plug-and-play — no cutting or splicing",
+        "Plug-and-play: no cutting or splicing",
         "Projector LED beam with 6000K daylight colour",
         "E-mark certified for road use",
         "Covered by a 6-month warranty"
@@ -41,7 +41,7 @@
     },
     {
       "id": "eq-taillight-rav4",
-      "name": "Tail Light Cluster — Right",
+      "name": "Tail Light Cluster: Right",
       "subtitle": "LED + halogen combo · Waterproof seal",
       "category": "lighting",
       "condition": "new",
@@ -65,7 +65,7 @@
         "Waterproof seal"
       ],
       "imageUrl": "/uploads/equipment/taillight.svg",
-      "description": "Complete right-side tail light cluster for the 2016–2021 Toyota RAV4. Uses the factory connector and seals against dust and rain — ideal for replacing cracked or faded units.",
+      "description": "Complete right-side tail light cluster for the 2016–2021 Toyota RAV4. Uses the factory connector and seals against dust and rain: ideal for replacing cracked or faded units.",
       "highlights": [
         "Genuine Valeo fitment and connector",
         "Red LED running light with bright brake bar",
@@ -93,7 +93,7 @@
       "importDate": "2026-08-20",
       "countryOfOrigin": "Germany",
       "warranty": "12 months",
-      "fitmentNotes": "Universal 90mm fitment — bracket adapts to most bumper cut-outs; fitting available at our Nakawa workshop.",
+      "fitmentNotes": "Universal 90mm fitment: bracket adapts to most bumper cut-outs; fitting available at our Nakawa workshop.",
       "price": "UGX 180,000",
       "priceValue": 180000,
       "specs": [
@@ -117,7 +117,7 @@
     },
     {
       "id": "eq-bumper-harrier",
-      "name": "Front Bumper Cover — Primed",
+      "name": "Front Bumper Cover: Primed",
       "subtitle": "Fog lamp cut-outs · ABS plastic · Ready to paint",
       "category": "bumpers",
       "condition": "new",
@@ -131,7 +131,7 @@
       "importDate": "2026-11-05",
       "countryOfOrigin": "Taiwan",
       "warranty": "6 months",
-      "fitmentNotes": "Fits 2015–2020 Harrier (XU60) — comes primed; paint-to-match available at Nakawa.",
+      "fitmentNotes": "Fits 2015–2020 Harrier (XU60): comes primed; paint-to-match available at Nakawa.",
       "price": "UGX 780,000",
       "priceValue": 780000,
       "specs": [
@@ -144,7 +144,7 @@
       "description": "Replacement front bumper cover for the 2015–2020 Toyota Harrier. Supplied primed and ready for colour matching, with fog lamp openings and all mounting clips in the box.",
       "highlights": [
         "Direct replacement for the original cover",
-        "Primed surface — paint to match at our workshop",
+        "Primed surface: paint to match at our workshop",
         "All clips and brackets included"
       ],
       "stock": 3,
@@ -179,7 +179,7 @@
         "Fitting kit included"
       ],
       "imageUrl": "/uploads/equipment/bumper.svg",
-      "description": "Tough front-end refresh for the 2016–2022 Toyota Hilux. Matched bumper cover and grille in a durable textured black finish — built for work sites and upcountry roads.",
+      "description": "Tough front-end refresh for the 2016–2022 Toyota Hilux. Matched bumper cover and grille in a durable textured black finish: built for work sites and upcountry roads.",
       "highlights": [
         "Bumper cover and grille supplied together",
         "Reinforced ABS that shrugs off stone chips",
@@ -193,7 +193,7 @@
     },
     {
       "id": "eq-grille-forester",
-      "name": "Front Grille — Chrome Surround",
+      "name": "Front Grille: Chrome Surround",
       "subtitle": "OEM mesh insert · Clip-on fitment",
       "category": "bumpers",
       "condition": "new",
@@ -207,7 +207,7 @@
       "importDate": "2026-04-18",
       "countryOfOrigin": "Japan",
       "warranty": "6 months",
-      "fitmentNotes": "Fits 2014–2018 Forester (SJ) — includes emblem base.",
+      "fitmentNotes": "Fits 2014–2018 Forester (SJ): includes emblem base.",
       "price": "UGX 420,000",
       "priceValue": 420000,
       "specs": [
@@ -345,7 +345,7 @@
     },
     {
       "id": "eq-alloy-rim-forester",
-      "name": "16\" Alloy Rim — 5-Spoke",
+      "name": "16\" Alloy Rim: 5-Spoke",
       "subtitle": "16 x 6.5J · 5x100 PCD · Gunmetal finish",
       "category": "wheel-caps",
       "condition": "new",
@@ -359,7 +359,7 @@
       "importDate": "2025-11-20",
       "countryOfOrigin": "Japan",
       "warranty": "12 months",
-      "fitmentNotes": "Sold per rim — PCD 5x100 fits Forester, Impreza and XV models.",
+      "fitmentNotes": "Sold per rim: PCD 5x100 fits Forester, Impreza and XV models.",
       "price": "UGX 380,000",
       "priceValue": 380000,
       "specs": [
@@ -383,7 +383,7 @@
     },
     {
       "id": "eq-oil-filter",
-      "name": "Genuine Oil Filter — 90915-YZZE1",
+      "name": "Genuine Oil Filter: 90915-YZZE1",
       "subtitle": "Spin-on type · Includes gasket · Genuine Toyota",
       "category": "engine-parts",
       "condition": "new",
@@ -407,7 +407,7 @@
         "Fits most petrol engines"
       ],
       "imageUrl": "/uploads/equipment/oil-filter.svg",
-      "description": "Genuine Toyota spin-on oil filter with a fresh gasket included. Keeps oil clean for the full service interval — essential stock for every service.",
+      "description": "Genuine Toyota spin-on oil filter with a fresh gasket included. Keeps oil clean for the full service interval: essential stock for every service.",
       "highlights": [
         "Genuine Toyota original part",
         "Fresh gasket in every box",
@@ -448,7 +448,7 @@
       "description": "Complete timing belt service kit: belt, idler pulley, tensioner and water pump. An Aisin-supplied kit that covers the whole job in one box.",
       "highlights": [
         "Everything needed for the timing service",
-        "Aisin quality — OEM supplier to Toyota",
+        "Aisin quality: OEM supplier to Toyota",
         "Fits 2KD-FTV diesel Hilux"
       ],
       "stock": 5,
@@ -459,7 +459,7 @@
     },
     {
       "id": "eq-side-mirror-premio",
-      "name": "Side Mirror Assembly — Electric (Left)",
+      "name": "Side Mirror Assembly: Electric (Left)",
       "subtitle": "Electric adjust · Black housing · Plug-and-play",
       "category": "exterior",
       "condition": "new",
@@ -483,7 +483,7 @@
         "Plug-and-play connector"
       ],
       "imageUrl": "/uploads/equipment/side-mirror.svg",
-      "description": "Complete electric side mirror assembly for the left (driver) side of the 2012–2020 Toyota Premio and Fielder. Connects to the factory plug — no rewiring.",
+      "description": "Complete electric side mirror assembly for the left (driver) side of the 2012–2020 Toyota Premio and Fielder. Connects to the factory plug: no rewiring.",
       "highlights": [
         "Works with the factory electric adjust switch",
         "Complete housing and mirror glass",
@@ -535,7 +535,7 @@
     },
     {
       "id": "eq-roof-box",
-      "name": "Roof Rack Cross Bars — Aluminium (Pair)",
+      "name": "Roof Rack Cross Bars: Aluminium (Pair)",
       "subtitle": "75 kg load · Lockable feet · Raised roof rails",
       "category": "exterior",
       "condition": "new",
@@ -649,7 +649,7 @@
     },
     {
       "id": "eq-seat-covers",
-      "name": "Seat Cover Set — 5 Seats",
+      "name": "Seat Cover Set: 5 Seats",
       "subtitle": "Quilted leatherette · Airbag-safe stitching",
       "category": "interior",
       "condition": "new",
@@ -663,7 +663,7 @@
       "importDate": "2026-07-22",
       "countryOfOrigin": "UAE",
       "warranty": "6 months",
-      "fitmentNotes": "Universal fit for most SUVs and sedans — front, rear bench and headrests included.",
+      "fitmentNotes": "Universal fit for most SUVs and sedans: front, rear bench and headrests included.",
       "price": "UGX 160,000",
       "priceValue": 160000,
       "specs": [
@@ -687,7 +687,7 @@
     },
     {
       "id": "eq-floor-mats",
-      "name": "3D Floor Mat Set — RAV4",
+      "name": "3D Floor Mat Set: RAV4",
       "subtitle": "Moulded 3D fit · Raised edges · Non-slip",
       "category": "interior",
       "condition": "new",
@@ -725,8 +725,8 @@
     },
     {
       "id": "eq-car-care-kit",
-      "name": "Premium Car Care Kit — 7 Pieces",
-      "subtitle": "Wash, wax, interior & glass — 7-piece set",
+      "name": "Premium Car Care Kit: 7 Pieces",
+      "subtitle": "Wash, wax, interior & glass: 7-piece set",
       "category": "car-care",
       "condition": "new",
       "brand": "AutoGlym",
@@ -749,7 +749,7 @@
         "Microfibre cloths"
       ],
       "imageUrl": "/uploads/equipment/car-care.svg",
-      "description": "Everything you need for a showroom finish at home — pH-neutral shampoo, carnauba wax, tyre shine, glass cleaner, and four plush microfibre cloths in a storage case.",
+      "description": "Everything you need for a showroom finish at home: pH-neutral shampoo, carnauba wax, tyre shine, glass cleaner, and four plush microfibre cloths in a storage case.",
       "highlights": [
         "Safe for paint and clear coat",
         "Wash, wax, glass and interior in one box",

@@ -4,8 +4,8 @@ import Link from "next/link";
 import PhoneContact from "./PhoneContact";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import type { SellRequest } from "@/lib/types";
-import { sellRequestStatusLabels } from "@/lib/types";
-import { formatRate } from "@/lib/pricing";
+import { sellPaymentOptionLabels, sellRequestStatusLabels } from "@/lib/types";
+import { formatRate, formatUGX } from "@/lib/pricing";
 import { listingHref } from "@/lib/slug";
 import {
   INSPECTION_STANDARD,
@@ -40,7 +40,10 @@ export default function SellRequestsPanel() {
     };
   }, []);
 
-  async function act(id: string, action: "publish" | "reject" | "unpublish") {
+  async function act(
+    id: string,
+    action: "publish" | "reject" | "unpublish" | "close",
+  ) {
     setBusy(id);
     setMsg("");
     const res = await fetch("/api/dashboard/sell-requests", {
@@ -55,8 +58,10 @@ export default function SellRequestsPanel() {
         action === "publish"
           ? "Listing approved and published to the marketplace."
           : action === "unpublish"
-            ? "Listing unpublished — it is no longer visible on the marketplace."
-            : "Sell request rejected.",
+            ? "Listing unpublished: it is no longer visible on the marketplace."
+            : action === "close"
+              ? "Swap request marked handled."
+              : "Sell request rejected.",
       );
       setMsgType("ok");
       load();
@@ -126,7 +131,7 @@ export default function SellRequestsPanel() {
       <div className="dashboard-page-title">
         <h2>Sell Requests</h2>
         <p>
-          Review community submissions — approve to publish them straight to the
+          Review community submissions: approve to publish them straight to the
           marketplace
         </p>
       </div>
@@ -158,7 +163,7 @@ export default function SellRequestsPanel() {
       {inspecting && (
         <div className="cars-edit-drawer">
           <div className="cars-edit-drawer__header">
-            <h3>Inspection before publishing — {inspecting.name}</h3>
+            <h3>Inspection before publishing: {inspecting.name}</h3>
             <button
               type="button"
               className="dashboard-logout"
@@ -243,7 +248,7 @@ export default function SellRequestsPanel() {
                   <td>
                     <strong>{r.name}</strong>
                     <div style={{ color: "#888", fontSize: "0.8rem" }}>
-                      {r.kind === "car" ? "Car" : "Parts"} · {r.category} ·{" "}
+                      {r.kind === "car" ? "Car" : r.kind === "swap" ? "Car swap" : "Parts"} · {r.category} ·{" "}
                       {r.condition}
                       {r.year ? ` · ${r.year}` : ""}
                       {r.kind === "equipment" && (r.vehicleMake || r.vehicleModel)
@@ -256,6 +261,20 @@ export default function SellRequestsPanel() {
                     {r.openToRent && r.dailyRate && (
                       <div style={{ color: "#7ee2a0", fontSize: "0.78rem" }}>
                         Open to rent: {formatRate(r.dailyRate)}
+                      </div>
+                    )}
+                    {r.kind === "swap" && r.swapFor && (
+                      <div style={{ color: "#f0b429", fontSize: "0.78rem" }}>
+                        Swap for: {r.swapFor}
+                        {r.swapBudget ? ` · plus ${formatUGX(r.swapBudget)} on top` : ""}
+                      </div>
+                    )}
+                    {r.paymentOptions && r.paymentOptions.length > 0 && (
+                      <div style={{ color: "#bbb", fontSize: "0.78rem" }}>
+                        Payment:{" "}
+                        {r.paymentOptions
+                          .map((p) => sellPaymentOptionLabels[p] ?? p)
+                          .join(", ")}
                       </div>
                     )}
                     {r.description && (
@@ -298,7 +317,7 @@ export default function SellRequestsPanel() {
                   </td>
                   <td>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
-                      {r.status !== "published" && (
+                      {r.status !== "published" && r.kind !== "swap" && (
                         <button
                           type="button"
                           className="upload-btn upload-btn--ok"
@@ -314,6 +333,16 @@ export default function SellRequestsPanel() {
                             : r.kind === "car"
                               ? "Inspect & publish"
                               : "Approve & publish"}
+                        </button>
+                      )}
+                      {r.kind === "swap" && r.status === "pending" && (
+                        <button
+                          type="button"
+                          className="upload-btn upload-btn--ok"
+                          disabled={busy === r.id}
+                          onClick={() => act(r.id, "close")}
+                        >
+                          {busy === r.id ? "Working…" : "Mark handled"}
                         </button>
                       )}
                       {r.status === "published" && (

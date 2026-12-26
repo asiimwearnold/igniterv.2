@@ -114,8 +114,8 @@ export async function POST(request: Request) {
       name: d.customerName,
       phone: d.phone,
       email: d.email || undefined,
-      message: `Mechanic booking: ${d.serviceType} for ${d.vehicle} — ${d.preferredDate} (${d.preferredTime}), ${serviceLocationLabels[d.serviceLocation]}.${
-        mechanic ? ` Assigned to ${mechanic.name} — ${mechanic.garage}, from ${formatUGX(mechanic.priceFrom)}.` : ""
+      message: `Mechanic booking: ${d.serviceType} for ${d.vehicle}: ${d.preferredDate} (${d.preferredTime}), ${serviceLocationLabels[d.serviceLocation]}.${
+        mechanic ? ` Assigned to ${mechanic.name}: ${mechanic.garage}, from ${formatUGX(mechanic.priceFrom)}.` : ""
       }`,
       metadata: {
         mechanicBookingId: booking.id,

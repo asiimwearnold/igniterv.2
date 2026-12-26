@@ -304,6 +304,96 @@ if (published.publishedId) {
   );
 }
 
+// ── 8. Car swap: validation, staff actions (publish refused, close) ───────
+const badSwapRes = await fetch(`${BASE}/api/sell`, {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({
+    kind: "swap",
+    name: "Smoke Swap Car",
+    category: "suv",
+    condition: "used",
+    year: 2018,
+    priceValue: 38000000,
+    sellerName: "Smoke Swapper",
+    phone: "+256700000002",
+  }),
+});
+check(
+  "swap: request without a swap target is refused (400)",
+  badSwapRes.status === 400,
+  `${badSwapRes.status}`,
+);
+
+const swapRes = await fetch(`${BASE}/api/sell`, {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({
+    kind: "swap",
+    name: "Smoke Swap Car",
+    category: "suv",
+    condition: "used",
+    year: 2018,
+    priceValue: 38000000,
+    swapFor: "Toyota Premio 2016 or newer, automatic",
+    swapBudget: 8000000,
+    paymentOptions: ["cash", "card"],
+    sellerName: "Smoke Swapper",
+    phone: "+256700000002",
+  }),
+});
+const swapped = await swapRes.json().catch(() => ({}));
+check(
+  "swap: request accepted (201)",
+  swapRes.status === 201 && Boolean(swapped.id),
+  `${swapRes.status} ${swapped.error ?? ""}`,
+);
+
+if (swapped.id) {
+  const srList = await fetch(`${BASE}/api/dashboard/sell-requests`, {
+    headers: { cookie: opsCookie },
+  });
+  const srJson = await srList.json().catch(() => []);
+  const sr = (Array.isArray(srJson) ? srJson : []).find((r) => r.id === swapped.id);
+  check(
+    "swap: admin list shows kind, target and payment options",
+    Boolean(sr) &&
+      sr.kind === "swap" &&
+      sr.swapFor === "Toyota Premio 2016 or newer, automatic" &&
+      Array.isArray(sr.paymentOptions) &&
+      sr.paymentOptions.includes("card"),
+    sr ? `${sr.kind} / ${sr.swapFor}` : "missing",
+  );
+
+  const pubSwap = await fetch(`${BASE}/api/dashboard/sell-requests`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json", cookie: opsCookie },
+    body: JSON.stringify({ id: swapped.id, action: "publish" }),
+  });
+  check(
+    "swap: staff cannot publish a swap request (400)",
+    pubSwap.status === 400,
+    `${pubSwap.status}`,
+  );
+
+  const closeSwap = await fetch(`${BASE}/api/dashboard/sell-requests`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json", cookie: opsCookie },
+    body: JSON.stringify({ id: swapped.id, action: "close" }),
+  });
+  const closedSwap = await closeSwap.json().catch(() => ({}));
+  check(
+    "swap: staff marks handled (closed)",
+    closeSwap.status === 200 && closedSwap.request?.status === "closed",
+    `${closeSwap.status}`,
+  );
+
+  await fetch(
+    `${BASE}/api/dashboard/sell-requests?id=${encodeURIComponent(swapped.id)}`,
+    { method: "DELETE", headers: { cookie: opsCookie } },
+  );
+}
+
 console.log(results.join("\n"));
 console.log(`\n${results.length - failed}/${results.length} checks passed`);
 process.exit(failed ? 1 : 0);

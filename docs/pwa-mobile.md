@@ -1,9 +1,9 @@
 # Installing Ignite RV on a phone (PWA) & the mobile app shell
 
 Ignite RV ships as an installable PWA. On phones (≤ 768px) the site renders a
-dedicated app shell — compact top app bar (cart + menu), slide-in menu drawer,
+dedicated app shell: compact top app bar (cart + menu), slide-in menu drawer,
 bottom tab bar (Shop · Rent · Parts · Sell · Account), bottom-sheet install
-prompt and an offline screen — and once installed it runs full-screen
+prompt and an offline screen: and once installed it runs full-screen
 (`display: standalone`) with dark status bar, safe-area padding for notches and
 offline browsing.
 
@@ -16,12 +16,12 @@ offline browsing.
   manifest `start_url` is `/marketplace?source=pwa` so installed launches skip
   the redirect hop. The service worker follows the redirect explicitly
   (`redirect: "follow"`, `cache: "no-store"`) and hands it back to the browser
-  so the URL updates — on a real phone the worker's own fetch carries the
+  so the URL updates: on a real phone the worker's own fetch carries the
   phone's mobile UA, which is what the proxy needs to see.
 - **Category shelves.** While browsing (no search, filters or custom sort)
   `/marketplace`, `/rent` and `/equipment` show horizontally scrolling category
-  rails — Featured, For rent, SUVs / Sedans / Trucks, and one rail per parts
-  category — with mandatory snap scrolling and one card per view (a sliver of
+  rails: Featured, For rent, SUVs / Sedans / Trucks, and one rail per parts
+  category: with mandatory snap scrolling and one card per view (a sliver of
   the next card peeks in as the swipe affordance). **See all** on a shelf
   applies that category and switches to the single-column results grid; **View
   all N** shows everything; **← Categories** returns to the rails. Any search,
@@ -39,7 +39,7 @@ offline browsing.
 ## Why installation "doesn't show up" on a phone
 
 Browsers only allow installing a PWA from a **secure context (HTTPS)**.
-`http://localhost:3000` works on the PC because `localhost` is trusted — but a
+`http://localhost:3000` works on the PC because `localhost` is trusted: but a
 phone opening `http://192.168.x.x:3000` over Wi‑Fi is **not** a secure context:
 no service worker, no install prompt, no home-screen app.
 
@@ -49,7 +49,7 @@ secure https:// address") instead of failing silently.
 ## How to install on a phone
 
 ### Android (Chrome / Edge / Samsung Internet)
-1. Open the site over **HTTPS** (a deployed domain, or a tunnel — see below).
+1. Open the site over **HTTPS** (a deployed domain, or a tunnel: see below).
 2. Chrome shows the install sheet → tap **Install app**; or use **⋮ → Install
    app / Add to Home screen**.
 3. The Ignite RV icon appears on the home screen; it opens full-screen.
@@ -82,7 +82,7 @@ In-app browsers cannot install PWAs. The install sheet tells the visitor to tap
 > `ALLOWED_DEV_ORIGINS=tunnel.example.com` in `.env.local`. Restart
 > `npm run dev:https` after changing it. If the browser console still shows
 > *"Blocked cross-origin request to Next.js dev resource /_next/webpack-hmr
-> from …"*, the running dev server predates the config — restart it. (The LAN
+> from …"*, the running dev server predates the config: restart it. (The LAN
 > IP changes with DHCP, which is why it is detected instead of hard-coded.)
 
 > The service worker is registered in **production builds** always, and in dev
@@ -93,7 +93,7 @@ In-app browsers cannot install PWAs. The install sheet tells the visitor to tap
 ## Troubleshooting: "buttons don't work on my phone" (dead menu / dead tabs)
 
 If the phone shows the app shell but the **menu (hamburger) button does nothing**
-— while the logo and bottom-tab links still navigate — the page's JavaScript
+— while the logo and bottom-tab links still navigate: the page's JavaScript
 chunks failed to load. That is the classic symptom of a **stale server left
 running from before a rebuild**: a `next start` process started before
 `npm run build` keeps serving old HTML that points at hashed JS chunks which no
@@ -143,13 +143,13 @@ load.
 ## Native app shell (Phase 1)
 
 Phones now behave like a screen-based app rather than web pages in an app
-frame. URLs, data and APIs are identical to the desktop site — only the
+frame. URLs, data and APIs are identical to the desktop site: only the
 presentation differs.
 
-**Screen model (`src/lib/app-shell.ts` — the single source of truth):**
-- **Tab roots** — `/marketplace`, `/rent`, `/equipment`, `/sell`, `/account`:
+**Screen model (`src/lib/app-shell.ts`: the single source of truth):**
+- **Tab roots**: `/marketplace`, `/rent`, `/equipment`, `/sell`, `/account`:
   logo app bar + bottom tab bar. Tab switches cross-fade; the tab bar stays.
-- **Pushed screens** — everything else (`/listings/*`, `/cart`, `/checkout`,
+- **Pushed screens**: everything else (`/listings/*`, `/cart`, `/checkout`,
   `/login`, `/register`, `/mechanics`, `/mechanics/*`, `/school`, `/licences`,
   `/hosts`, `/partners`, `/services`, `/contact`, `/partner*`, `/compare`, 404,
   offline):
@@ -168,19 +168,19 @@ page fade). Tab roots remember their scroll offset; Back restores the previous
 screen's scroll; forward navigation starts at the top.
 
 **Primitives (`src/components/shell/`):**
-- `BottomSheet` — rises from the bottom, drag-to-dismiss, backdrop tap,
+- `BottomSheet`: rises from the bottom, drag-to-dismiss, backdrop tap,
   Escape, scroll lock, focus restore, and **Back closes it** (one history
   entry; never closes the app). Optional `headerAction` (e.g. "Clear all"), a
   pinned `footer` (e.g. "Show N results") and `size="full"` for media viewers
-  (no grabber/drag, the body gets the whole screen — the photo lightbox).
-- `ActionBar` — fixed bottom CTA bar for pushed screens (portalled, lifted
+  (no grabber/drag, the body gets the whole screen: the photo lightbox).
+- `ActionBar`: fixed bottom CTA bar for pushed screens (portalled, lifted
   above the keyboard).
-- `Toast` — app toasts via `toast(message, tone)` + one `<Toaster />`.
-- `Skeleton` — shimmer placeholders (`SkeletonListingCard`, `SkeletonGrid`,
+- `Toast`: app toasts via `toast(message, tone)` + one `<Toaster />`.
+- `Skeleton`: shimmer placeholders (`SkeletonListingCard`, `SkeletonGrid`,
   `SkeletonLines`).
-- `FormField` — label + control + hint/error wrapper (`aria-describedby`
+- `FormField`: label + control + hint/error wrapper (`aria-describedby`
   friendly).
-- `useKeyboardInset` — `visualViewport` → `--kb-inset` + `kb-open`; the tab bar
+- `useKeyboardInset`: `visualViewport` → `--kb-inset` + `kb-open`; the tab bar
   hides while typing and the action bar/sheet lift above the keyboard.
 - Tokens on phones: `--appbar-h: 56px`, `--actionbar-h: 68px`, `--tap: 48px`,
   `--tabbar-h: 62px`; no phone type below 12px; inputs stay 16px (no iOS zoom).
@@ -190,8 +190,8 @@ action bar or the shell motion.
 
 ## Sell flow + photos (Phase 2)
 
-`/sell` on phones is a seven-step flow — **What → Details → Price → Photos →
-About → Contact → Review** — submitting through the same `POST /api/sell`
+`/sell` on phones is a seven-step flow: **What → Details → Price → Photos →
+About → Contact → Review**: submitting through the same `POST /api/sell`
 endpoint with the same `sellRequestSchema` payload the desktop form uses. The
 desktop sell page is untouched (it is simply hidden on phones).
 
@@ -210,7 +210,7 @@ desktop sell page is untouched (it is simply hidden on phones).
   returned URLs go into `imageUrls[]`, an optional array on the shared sell
   schema and `SellRequest` record.
 - **Storage**: runtime uploads live in the gitignored `<project>/uploads/`
-  folder and are served by `GET /api/uploads/[...path]` — not `public/`, because
+  folder and are served by `GET /api/uploads/[...path]`: not `public/`, because
   Next only serves public files it knew about at build time (an upload written
   after `next build` 404s from `public/`). The staff dashboard's car photo
   upload uses the same helper, so it works in production too. Seed images stay
@@ -221,15 +221,15 @@ desktop sell page is untouched (it is simply hidden on phones).
 ## Marketplace, listing detail and account (Phase 3)
 
 Three more phone screens were rebuilt as app screens. Same URLs, same APIs,
-same Zod schemas — the desktop DOM and CSS paths are unchanged.
+same Zod schemas: the desktop DOM and CSS paths are unchanged.
 
 **Marketplace / rent / parts header (phones)**
 - The sticky row is one **search pill** (leading icon, own ✕ clear button,
   `enterKeyHint="search"`, native webkit clear suppressed) plus a **48px filter
   button** with a count badge. The old "Search" submit button and the sort
   `<select>` are gone on phones (search was already live on every keystroke).
-- **Departments** are a 4-segment control — All · Buy · Rent · Parts (with
-  counts) — that fits 360px without scrolling; it is not shown on the locked
+- **Departments** are a 4-segment control: All · Buy · Rent · Parts (with
+  counts): that fits 360px without scrolling; it is not shown on the locked
   views (`/rent`, `/equipment`) or while the keyboard is open (`html.kb-open`).
 - **Active-filter chips**: one removable chip per facet selection (Category,
   Condition, Price band, Listing type, Inspected, equipment fitment/import)
@@ -241,7 +241,7 @@ same Zod schemas — the desktop DOM and CSS paths are unchanged.
 - Browsing is unchanged: category shelves with `View all N →` / `See all →`.
   Typing, filtering or sorting switches to the single-column grid as before.
 
-**Filter sheet (phones)** — replaces the sideways sidebar drawer
+**Filter sheet (phones)**: replaces the sideways sidebar drawer
 - The facet markup is shared with the desktop `<aside>` (`renderFacets`), so
   both stay in sync. On phones it renders inside `BottomSheet`: **Sort by**
   radio rows on top, then the facet groups as accordions (a group with a
@@ -261,11 +261,11 @@ same Zod schemas — the desktop DOM and CSS paths are unchanged.
   image + thumb strip.
 - Under the price: 3 compact rate cards, then **quick-fact tiles** (Year,
   Mileage, Type, Colour / Fits, Years, Brand, Condition) built by
-  `quickFacts()` — the full spec grid remains in Overview.
+  `quickFacts()`: the full spec grid remains in Overview.
 - **Tabs are replaced by stacked sections** (Overview, Reviews) plus a contact
   row (WhatsApp / Call with Tabler icons, no emoji).
 - **Fixed `ActionBar`**: save + compare icon toggles and the listing's primary
-  CTA — `Add to cart` (disabled when out of stock), `Inquire to buy`,
+  CTA: `Add to cart` (disabled when out of stock), `Inquire to buy`,
   `Book rental`, or `Buy` + `Book` for cars that are both. Add-to-cart confirms
   with a toast on phones.
 - **Buy inquiry / Book rental** open in bottom sheets from the ActionBar using
@@ -274,7 +274,7 @@ same Zod schemas — the desktop DOM and CSS paths are unchanged.
 
 **Account (logged in)**
 - The 12-tab desktop strip becomes a **hub**: identity row (email · phone +
-  48px sign-out button) and **grouped cards** — Your activity / Saved / You —
+  48px sign-out button) and **grouped cards**: Your activity / Saved / You —
   with one 56px row per section (icon, label, count badge, chevron) driven by
   the same purpose-aware `visibleTabs`.
 - Tapping a row **pushes the section**: AppBar back + section title, tab bar
@@ -292,9 +292,9 @@ same Zod schemas — the desktop DOM and CSS paths are unchanged.
 
 ## Verification tooling
 
-- `npm run pwa:check -- --url <origin>` — HTTP installability checklist for Chrome/Android
+- `npm run pwa:check -- --url <origin>`: HTTP installability checklist for Chrome/Android
   (manifest, icons with real PNG dimensions, start_url, service worker, HTTPS).
-- `npm run smoke:pwa` (needs `next start -p 3011` + Chrome/Edge) — 95 checks:
+- `npm run smoke:pwa` (needs `next start -p 3011` + Chrome/Edge): 95 checks:
   manifest/icons/screenshots + headers, phone `/` → `/marketplace` (302) while
   desktop and crawlers stay on home, `Page.getInstallabilityErrors` (must be
   empty), service worker activation + control, server redirects through the
@@ -307,14 +307,14 @@ same Zod schemas — the desktop DOM and CSS paths are unchanged.
   category shelves → "See all" → single-column results grid, hidden website copy,
   drawer, install sheet once-per-session + manual, desktop layout untouched).
 - `npm run smoke:mobile` (needs `next start -p 3011`, Chrome/Edge and the seeded
-  test accounts) — 361 checks across **all 40 routes** at 390×844 (public,
+  test accounts): 361 checks across **all 40 routes** at 390×844 (public,
   customer, partner and staff): phone `/` lands on `/marketplace`, no
-  horizontal overflow, every route classified into its shell kind — tab roots
+  horizontal overflow, every route classified into its shell kind: tab roots
   (`/marketplace`, `/rent`, `/equipment`, `/sell`, `/account`) show the 5-tab
   bar + active tab + 44px menu + tab-bar padding, pushed screens show the
   AppBar back chevron (≥44px) + screen title with **no tab bar** and no dead
   padding (screens with an `ActionBar` must reserve its height instead),
-  overlays (`/account?tab=school`) show the AppBar with no tab bar — plus slim
+  overlays (`/account?tab=school`) show the AppBar with no tab bar: plus slim
   app footer, no marketing prose (hero blurb, Sections chip, footer grid),
   self-hosted font resolution, category shelves scrolling horizontally on
   `/marketplace`, `/rent` and `/equipment`, shelf "See all" → filtered
@@ -343,6 +343,6 @@ same Zod schemas — the desktop DOM and CSS paths are unchanged.
   `?tab=` URL, Back restores the hub; Profile has password toggles + sign out)
   and the seeded buyer (hub shows Orders with its count, no School);
   `/garage` lands on `/account`.
-- `npm run smoke:compare` — 12 checks. Starts from a clean Chrome profile and
+- `npm run smoke:compare`: 12 checks. Starts from a clean Chrome profile and
   targets the visible results grid only (the phone category shelves are also
   in the DOM, hidden on desktop, with duplicate cards).
