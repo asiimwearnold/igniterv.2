@@ -17,7 +17,9 @@ export type DevTaskArea =
   | "payments"
   | "platform"
   | "ui"
-  | "devtools";
+  | "devtools"
+  | "catalog"
+  | "accounts";
 
 export type DevTaskPhase =
   | "p0-review"
@@ -26,6 +28,15 @@ export type DevTaskPhase =
   | "p3-realtime"
   | "p4-scale"
   | "p5-board"
+  | "m0-hygiene"
+  | "s-seams"
+  | "m1-comms"
+  | "m2-scheduler"
+  | "m3-money"
+  | "m4-portals"
+  | "m5-trust"
+  | "m6-negotiation"
+  | "m7-ops"
   | "misc";
 
 export type DevTaskPriority = "p0" | "p1" | "p2";
@@ -60,6 +71,8 @@ export const DEV_AREA_LABELS: Record<DevTaskArea, string> = {
   platform: "Platform",
   ui: "UI",
   devtools: "Dev tools",
+  catalog: "Catalog",
+  accounts: "Accounts",
 };
 
 export const DEV_PHASE_LABELS: Record<DevTaskPhase, string> = {
@@ -69,6 +82,15 @@ export const DEV_PHASE_LABELS: Record<DevTaskPhase, string> = {
   "p3-realtime": "P3 Realtime",
   "p4-scale": "P4 Scale-out",
   "p5-board": "P5 Board",
+  "m0-hygiene": "M0 Hygiene",
+  "s-seams": "S Seams",
+  "m1-comms": "M1 Comms",
+  "m2-scheduler": "M2 Scheduler",
+  "m3-money": "M3 Money loop",
+  "m4-portals": "M4 Portals",
+  "m5-trust": "M5 Trust",
+  "m6-negotiation": "M6 Negotiation",
+  "m7-ops": "M7 Ops depth",
   misc: "Misc",
 };
 
