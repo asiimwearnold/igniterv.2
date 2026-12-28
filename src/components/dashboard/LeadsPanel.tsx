@@ -2,7 +2,12 @@
 
 import PhoneContact from "./PhoneContact";
 import LeadDetailDrawer from "./LeadDetailDrawer";
+import KpiStrip from "./ui/KpiStrip";
+import ListState from "./ui/ListState";
+import PageHead from "./ui/PageHead";
+import Panel from "./ui/Panel";
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { IconPhone } from "@tabler/icons-react";
 import { useCall } from "@/components/call/CallProvider";
 import type { Submission, SubmissionStatus } from "@/lib/types";
@@ -22,6 +27,12 @@ type Stats = {
 
 type AgentOption = { id: string; name: string };
 type ViewFilter = "all" | "students" | "sales" | "fleet" | "new" | "called";
+
+const VIEWS: ViewFilter[] = ["all", "new", "called", "students", "sales", "fleet"];
+
+function parseView(value: string | null): ViewFilter {
+  return value && (VIEWS as string[]).includes(value) ? (value as ViewFilter) : "all";
+}
 
 type EnrichedSubmission = Submission & {
   account?: {
@@ -108,13 +119,23 @@ function hasMore(s: EnrichedSubmission): boolean {
 
 export default function LeadsPanel() {
   const agent = useAgent();
+  const searchParams = useSearchParams();
   const [stats, setStats] = useState<Stats | null>(null);
   const [submissions, setSubmissions] = useState<EnrichedSubmission[]>([]);
-  const [view, setView] = useState<ViewFilter>("all");
+  const [view, setView] = useState<ViewFilter>(() => parseView(searchParams.get("view")));
   const [typeFilter, setTypeFilter] = useState("");
   const [agents, setAgents] = useState<AgentOption[]>([]);
   const [assigning, setAssigning] = useState<string | null>(null);
   const [selected, setSelected] = useState<EnrichedSubmission | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  // Deep link from the board: /dashboard/leads?open=<ticketId> opens that lead.
+  const openId = searchParams.get("open");
+  const [closedOpenId, setClosedOpenId] = useState<string | null>(null);
+  const deepLinked =
+    openId && openId !== closedOpenId ? submissions.find((s) => s.id === openId) ?? null : null;
+  const activeLead = selected ?? deepLinked;
 
   const isAdmin = agent?.role === "admin";
   const myId = agent?.id ?? "";
@@ -138,14 +159,21 @@ export default function LeadsPanel() {
     ])
       .then(async ([statsRes, subsRes]) => {
         if (!active) return;
-        if (statsRes.ok) setStats(await statsRes.json());
-        if (subsRes.ok) setSubmissions(await subsRes.json());
+        if (!statsRes.ok || !subsRes.ok) throw new Error("Could not load the requests.");
+        setStats(await statsRes.json());
+        setSubmissions(await subsRes.json());
+        setLoadError(null);
       })
-      .catch(() => {});
+      .catch((e: unknown) => {
+        if (active) setLoadError(e instanceof Error ? e.message : "Could not load the requests.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -184,93 +212,115 @@ export default function LeadsPanel() {
     return true;
   });
 
+  const called = submissions.filter((s) => (s.callCount ?? 0) > 0).length;
+  const tiles: { key: string; label: string; value: number; view: ViewFilter }[] = [
+    { key: "all", label: "All requests", value: stats?.total ?? submissions.length, view: "all" },
+    { key: "new", label: "Awaiting contact", value: stats?.newLeads ?? 0, view: "new" },
+    { key: "called", label: "Called", value: called, view: "called" },
+    { key: "students", label: "Students", value: stats?.students ?? 0, view: "students" },
+    { key: "sales", label: "Sales", value: stats?.salesProspects ?? 0, view: "sales" },
+    { key: "fleet", label: "Fleet", value: stats?.fleetCorporate ?? 0, view: "fleet" },
+  ];
+
   return (
     <>
-      <div className="dashboard-page-title">
-        <h2>Leads &amp; Inquiries</h2>
-        <p>
-          {isAdmin
-            ? "All website submissions: assign and track every lead"
-            : "Your assigned leads and unassigned inquiries"}
-        </p>
-      </div>
+      <PageHead
+        title="Leads"
+        sub={
+          isAdmin
+            ? "All website requests: assign and track every lead"
+            : "Your assigned leads and unassigned inquiries"
+        }
+      />
 
-      {stats && (
-        <div className="dashboard-stats">
-          <div className="stat-card">
-            <div className="stat-value">{stats.newLeads}</div>
-            <div className="stat-title">Awaiting contact</div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-value">{stats.thisWeek}</div>
-            <div className="stat-title">This week</div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-value">{stats.students}</div>
-            <div className="stat-title">Students</div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-value">{stats.licensePending}</div>
-            <div className="stat-title">Licenses in progress</div>
-          </div>
-          {isAdmin && (
-            <div className="stat-card">
-              <div className="stat-value">{stats.total}</div>
-              <div className="stat-title">Total all time</div>
-            </div>
-          )}
-        </div>
-      )}
+      <KpiStrip
+        label="Filter requests"
+        items={tiles.map((t) => ({
+          key: t.key,
+          label: t.label,
+          value: t.value,
+          active: view === t.view,
+          onSelect: () => {
+            setView(t.view);
+            setTypeFilter("");
+          },
+        }))}
+      />
 
-      <div className="dashboard-filters">
-        {(["all", "new", "called", "students", "sales", "fleet"] as const).map((v) => (
-          <button
-            key={v}
-            type="button"
-            className={`filter-btn${view === v ? " active" : ""}`}
-            onClick={() => {
-              setView(v);
-              setTypeFilter("");
-            }}
-          >
-            {v === "all" ? "All" : v.charAt(0).toUpperCase() + v.slice(1)}
-          </button>
-        ))}
-        <select
-          value={typeFilter}
-          onChange={(e) => {
-            setTypeFilter(e.target.value);
-            setView("all");
-          }}
-        >
-          <option value="">All types</option>
-          {Object.entries(submissionTypeLabels).map(([k, v]) => (
-            <option key={k} value={k}>
-              {v}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {selected && (
+      {activeLead && (
         <LeadDetailDrawer
-          lead={selected}
-          onClose={() => setSelected(null)}
+          lead={activeLead}
+          onClose={() => {
+            setSelected(null);
+            setClosedOpenId(openId);
+          }}
           onChanged={load}
         />
       )}
 
-      <div className="dashboard-table-wrap">
-        {filtered.length === 0 ? (
-          <p className="dashboard-empty">No submissions match this filter.</p>
+      <Panel
+        title="Requests"
+        meta={
+          loading
+            ? "Loading…"
+            : `${filtered.length} shown${stats ? ` · ${stats.thisWeek} this week` : ""}`
+        }
+        actions={
+          <select
+            className="status-select"
+            value={typeFilter}
+            aria-label="Filter by request type"
+            onChange={(e) => {
+              setTypeFilter(e.target.value);
+              setView("all");
+            }}
+          >
+            <option value="">All types</option>
+            {Object.entries(submissionTypeLabels).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
+            ))}
+          </select>
+        }
+      >
+        {loading ? (
+          <ListState kind="loading" rows={6} />
+        ) : loadError ? (
+          <ListState
+            kind="error"
+            message={loadError}
+            onRetry={() => {
+              setLoading(true);
+              setLoadError(null);
+              setReloadKey((k) => k + 1);
+            }}
+          />
+        ) : filtered.length === 0 ? (
+          <ListState
+            kind="empty"
+            message="No requests match this filter."
+            action={
+              <button
+                type="button"
+                className="dash-linkbtn"
+                onClick={() => {
+                  setView("all");
+                  setTypeFilter("");
+                }}
+              >
+                Clear filters
+              </button>
+            }
+          />
         ) : (
-          <table className="dashboard-table dashboard-table--compact">
+          <div className="dashboard-table-wrap">
+            <table className="dashboard-table dashboard-table--compact">
             <thead>
               <tr>
                 <th>Date</th>
                 <th>Name</th>
                 <th>Phone</th>
-                <th>Contacted</th>
                 <th>Request</th>
                 <th>Details</th>
                 {isAdmin ? <th>Assign / status</th> : <th>Status</th>}
@@ -278,96 +328,121 @@ export default function LeadsPanel() {
             </thead>
             <tbody>
               {filtered.map((s) => (
-                <tr key={s.id} className={s.assignedAgentId === myId ? "row--mine" : ""}>
+                <tr
+                  key={s.id}
+                  className={`lead-row${s.assignedAgentId === myId ? " row--mine" : ""}`}
+                  tabIndex={0}
+                  onClick={() => setSelected(s)}
+                  onKeyDown={(e) => {
+                    if (e.target !== e.currentTarget) return;
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSelected(s);
+                    }
+                  }}
+                >
                   <td>
-                    {new Date(s.createdAt).toLocaleDateString("en-UG", {
-                      day: "numeric",
-                      month: "short",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </td>
-                  <td>
-                    <strong>{s.name}</strong>
-                    {s.email && (
-                      <div style={{ color: "#666", fontSize: "0.8rem" }}>
-                        {s.email}
-                      </div>
-                    )}
-                  </td>
-                  <td>
-                    <PhoneContact phone={s.phone} name={s.name} />
-                  </td>
-                  <td>
-                    {s.lastContactedAt ? (
-                      <div className="lead-contacted">
-                        {new Date(s.lastContactedAt).toLocaleDateString("en-UG", {
+                    <div className="dash-cell">
+                      <span className="dash-cell__main">
+                        {new Date(s.createdAt).toLocaleDateString("en-UG", {
                           day: "numeric",
                           month: "short",
+                          hour: "2-digit",
+                          minute: "2-digit",
                         })}
-                        {" · "}
-                        {s.callCount ?? 0}×
-                      </div>
-                    ) : (
-                      <span style={{ color: "#666", fontSize: "0.78rem" }}>—</span>
-                    )}
-                  </td>
-                  <td>
-                    <div style={{ fontWeight: 600 }}>{submissionTypeLabels[s.type]}</div>
-                    <div style={{ marginTop: "0.2rem" }}>
-                      <span className={accountBadge(s).cls}>{accountBadge(s).label}</span>
+                      </span>
+                      {s.lastContactedAt ? (
+                        <span className="lead-contacted">
+                          Called{" "}
+                          {new Date(s.lastContactedAt).toLocaleDateString("en-UG", {
+                            day: "numeric",
+                            month: "short",
+                          })}
+                          {" · "}
+                          {s.callCount ?? 0}×
+                        </span>
+                      ) : (
+                        <span className="dash-cell__sub">Not called yet</span>
+                      )}
                     </div>
-                    {s.requestStatus && (
-                      <div className="lead-request-status">{s.requestStatus}</div>
-                    )}
-                  </td>
-                  <td className="lead-details">
-                    {s.message && (
-                      <div className="lead-details__msg" title={s.message}>
-                        {s.message}
-                      </div>
-                    )}
-                    {summaryLine(s) && (
-                      <div className="lead-details__meta">{summaryLine(s)}</div>
-                    )}
-                    {hasMore(s) && (
-                      <details className="lead-more">
-                        <summary>More</summary>
-                        <div className="lead-more__body">
-                          {s.message && <div>{s.message}</div>}
-                          {visibleMeta(s).map(([k, v]) => (
-                            <div key={k}>{k}: {v}</div>
-                          ))}
-                        </div>
-                      </details>
-                    )}
                   </td>
                   <td>
-                    <div className="lead-manage">
-                      <button
-                        type="button"
-                        className="btn-outline"
-                        onClick={() => setSelected(s)}
-                        style={{ fontSize: "0.78rem", padding: "0.35rem 0.7rem" }}
-                      >
-                        Details
-                      </button>
+                    <div className="dash-cell">
+                      <span className="dash-cell__main dash-trunc" title={s.name}>
+                        {s.name}
+                      </span>
+                      {s.email && (
+                        <span
+                          className="dash-cell__sub dash-trunc dash-trunc--sm"
+                          title={s.email}
+                        >
+                          {s.email}
+                        </span>
+                      )}
+                    </div>
+                  </td>
+                  <td onClick={(e) => e.stopPropagation()}>
+                    <span className="phone-contact">
+                      <PhoneContact phone={s.phone} name={s.name} />
                       {s.account?.customerId && (
                         <button
                           type="button"
                           className="btn-outline"
                           disabled={phase.kind !== "idle"}
                           onClick={() => callClient(s.account!.customerId!, s.id)}
+                          aria-label={`Call ${s.name} in app`}
+                          title="Call in app"
                           style={{
                             gap: "0.3rem",
-                            fontSize: "0.78rem",
-                            padding: "0.35rem 0.7rem",
                             opacity: phase.kind === "idle" ? 1 : 0.5,
                           }}
                         >
-                          <IconPhone size={14} aria-hidden /> Call
+                          <IconPhone size={14} aria-hidden />
                         </button>
                       )}
+                    </span>
+                  </td>
+                  <td>
+                    <div className="dash-cell">
+                      <span className="dash-cell__main">{submissionTypeLabels[s.type]}</span>
+                      <div className="dash-line">
+                        <span className={accountBadge(s).cls}>{accountBadge(s).label}</span>
+                        {s.requestStatus && (
+                          <span className="lead-request-status">{s.requestStatus}</span>
+                        )}
+                      </div>
+                    </div>
+                  </td>
+                  <td className="lead-details">
+                    <div className="dash-cell">
+                      {s.message && (
+                        <span className="lead-details__msg" title={s.message}>
+                          {s.message}
+                        </span>
+                      )}
+                      {summaryLine(s) && (
+                        <span
+                          className="dash-cell__sub dash-trunc"
+                          title={summaryLine(s) ?? undefined}
+                        >
+                          {summaryLine(s)}
+                        </span>
+                      )}
+                      {hasMore(s) && (
+                        <details className="lead-more">
+                          <summary>More</summary>
+                          <div className="lead-more__body">
+                            {s.message && <div>{s.message}</div>}
+                            {visibleMeta(s).map(([k, v]) => (
+                              <div key={k}>{k}: {v}</div>
+                            ))}
+                          </div>
+                        </details>
+                      )}
+                    </div>
+                  </td>
+                  <td onClick={(e) => e.stopPropagation()}>
+                    <div className="lead-manage">
                       {isAdmin &&
                         (assigning === s.id ? (
                           <span style={{ color: "#888", fontSize: "0.8rem" }}>Saving…</span>
@@ -406,9 +481,10 @@ export default function LeadsPanel() {
                 </tr>
               ))}
             </tbody>
-          </table>
+            </table>
+          </div>
         )}
-      </div>
+      </Panel>
     </>
   );
 }

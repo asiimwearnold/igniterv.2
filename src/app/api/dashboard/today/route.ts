@@ -7,6 +7,7 @@ import { getProviders } from "@/lib/providers-store";
 import { getSellRequests } from "@/lib/sell-store";
 import { getLicenseApplications, getSubmissions } from "@/lib/store";
 import { providerKindLabels, submissionTypeLabels } from "@/lib/types";
+import { buildWorkload } from "@/lib/workload-server";
 
 type NeedsActionKind =
   | "lead"
@@ -118,13 +119,31 @@ export async function GET() {
       })),
     ].sort((a, b) => new Date(b.age).getTime() - new Date(a.age).getTime());
 
+    const counters = {
+      awaitingContact: newLeads.length,
+      pendingReviews: pendingSell.length + pendingHosts.length + pendingProviders.length,
+      bookingsToConfirm: toConfirmMechanic.length + toConfirmRental.length,
+      licensesInProgress: licensesInProgress.length,
+    };
+
+    // The header gauge: needle from `counters`, arrow from today's in/out flow.
+    const workload = await buildWorkload({
+      role: agent.role,
+      counters,
+      arrivedSources: [
+        ...visibleSubmissions,
+        ...sellRequests,
+        ...hostApps,
+        ...providers,
+        ...mechanicBookings,
+        ...bookings,
+        ...licenses,
+      ],
+    });
+
     return NextResponse.json({
-      counters: {
-        awaitingContact: newLeads.length,
-        pendingReviews: pendingSell.length + pendingHosts.length + pendingProviders.length,
-        bookingsToConfirm: toConfirmMechanic.length + toConfirmRental.length,
-        licensesInProgress: licensesInProgress.length,
-      },
+      counters,
+      workload,
       needsAction,
       recent: visibleSubmissions.slice(0, 8).map((s) => ({
         id: s.id,

@@ -1,0 +1,338 @@
+/* ══════════════════════════════════════════════════════════════
+   HEADER WORKLOAD GAUGE
+   Car-instrument chip in the dashboard header, plus the popover
+   (desktop) or bottom sheet (phone) it opens. WorkGauge.tsx draws
+   the dial in SVG; this file is colour, geometry and motion only.
+   ══════════════════════════════════════════════════════════════ */
+
+.work-chip {
+  display: inline-flex;
+  align-items: center;
+}
+
+.work-chip--loading {
+  width: 172px;
+  height: 36px;
+  border: 1px solid #222;
+  border-radius: 8px;
+  background: #121212;
+  animation: work-chip-breathe 1.4s ease-in-out infinite;
+}
+
+@keyframes work-chip-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.work-chip__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.45rem;
+  min-width: 172px;
+  height: 36px;
+  padding: 0 0.6rem 0 0.25rem;
+  border: 1px solid #2a2a2a;
+  border-radius: 8px;
+  background: #141414;
+  color: var(--off-white);
+  font-family: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.work-chip__btn:hover {
+  border-color: #3a3a3a;
+}
+
+.work-chip__dial {
+  display: inline-flex;
+  width: 30px;
+  height: 28px;
+  flex: 0 0 auto;
+}
+
+.work-chip__dial svg,
+.work-pop__dial svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.work-chip__text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.work-chip__count {
+  font-family: var(--font-bebas), "Bebas Neue", sans-serif;
+  font-size: 1.15rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.work-chip__caption {
+  font-size: 0.7rem;
+  color: #8a8a8a;
+}
+
+.work-chip__trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  margin-left: auto;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.work-chip__trend--falling {
+  color: #2ecc9b;
+  background: rgba(46, 204, 155, 0.12);
+}
+
+.work-chip__trend--rising {
+  color: #f0a020;
+  background: rgba(240, 160, 32, 0.12);
+}
+
+.work-chip__trend--steady {
+  color: #8a8a8a;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* ── The dial (SVG) ── */
+
+.work-gauge {
+  display: block;
+  overflow: visible;
+}
+
+.work-gauge__track {
+  stroke: #1e1e1e;
+}
+
+.work-gauge__redline {
+  stroke: rgba(232, 68, 10, 0.22);
+}
+
+.work-gauge__tick {
+  stroke: #333;
+  transition: stroke 0.4s ease;
+}
+
+.work-gauge__tick--major {
+  stroke: #5c5c5c;
+}
+
+.work-gauge__tick--red {
+  stroke: #a33a18;
+}
+
+/* The coloured sweep eases to each value; the zone class picks the colour. */
+.work-gauge__arc {
+  stroke: #8a8a8a;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.4s ease;
+}
+
+.work-gauge--calm .work-gauge__arc {
+  stroke: #8a8a8a;
+}
+
+.work-gauge--normal .work-gauge__arc {
+  stroke: var(--fire, #e8440a);
+}
+
+.work-gauge--busy .work-gauge__arc {
+  stroke: #f0a020;
+}
+
+.work-gauge--backed_up .work-gauge__arc {
+  stroke: #ff3b30;
+  animation: work-gauge-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes work-gauge-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* transform-box: view-box makes 100px 84px the dial centre (the CX/CY in
+   WorkGauge.tsx) no matter how large the SVG is rendered. */
+.work-gauge__needle {
+  fill: #f5f2ed;
+  transform-box: view-box;
+  transform-origin: 100px 84px;
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.work-gauge__hub {
+  fill: #151515;
+  stroke: #2f2f2f;
+}
+
+.work-gauge__pin {
+  fill: var(--fire, #e8440a);
+}
+
+.work-gauge__value {
+  fill: #f5f2ed;
+  font-family: var(--font-bebas), "Bebas Neue", sans-serif;
+  font-size: 42px;
+  letter-spacing: 0.03em;
+}
+
+.work-gauge__label {
+  fill: #8a8a8a;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ── Popover body (desktop panel and phone sheet share it) ── */
+
+.work-pop {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.8rem 0.95rem 0.9rem;
+}
+
+.work-pop__dial {
+  width: 100%;
+  max-width: 150px;
+  height: 130px;
+  margin: 0 auto;
+}
+
+.work-pop__flow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.65rem;
+  margin: 0;
+  font-size: 0.78rem;
+  color: #9a9a9a;
+}
+
+.work-pop__flow strong {
+  color: var(--off-white);
+  font-variant-numeric: tabular-nums;
+}
+
+.work-pop__net {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.work-pop__net--falling {
+  color: #2ecc9b;
+  background: rgba(46, 204, 155, 0.12);
+}
+
+.work-pop__net--rising {
+  color: #f0a020;
+  background: rgba(240, 160, 32, 0.12);
+}
+
+.work-pop__net--steady {
+  color: #8a8a8a;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.work-pop__lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid #222;
+}
+
+.work-pop__line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 38px;
+  padding: 0 0.2rem;
+  border-bottom: 1px solid #1e1e1e;
+  color: var(--off-white);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.work-pop__line:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.work-pop__count {
+  font-family: var(--font-bebas), "Bebas Neue", sans-serif;
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.work-pop__note {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: #7c7c7c;
+}
+
+/* ── Phone: dial only (the app bar title needs the room) ── */
+
+@media (max-width: 768px) {
+  .work-chip--loading {
+    width: 44px;
+    height: 44px;
+  }
+
+  .work-chip__btn {
+    min-width: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .work-chip__dial {
+    width: 32px;
+    height: 30px;
+  }
+
+  .work-chip__text,
+  .work-chip__trend {
+    display: none;
+  }
+
+  /* The sheet is the phone surface, so its rows take the full 44px target. */
+  .work-pop__line {
+    min-height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-chip--loading,
+  .work-gauge--backed_up .work-gauge__arc {
+    animation: none;
+  }
+
+  .work-gauge__arc,
+  .work-gauge__needle,
+  .work-gauge__tick {
+    transition: none;
+  }
+}

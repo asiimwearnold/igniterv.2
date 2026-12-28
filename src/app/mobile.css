@@ -1215,6 +1215,8 @@ body {
   .nav-drawer,
   .nav-drawer-backdrop,
   .install-sheet,
+  .sheet-panel,
+  .sheet-backdrop,
   .app-pill {
     animation: none !important;
     transition: none !important;
@@ -1359,6 +1361,24 @@ body {
   justify-content: center;
 }
 
+/* Secondary footer action (drawer Cancel): visible at every width, unlike
+   .dashboard-logout which phones hide. */
+.sheet-foot__btn--ghost {
+  border: 1px solid #333;
+  border-radius: 8px;
+  background: transparent;
+  color: #c9c9c9;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sheet-foot__btn--ghost:hover {
+  border-color: #4a4a4a;
+  color: var(--off-white);
+}
+
 /* Desktop: sheets render as centered dialogs instead of phone bottom sheets.
    Placed after the base .sheet-* rules so the overrides win the cascade. */
 @media (min-width: 769px) {
@@ -1420,6 +1440,32 @@ body {
     padding: 0;
     gap: 0;
     overflow: hidden;
+  }
+
+  /* Edit-flow drawer: right-anchored, full height (car, equipment, host,
+     mechanic and sell-request edits, plus lead details). Phones keep the
+     bottom sheet, so this only ever changes the desktop surface. */
+  .sheet-root--drawer {
+    /* Column flex: align-items is the horizontal axis, so flex-end = right. */
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .sheet-panel--drawer {
+    width: min(540px, calc(100vw - 40px));
+    height: 100dvh;
+    max-height: 100dvh;
+    border: none;
+    border-left: 1px solid #2a2a2a;
+    border-radius: 0;
+    box-shadow: -30px 0 90px rgba(0, 0, 0, 0.6);
+    animation: app-drawer-in 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .sheet-panel--drawer .sheet-body {
+    flex: 1;
+    min-height: 0;
+    padding-bottom: 1.5rem;
   }
 }
 

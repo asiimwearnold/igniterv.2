@@ -3,11 +3,16 @@
 import Link from "next/link";
 import PhoneContact from "./PhoneContact";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
-import type { HostApplication } from "@/lib/types";
+import type { HostApplication, HostApplicationStatus } from "@/lib/types";
 import { hostApplicationStatusLabels } from "@/lib/types";
 import { getPlan } from "@/data/rental-plans";
 import ExcelImport from "@/components/shell/ExcelImport";
+import BottomSheet from "@/components/shell/BottomSheet";
 import { formatRate, formatUGX } from "@/lib/pricing";
+import KpiStrip from "./ui/KpiStrip";
+import ListState from "./ui/ListState";
+import PageHead from "./ui/PageHead";
+import Panel from "./ui/Panel";
 import { listingHref } from "@/lib/slug";
 import {
   INSPECTION_STANDARD,
@@ -23,6 +28,10 @@ export default function HostsPanel() {
   const [msg, setMsg] = useState("");
   const [msgType, setMsgType] = useState<"ok" | "err">("ok");
   const [approving, setApproving] = useState<HostApplication | null>(null);
+  const [filter, setFilter] = useState<HostApplicationStatus | "all">("all");
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/dashboard/hosts");
@@ -32,15 +41,28 @@ export default function HostsPanel() {
   useEffect(() => {
     let active = true;
     fetch("/api/dashboard/hosts")
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data: HostApplication[]) => {
-        if (active) setApps(Array.isArray(data) ? data : []);
+      .then((res) => {
+        if (!res.ok) throw new Error("Could not load host applications.");
+        return res.json() as Promise<HostApplication[]>;
       })
-      .catch(() => {});
+      .then((data) => {
+        if (active) {
+          setApps(Array.isArray(data) ? data : []);
+          setLoadError(null);
+        }
+      })
+      .catch((e: unknown) => {
+        if (active) {
+          setLoadError(e instanceof Error ? e.message : "Could not load host applications.");
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   async function act(id: string, action: "approve" | "reject") {
     setBusy(id);
@@ -86,7 +108,7 @@ export default function HostsPanel() {
     setBusy(null);
     if (res.ok) {
       setMsg(
-        `Host approved: car passed inspection (${json.evaluation?.score ?? "—"}/100) and is now live as a rental listing.`,
+        `Host approved: car passed inspection (${json.evaluation?.score ?? "â€”"}/100) and is now live as a rental listing.`,
       );
       setMsgType("ok");
       setApproving(null);
@@ -126,45 +148,36 @@ export default function HostsPanel() {
     };
   }, [apps]);
 
+  const filtered = filter === "all" ? apps : apps.filter((a) => a.status === filter);
+  const statusCount = (s: HostApplicationStatus | "all") =>
+    s === "all" ? apps.length : apps.filter((a) => a.status === s).length;
+
   return (
     <>
-      <div className="dashboard-page-title">
-        <h2>Host Programme</h2>
-        <p>
-          Owners who want to rent out their cars: approve to publish the car as a rental
-          listing on the selected plan
-        </p>
-      </div>
-
-      <ExcelImport
-        endpoint="/api/dashboard/hosts/import"
-        templateUrl="/templates/host-fleet.xlsx"
-        label="Import host fleet (Excel)"
-        onDone={load}
+      <PageHead
+        title="Hosts"
+        sub="Owners who want to rent out their cars: approve to publish the car as a rental listing on the selected plan"
+        actions={
+          <ExcelImport
+            endpoint="/api/dashboard/hosts/import"
+            templateUrl="/templates/host-fleet.xlsx"
+            label="Import host fleet (Excel)"
+            onDone={load}
+          />
+        }
       />
 
-      <div className="dashboard-stats">
-        <div className="stat-card">
-          <div className="stat-value">{stats.pending}</div>
-          <div className="stat-title">Pending review</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value">{stats.approved}</div>
-          <div className="stat-title">Approved hosts</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value">{stats.rejected}</div>
-          <div className="stat-title">Rejected</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value" style={{ fontSize: "1.35rem" }}>
-            {formatUGX(stats.planRevenue)}
-          </div>
-          <div className="stat-title">Monthly plan fees (approved)</div>
-        </div>
-      </div>
+      <KpiStrip
+        label="Filter host applications"
+        items={[
+          { key: "all", label: "All applications", value: statusCount("all"), active: filter === "all", onSelect: () => setFilter("all") },
+          { key: "pending", label: "Pending review", value: stats.pending, active: filter === "pending", onSelect: () => setFilter("pending") },
+          { key: "approved", label: "Approved hosts", value: stats.approved, active: filter === "approved", onSelect: () => setFilter("approved") },
+          { key: "rejected", label: "Rejected", value: stats.rejected, active: filter === "rejected", onSelect: () => setFilter("rejected") },
+        ]}
+      />
 
-      {msg && (
+      {msg && !approving && (
         <p
           className={msgType === "ok" ? "dashboard-msg" : "dashboard-error"}
           style={{ marginBottom: "1rem", marginTop: 0 }}
@@ -173,63 +186,102 @@ export default function HostsPanel() {
         </p>
       )}
 
-      {approving && (
-        <div className="cars-edit-drawer">
-          <div className="cars-edit-drawer__header">
-            <h3>Inspection before approval: {approving.carName}</h3>
+      {/* Approval drawer: the inspection checklist runs before the car goes live */}
+      <BottomSheet
+        variant="drawer"
+        open={approving !== null}
+        onClose={() => setApproving(null)}
+        title={approving ? `Inspection before approval: ${approving.carName}` : "Inspection"}
+        footer={
+          <>
             <button
               type="button"
-              className="dashboard-logout"
+              className="sheet-foot__btn sheet-foot__btn--ghost"
               onClick={() => setApproving(null)}
             >
               Cancel
             </button>
-          </div>
-          <p
-            style={{
-              color: "#888",
-              fontSize: "0.82rem",
-              margin: "0 0 0.75rem",
-              maxWidth: 720,
-            }}
-          >
-            Owner: {approving.ownerName} · {approving.carYear ? `${approving.carYear} · ` : ""}
-            {approving.carCategory} · {approving.carCondition} ·{" "}
-            {formatRate(approving.expectedDailyRate)}. The car can only go live as
-            a rental when the checklist meets the Ignite RV standard (at least{" "}
-            {INSPECTION_STANDARD.minScore}/100 and every critical check passing).
-          </p>
-          <form onSubmit={approveWithInspection} className="cars-edit-form">
+            <button
+              type="submit"
+              form="host-approve-form"
+              className="btn-primary sheet-foot__btn"
+              disabled={busy === approving?.id}
+            >
+              {busy === approving?.id ? "Publishingâ€¦" : "Approve & publish"}
+            </button>
+          </>
+        }
+      >
+        {approving && (
+          <form id="host-approve-form" onSubmit={approveWithInspection} className="cars-edit-form">
+            {msg && (
+              <p
+                className={msgType === "ok" ? "dashboard-msg" : "dashboard-error"}
+                role="alert"
+                style={{ marginBottom: "0.85rem" }}
+              >
+                {msg}
+              </p>
+            )}
+            <p
+              style={{
+                color: "#888",
+                fontSize: "0.82rem",
+                margin: "0 0 0.75rem",
+              }}
+            >
+              Owner: {approving.ownerName} Â· {approving.carYear ? `${approving.carYear} Â· ` : ""}
+              {approving.carCategory} Â· {approving.carCondition} Â·{" "}
+              {formatRate(approving.expectedDailyRate)}. The car can only go live as
+              a rental when the checklist meets the Ignite RV standard (at least{" "}
+              {INSPECTION_STANDARD.minScore}/100 and every critical check passing).
+            </p>
             <div className="cars-edit-grid">
               <InspectionFields key={approving.id} />
             </div>
-            <div style={{ display: "flex", gap: "0.75rem", marginTop: "1rem" }}>
-              <button
-                type="submit"
-                className="btn-primary"
-                disabled={busy === approving.id}
-              >
-                {busy === approving.id ? "Publishing…" : "Approve & publish"}
-              </button>
-              <button
-                type="button"
-                className="dashboard-logout"
-                onClick={() => setApproving(null)}
-              >
-                Cancel
-              </button>
-            </div>
           </form>
-        </div>
-      )}
+        )}
+      </BottomSheet>
 
-      <div className="dashboard-table-wrap">
-        {apps.length === 0 ? (
-          <p className="dashboard-empty">
-            No host applications yet. Owners apply from the /hosts page.
-          </p>
+      <Panel
+        title="Host applications"
+        meta={
+          loading
+            ? "Loadingâ€¦"
+            : `${filtered.length} shown Â· ${formatUGX(stats.planRevenue)} monthly fees (approved)`
+        }
+      >
+        {loading ? (
+          <ListState kind="loading" rows={4} />
+        ) : loadError ? (
+          <ListState
+            kind="error"
+            message={loadError}
+            onRetry={() => {
+              setLoading(true);
+              setLoadError(null);
+              setReloadKey((k) => k + 1);
+            }}
+          />
+        ) : filtered.length === 0 ? (
+          <ListState
+            kind="empty"
+            message={
+              apps.length === 0
+                ? "No host applications yet. Owners apply from the /hosts page."
+                : "No host applications match this filter."
+            }
+            action={
+              filter !== "all" ? (
+                <button type="button" className="dash-linkbtn" onClick={() => setFilter("all")}>
+                  Clear filter
+                </button>
+              ) : undefined
+            }
+          />
         ) : (
-          <table className="dashboard-table">
+          <div className="dashboard-table-wrap">
+            <table className="dashboard-table">
             <thead>
               <tr>
                 <th>Submitted</th>
@@ -241,86 +293,99 @@ export default function HostsPanel() {
               </tr>
             </thead>
             <tbody>
-              {apps.map((a) => {
+              {filtered.map((a) => {
                 const plan = getPlan(a.planId);
+                const carMeta = [
+                  a.carYear ? String(a.carYear) : "",
+                  a.carCategory,
+                  a.carCondition,
+                  formatRate(a.expectedDailyRate),
+                  a.hasInsurance ? "Insured" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" Â· ");
                 return (
                   <tr key={a.id}>
                     <td>
-                      {new Date(a.createdAt).toLocaleDateString("en-UG", {
-                        day: "numeric",
-                        month: "short",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </td>
-                    <td>
-                      <strong>{a.ownerName}</strong>
-                      <div style={{ color: "#888", fontSize: "0.8rem" }}>
-                        <PhoneContact phone={a.phone} name={a.ownerName} />
-                        {a.email ? ` · ${a.email}` : ""}
-                      </div>
-                    </td>
-                    <td>
-                      <strong>{a.carName}</strong>
-                      <div style={{ color: "#888", fontSize: "0.8rem" }}>
-                        {a.carYear ? `${a.carYear} · ` : ""}
-                        {a.carCategory} · {a.carCondition}
-                      </div>
-                      <div style={{ color: "#7ee2a0", fontSize: "0.78rem" }}>
-                        {formatRate(a.expectedDailyRate)}
-                      </div>
-                      {a.hasInsurance && (
-                        <div style={{ color: "#777", fontSize: "0.75rem" }}>Insured</div>
-                      )}
-                      {a.notes && (
-                        <div style={{ color: "#777", fontSize: "0.75rem", maxWidth: 240 }}>
-                          {a.notes}
-                        </div>
-                      )}
-                    </td>
-                    <td>
-                      <strong>{plan?.name ?? a.planId}</strong>
-                      <div style={{ color: "#888", fontSize: "0.78rem" }}>
-                        {plan
-                          ? `${plan.commissionPct}% fee · ${
-                              plan.monthlyFee === 0
-                                ? "no monthly fee"
-                                : `${formatUGX(plan.monthlyFee)}/mo`
-                            }`
-                          : ""}
-                      </div>
-                    </td>
-                    <td>
-                      <span className={`badge badge--${a.status}`}>
-                        {hostApplicationStatusLabels[a.status]}
+                      <span className="dash-cell__main">
+                        {new Date(a.createdAt).toLocaleDateString("en-UG", {
+                          day: "numeric",
+                          month: "short",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                       </span>
-                      {a.inspection && (
-                        <div
-                          style={{
-                            color: evaluateInspection(a.inspection).ok
-                              ? "#7ee2a0"
-                              : "#f0b429",
-                            fontSize: "0.76rem",
-                            marginTop: "0.25rem",
-                          }}
+                    </td>
+                    <td>
+                      <div className="dash-cell">
+                        <span className="dash-cell__main dash-trunc" title={a.ownerName}>
+                          {a.ownerName}
+                        </span>
+                        <span
+                          className="dash-cell__sub dash-trunc"
+                          title={[a.phone, a.email].filter(Boolean).join(" Â· ")}
                         >
-                          Inspection {evaluateInspection(a.inspection).score}/100
-                        </div>
-                      )}
-                      {a.publishedListingId && (
-                        <div style={{ marginTop: "0.35rem" }}>
+                          <PhoneContact phone={a.phone} name={a.ownerName} />
+                          {a.email ? ` Â· ${a.email}` : ""}
+                        </span>
+                      </div>
+                    </td>
+                    <td>
+                      <div className="dash-cell">
+                        <span
+                          className="dash-cell__main dash-trunc"
+                          title={[a.carName, a.notes ? `Note: ${a.notes}` : ""]
+                            .filter(Boolean)
+                            .join("\n")}
+                        >
+                          {a.carName}
+                        </span>
+                        <span className="dash-cell__sub dash-trunc" title={carMeta}>
+                          {carMeta}
+                        </span>
+                      </div>
+                    </td>
+                    <td>
+                      <div className="dash-cell">
+                        <span className="dash-cell__main">{plan?.name ?? a.planId}</span>
+                        <span className="dash-cell__sub">
+                          {plan
+                            ? `${plan.commissionPct}% fee Â· ${
+                                plan.monthlyFee === 0
+                                  ? "no monthly fee"
+                                  : `${formatUGX(plan.monthlyFee)}/mo`
+                              }`
+                            : ""}
+                        </span>
+                      </div>
+                    </td>
+                    <td>
+                      <div className="dash-status">
+                        <span className={`badge badge--${a.status}`}>
+                          {hostApplicationStatusLabels[a.status]}
+                        </span>
+                        {a.inspection && (
+                          <span
+                            className="dash-cell__sub"
+                            style={{
+                              color: evaluateInspection(a.inspection).ok ? "#7ee2a0" : "#f0b429",
+                            }}
+                          >
+                            {evaluateInspection(a.inspection).score}/100
+                          </span>
+                        )}
+                        {a.publishedListingId && (
                           <Link
                             href={listingHref(a.carName, a.publishedListingId)}
                             className="service-link"
-                            style={{ fontSize: "0.78rem" }}
                           >
-                            View listing →
+                            Listing â†’
                           </Link>
-                        </div>
-                      )}
+                        )}
+                      </div>
                     </td>
                     <td>
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
+                      <div className="dash-actions">
                         {a.status !== "approved" && (
                           <button
                             type="button"
@@ -331,7 +396,7 @@ export default function HostsPanel() {
                               setApproving(a);
                             }}
                           >
-                            {busy === a.id ? "Working…" : "Inspect & approve"}
+                            {busy === a.id ? "Workingâ€¦" : "Inspect & approve"}
                           </button>
                         )}
                         {a.status === "pending" && (
@@ -359,8 +424,9 @@ export default function HostsPanel() {
               })}
             </tbody>
           </table>
+          </div>
         )}
-      </div>
+      </Panel>
     </>
   );
 }
