@@ -5,9 +5,11 @@ host a car, book mechanics, and join the driving school or licence processing â€
 with a staff dashboard, partner portal and installable PWA.
 
 Built with **Next.js 16 (App Router)**, React 19, TypeScript and plain CSS.
-Persistence is JSON files under `data/` plus uploads under `uploads/` (no
-external database): this runs as a single Node instance; see
-[`docs/deploy-runbook.md`](docs/deploy-runbook.md).
+Persistence is JSON files under `data/` plus uploads under `uploads/`; when
+`DATABASE_URL` is set the same stores persist to a Postgres `documents` table,
+and call sessions use their own Postgres tables. The app runs as a single Node
+instance today (rate limiting, session revocation and stock reservation are
+in-process); see [`docs/deploy-runbook.md`](docs/deploy-runbook.md).
 
 ## Features
 
@@ -18,16 +20,19 @@ external database): this runs as a single Node instance; see
   bookings, school, licence, sell requests, host applications, saved items,
   reviews and profile; card payments or pay-on-collection with a payment
   reference; cancel pending rentals.
-- **Staff dashboard (`/dashboard`)**: role-guarded (admin / sales / ops): leads
-  tickets, orders, payments, payouts, bookings, sell requests (inspection gate),
-  hosts, partners, mechanics, inventory (cars + equipment), licences, agents,
-  audit log and in-app notifications bell.
-- **Partner portal (`/partner`)**: mechanic/reseller/instructor profiles; for
-  equipment resellers: listings (submit/edit/unpublish), orders and payout
-  statements; phone hub layout.
+- **Staff dashboard (`/dashboard`)**: role-guarded (admin / sales / ops): a work
+  board over every queue, today view, leads tickets with activity, orders,
+  payments, payouts, bookings, sell requests (inspection gate), hosts, partners,
+  mechanics, inventory (cars + equipment), students, competitions, licences,
+  call log, agents, audit log, settings, in-app notifications bell and a
+  workload band (generated gauge themes, optional shared backdrop).
+- **Partner portal (`/partner`)**: mechanic/reseller/instructor accounts. Resellers
+  manage listings (submit/edit/unpublish), orders and payout statements;
+  mechanics see a request inbox (accept or decline, call the customer) and their
+  public profile link; instructors have an overview and profile.
 - **Payments**: provider-agnostic (`manual` by default, Stripe when keys are
   set): payments, refunds, webhook route, vendor payout ledger (T+2 business
-  days).
+  days). Mobile Money is a type-only placeholder until an aggregator is chosen.
 - **PWA / mobile**: manifest, service worker, offline page, install prompt;
   phone layouts for marketplace, listing detail, sell flow, account, cart,
   checkout, compare, login/register, partner portal and dashboard data tables.
@@ -65,7 +70,13 @@ npm run seed:test-accounts     # password for every @test.igniterv.co.ug account
 | `backup` | Copy `data/` + `uploads/` to `backups/<timestamp>/` |
 | `smoke:sidebar` | Public pages smoke (136 checks) |
 | `smoke:payments`, `smoke:reseller`, `smoke:stock` | Flow smokes: payments, reseller/payouts, stock + booking payments |
-| `smoke:compare`, `smoke:pwa`, `smoke:mobile` | Browser smoke tests (headless Chrome via CDP) |
+| `smoke:roles` | Every dashboard route and page against the capability table (`permissions.ts`) |
+| `smoke:equipment`, `smoke:mechanics`, `smoke:accounts`, `smoke:competitions`, `smoke:imports`, `smoke:trip` | Feature smokes: parts store, mechanic bookings, customer account, competitions, Excel imports, trip telemetry |
+| `smoke:compare`, `smoke:pwa`, `smoke:mobile`, `smoke:desktop`, `smoke:band` | Browser smoke tests (headless Chrome via CDP) |
+| `pwa:check` | Manifest, service worker and offline assets |
+| `gauge:art` | Regenerate the workload band gauge art under `public/gauge/` |
+| `templates:build` | Rebuild the Excel import templates |
+| `migrate-json-to-db` | Copy `data/*.json` into the Postgres `documents` table |
 
 Smoke scripts run against a running server (`SMOKE_BASE`, default
 `http://localhost:3011`). CI (`.github/workflows/ci.yml`) builds, seeds and runs
@@ -83,8 +94,13 @@ Android TWA asset links. See the runbook for the full checklist.
 
 - [`docs/deploy-runbook.md`](docs/deploy-runbook.md): deploy, env, backups,
   verification, rollback, security checklist
+- [`docs/v3.0-architecture-review.md`](docs/v3.0-architecture-review.md): ADR-001,
+  as-built map, target architecture, the V2 gap register and the M0 to M7 phases
 - [`docs/v1.0-user-flows-audit-and-plan.md`](docs/v1.0-user-flows-audit-and-plan.md)
  : flow audit, v1.0 plan and execution log
+- [`docs/pre-jan5-review-and-timeline.md`](docs/pre-jan5-review-and-timeline.md):
+  26 Dec system review and the 26 Dec to 5 Jan timeline
 - [`docs/pwa-mobile.md`](docs/pwa-mobile.md): PWA install + phone app shell
 - [`docs/trip-telemetry.md`](docs/trip-telemetry.md): rental GPS telemetry + end-of-trip cost (Traccar / simulated)
+- [`docs/in-app-calling.md`](docs/in-app-calling.md): in-app calling (WebRTC, TURN, push)
 - [`docs/android-app-plan.md`](docs/android-app-plan.md): Android TWA plan
