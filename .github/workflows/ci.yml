@@ -60,3 +60,11 @@ jobs:
         run: npm run smoke:competitions
       - name: Smoke — Excel imports
         run: npm run smoke:imports
+      - name: Smoke - mechanics, accounts, equipment and workload band
+        run: |
+          npm run smoke:mechanics
+          npm run smoke:accounts
+          npm run smoke:equipment
+          npm run smoke:band
+      - name: PWA assets check
+        run: npm run pwa:check

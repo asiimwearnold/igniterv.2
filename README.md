@@ -80,7 +80,7 @@ npm run seed:test-accounts     # password for every @test.igniterv.co.ug account
 
 Smoke scripts run against a running server (`SMOKE_BASE`, default
 `http://localhost:3011`). CI (`.github/workflows/ci.yml`) builds, seeds and runs
-the suites on every push.
+all 16 suites plus `pwa:check` on every push.
 
 ## Environment
 
