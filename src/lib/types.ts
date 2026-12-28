@@ -37,6 +37,8 @@ export type Agent = {
   passwordHash: string;
   role: AgentRole;
   phone?: string;
+  /** Gauge theme slug picked on the workload band knob. */
+  theme?: string;
   active: boolean;
   createdAt: string;
 };

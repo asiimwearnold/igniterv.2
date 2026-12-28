@@ -1,6 +1,6 @@
 import { phoneTail } from "./customer-link";
 import { getCustomerById, getCustomers } from "./customers-store";
-import { getProviderByCustomerId, getProviderById } from "./providers-store";
+import { getProviderByCustomerId, getProviderById, getProviders } from "./providers-store";
 import type { ProviderKind, ProviderStatus, Purpose, Submission } from "./types";
 
 /**
@@ -81,6 +81,73 @@ export async function resolveAccountContext(
   }
 
   return undefined;
+}
+
+/**
+ * Same result as `resolveAccountContext`, but reads customers and providers
+ * once and resolves in memory. Use this for lists: the per-row version is an
+ * N+1 (each call is a store round-trip) and made /submissions take ~27s.
+ */
+export type AccountContextResolver = (submission: Submission) => AccountContext | undefined;
+
+export async function loadAccountContexts(): Promise<AccountContextResolver> {
+  const [customers, providers] = await Promise.all([getCustomers(), getProviders()]);
+  const customerById = new Map(customers.map((c) => [c.id, c]));
+  const providerByCustomer = new Map(
+    providers.filter((p) => p.customerId).map((p) => [p.customerId as string, p]),
+  );
+  const providerById = new Map(providers.map((p) => [p.id, p]));
+
+  const asCustomer = (customerId: string): AccountContext | undefined => {
+    const customer = customerById.get(customerId);
+    if (!customer) return undefined;
+    const provider = providerByCustomer.get(customer.id);
+    return {
+      name: customer.name,
+      customerId: customer.id,
+      purposes: customer.purposes ?? [],
+      providerKind: provider?.kind,
+      providerStatus: provider?.status,
+      providerId: provider?.id,
+    };
+  };
+
+  return (submission) => {
+    if (submission.customerId) {
+      const ctx = asCustomer(submission.customerId);
+      if (ctx) return ctx;
+    }
+
+    if (submission.type === "provider_application" && submission.metadata?.providerId) {
+      const provider = providerById.get(submission.metadata.providerId);
+      if (provider) {
+        const purposes = provider.customerId
+          ? customerById.get(provider.customerId)?.purposes ?? []
+          : [];
+        return {
+          name: provider.businessName,
+          customerId: provider.customerId,
+          purposes,
+          providerKind: provider.kind,
+          providerStatus: provider.status,
+          providerId: provider.id,
+        };
+      }
+    }
+
+    const email = submission.email?.trim().toLowerCase();
+    if (email) {
+      const tail = phoneTail(submission.phone);
+      if (tail.length >= 9) {
+        const customer = customers.find(
+          (c) => c.email.trim().toLowerCase() === email && phoneTail(c.phone) === tail,
+        );
+        if (customer) return asCustomer(customer.id);
+      }
+    }
+
+    return undefined;
+  };
 }
 
 /** Which Leads view (Students / Sales / Fleet) a ticket belongs to. */

@@ -90,6 +90,7 @@ const GET_ROUTES = {
   "/api/dashboard/orders": "orders:view",
   "/api/dashboard/payments": "payments:view",
   "/api/dashboard/payouts": "payouts:view",
+  "/api/dashboard/preferences": null,
   "/api/dashboard/providers": "partners:view",
   "/api/dashboard/sell-requests": "sell_requests:view",
   "/api/dashboard/stats": null,
@@ -97,6 +98,7 @@ const GET_ROUTES = {
   "/api/dashboard/submissions/[id]": "leads:view",
   "/api/dashboard/trips": "bookings:view",
   "/api/dashboard/today": null,
+  "/api/dashboard/board": null,
 };
 
 // Write-only / self-service endpoints (present but not a GET route).
@@ -111,6 +113,7 @@ const WRITE_ROUTES = new Set([
   "/api/dashboard/equipment/upload",
   "/api/dashboard/hosts/import",
   "/api/dashboard/notify-test",
+  "/api/dashboard/preferences/backdrop",
   "/api/dashboard/providers/subscription",
   "/api/dashboard/submissions/assign",
   "/api/dashboard/submissions/[id]/activity",
@@ -120,6 +123,7 @@ const WRITE_ROUTES = new Set([
 // no guard and is excluded.
 const PAGE_CAPS = {
   "/dashboard": null,
+  "/dashboard/board": null,
   "/dashboard/leads": "leads:view",
   "/dashboard/bookings": "bookings:view",
   "/dashboard/cars": "inventory:view",
@@ -254,6 +258,8 @@ try {
       ["PATCH", "/api/dashboard/enrollments/test-enroll-standard", "students:edit"],
       ["PATCH", "/api/dashboard/submissions", "leads:edit"],
       ["PATCH", "/api/dashboard/payouts", "payouts:edit"],
+      ["POST", "/api/dashboard/preferences/backdrop", "agents:edit"],
+      ["PATCH", "/api/dashboard/preferences/backdrop", "agents:edit"],
     ];
     for (const [method, route, cap] of writes) {
       const res = await req(method, route, cookie, {});
@@ -262,6 +268,19 @@ try {
       } else {
         check(`${roleKey} ${method} ${route} (guard passes)`, res.status !== 403, `got ${res.status}`);
       }
+    }
+
+    // DELETE /api/dashboard/preferences/backdrop removes the shared photo and
+    // its file: an allowed role must not actually call it here (smoke-band
+    // covers the admin delete), but the denied roles are still checked.
+    const deletes = [["DELETE", "/api/dashboard/preferences/backdrop", "agents:edit"]];
+    for (const [method, route, cap] of deletes) {
+      if (can(roleKey, cap)) {
+        check(`${roleKey} ${method} ${route} (guard passes, not sent)`, true, "would delete live data");
+        continue;
+      }
+      const res = await req(method, route, cookie);
+      check(`${roleKey} ${method} ${route}`, res.status === 403, `got ${res.status}, want 403`);
     }
 
     // ── Pages ──────────────────────────────────────────────────────────

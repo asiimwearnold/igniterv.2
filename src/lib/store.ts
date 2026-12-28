@@ -8,7 +8,7 @@ import type {
   SubmissionStatus,
 } from "./types";
 import { submissionTypeLabels } from "./types";
-import { leadGroupFor, resolveAccountContext } from "./account-context";
+import { leadGroupFor, loadAccountContexts } from "./account-context";
 import { notifyNewLead } from "./notifications";
 import {
   audienceForSubmissionType,
@@ -198,9 +198,8 @@ export async function getDashboardStats() {
     (s) => new Date(s.createdAt) >= weekAgo,
   );
 
-  const accounts = await Promise.all(
-    submissions.map((s) => resolveAccountContext(s).catch(() => undefined)),
-  );
+  const resolveAccount = await loadAccountContexts();
+  const accounts = submissions.map((s) => resolveAccount(s));
   const group = (i: number) => leadGroupFor(accounts[i], submissions[i].role);
 
   return {
@@ -234,9 +233,8 @@ export async function getAgentStats(agentId: string) {
   const now = new Date();
   const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
-  const accounts = await Promise.all(
-    mine.map((s) => resolveAccountContext(s).catch(() => undefined)),
-  );
+  const resolveAccount = await loadAccountContexts();
+  const accounts = mine.map((s) => resolveAccount(s));
   const group = (i: number) => leadGroupFor(accounts[i], mine[i].role);
 
   return {
