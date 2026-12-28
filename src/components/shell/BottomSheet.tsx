@@ -5,6 +5,17 @@ import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { IconX } from "@tabler/icons-react";
 
+let sheetNavigatingUntil = 0;
+
+/**
+ * Call right before a `<Link>` inside a BottomSheet closes the sheet and
+ * navigates, so the sheet's unmount cleanup does not call `history.back()`
+ * and undo the route transition.
+ */
+export function markSheetNavigation() {
+  sheetNavigatingUntil = Date.now() + 1000;
+}
+
 type BottomSheetProps = {
   open: boolean;
   onClose: () => void;
@@ -90,7 +101,12 @@ export default function BottomSheet({
       // Closed by our own UI (not by Back, not by a route change): drop the
       // history entry we added so Back stays natural on the screen.
       const samePath = window.location.pathname + window.location.search === openPath;
-      if (!closedByPop && samePath && window.history.state?.__sheet === sheetId) {
+      if (
+        !closedByPop &&
+        samePath &&
+        Date.now() > sheetNavigatingUntil &&
+        window.history.state?.__sheet === sheetId
+      ) {
         window.history.back();
       }
     };

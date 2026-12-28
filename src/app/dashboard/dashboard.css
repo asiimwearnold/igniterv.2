@@ -1337,7 +1337,59 @@ tr.row--mine td {
   display: none;
 }
 
+.dashboard-appbar-left {
+  display: none;
+}
+
 @media (max-width: 768px) {
+  .dashboard-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    align-items: center;
+    min-height: 56px;
+    padding: 0.45rem 0.75rem;
+    margin: -0.75rem -0.75rem 0.85rem;
+    background: rgba(10, 10, 10, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid #1e1e1e;
+  }
+
+  .dashboard-appbar-left {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .dashboard-back-btn {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: var(--off-white);
+    cursor: pointer;
+    margin-left: -0.5rem;
+  }
+
+  .dashboard-appbar-title {
+    font-family: var(--font-bebas), "Bebas Neue", sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    color: var(--off-white);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dashboard-logout {
+    display: none;
+  }
   .dashboard-tabbar {
     display: flex;
     position: fixed;

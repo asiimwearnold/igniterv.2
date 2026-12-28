@@ -60,6 +60,29 @@
   min-width: 160px;
 }
 
+.mp-toolbar__meta {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  color: var(--mid);
+}
+
+.mp-toolbar__meta strong {
+  color: var(--off-white);
+}
+
+.mp-toolbar__meta .service-link {
+  margin-top: 0;
+}
+
+.marketplace-section {
+  padding-bottom: 5rem;
+}
+
 .mp-results-line {
   display: flex;
   align-items: center;

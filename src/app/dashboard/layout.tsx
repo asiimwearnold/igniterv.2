@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import DashboardShell from "@/components/dashboard/DashboardShell";
 import "./dashboard.css";
 
 export const metadata: Metadata = {
@@ -11,5 +12,9 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <div className="dashboard-root">{children}</div>;
+  return (
+    <div className="dashboard-root">
+      <DashboardShell>{children}</DashboardShell>
+    </div>
+  );
 }

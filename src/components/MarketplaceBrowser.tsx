@@ -343,10 +343,18 @@ export default function MarketplaceBrowser({
         {},
         60000,
       ),
-      fetchJsonCachedOptional<{ listingId: string }[]>(
-        "/api/account/saved-listings",
-        [],
-        30000,
+      fetchJsonCachedOptional<{ customer: { id: string } | null }>(
+        "/api/auth/customer/me",
+        { customer: null },
+        3000,
+      ).then((me) =>
+        me.customer
+          ? fetchJsonCachedOptional<{ listingId: string }[]>(
+              "/api/account/saved-listings",
+              [],
+              30000,
+            )
+          : [],
       ),
     ])
       .then(([carData, equipmentData, summaryData, savedData]) => {
@@ -1253,6 +1261,12 @@ export default function MarketplaceBrowser({
           ? "car for sale"
           : "listing";
 
+  const formatNoun = (count: number) => {
+    if (count === 1) return resultsNoun;
+    if (resultsNoun === "car for sale") return "cars for sale";
+    return `${resultsNoun}s`;
+  };
+
   return (
     <section className="marketplace-section" id="marketplace">
       {/* Prominent search bar. On phones it becomes the sticky app header row:
@@ -1400,7 +1414,19 @@ export default function MarketplaceBrowser({
 
           {renderFacets(false)}
 
-          {!isPhone && <SidebarExplore active={department} />}
+          {!isPhone && (
+            <SidebarExplore
+              active={
+                view === "buy"
+                  ? "buy"
+                  : view === "rent"
+                    ? "rent"
+                    : view === "equipment"
+                      ? "equipment"
+                      : department
+              }
+            />
+          )}
         </aside>
 
         <div className={`mp-results${isBrowsing ? " is-browsing" : ""}`}>
@@ -1441,6 +1467,34 @@ export default function MarketplaceBrowser({
                 ✕ Clear filters
               </button>
             )}
+            {!loading && (
+              <div className="mp-toolbar__meta">
+                <span>
+                  Showing <strong>{filtered.length}</strong> of <strong>{scoped.length}</strong>{" "}
+                  {formatNoun(filtered.length)}
+                </span>
+                {hasFilters && (
+                  <button
+                    type="button"
+                    className="mp-save-search"
+                    onClick={saveSearch}
+                    disabled={savingSearch}
+                  >
+                    {savingSearch ? "Saving…" : "Save this search"}
+                  </button>
+                )}
+                <Link href="/sell" className="service-link">
+                  {view === "equipment"
+                    ? "Selling parts or accessories? List them free →"
+                    : "Selling a car or equipment? List it free →"}
+                </Link>
+                {saveMsg && (
+                  <span className="mp-save-msg" role="status">
+                    {saveMsg}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
           )}
 
@@ -1462,13 +1516,12 @@ export default function MarketplaceBrowser({
                 <span className="mp-phonemeta__count">
                   {isBrowsing ? (
                     <>
-                      <strong>{filtered.length}</strong> {resultsNoun}
-                      {filtered.length === 1 ? "" : "s"}
+                      <strong>{filtered.length}</strong> {formatNoun(filtered.length)}
                     </>
                   ) : (
                     <>
-                      Showing <strong>{filtered.length}</strong> of <strong>{scoped.length}</strong> {resultsNoun}
-                      {filtered.length === 1 ? "" : "s"}
+                      Showing <strong>{filtered.length}</strong> of <strong>{scoped.length}</strong>{" "}
+                      {formatNoun(filtered.length)}
                     </>
                   )}
                 </span>
@@ -1502,37 +1555,6 @@ export default function MarketplaceBrowser({
               {saveMsg}
             </p>
           )}
-
-      {!isPhone && !loading && (
-        <div className="mp-results-line">
-          <span>
-            Showing <strong>{filtered.length}</strong> of <strong>{scoped.length}</strong> {resultsNoun}
-            {filtered.length !== 1 ? "s" : ""}
-          </span>
-          <div className="mp-results-actions">
-            {hasFilters && (
-              <button
-                type="button"
-                className="mp-save-search"
-                onClick={saveSearch}
-                disabled={savingSearch}
-              >
-                {savingSearch ? "Saving…" : "Save this search"}
-              </button>
-            )}
-            <Link href="/sell" className="service-link">
-              {view === "equipment"
-                ? "Selling parts or accessories? List them free →"
-                : "Selling a car or equipment? List it free →"}
-            </Link>
-          </div>
-          {saveMsg && (
-            <span className="mp-save-msg" role="status">
-              {saveMsg}
-            </span>
-          )}
-        </div>
-      )}
 
       {isBrowsing && shelves.length > 0 && (
         <div className="mp-shelves">
@@ -1593,7 +1615,7 @@ export default function MarketplaceBrowser({
       ) : filtered.length === 0 ? (
         <div className="mp-empty">
           <p>
-            No {resultsNoun}s match{" "}
+            No {formatNoun(0)} match{" "}
             {hasFilters ? "your filters" : search.trim() ? `“${search.trim()}”` : "right now"}.
           </p>
           {hasFilters && (
@@ -1659,8 +1681,7 @@ export default function MarketplaceBrowser({
               className="btn-primary sheet-foot__btn"
               onClick={() => setFiltersOpen(false)}
             >
-              Show {filtered.length} {resultsNoun}
-              {filtered.length === 1 ? "" : "s"}
+              Show {filtered.length} {formatNoun(filtered.length)}
             </button>
           }
         >

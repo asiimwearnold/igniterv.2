@@ -4,43 +4,60 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
+  IconArrowLeft,
+  IconBuildingBank,
   IconCalendarEvent,
   IconCar,
   IconClipboardList,
+  IconCreditCard,
   IconDots,
+  IconKey,
   IconLayoutDashboard,
+  IconLicense,
   IconLogout,
+  IconPackage,
+  IconPhone,
+  IconPhoneCall,
+  IconReceipt,
+  IconSchool,
+  IconSettings,
+  IconTag,
+  IconTool,
+  IconTrophy,
+  IconUsers,
+  IconUsersGroup,
+  IconEngine,
 } from "@tabler/icons-react";
 import { AgentProvider, useAgent } from "@/context/AgentContext";
 import type { AgentRole } from "@/lib/types";
 import { canCapability, type Capability } from "@/lib/permissions";
-import BottomSheet from "@/components/shell/BottomSheet";
+import BottomSheet, { markSheetNavigation } from "@/components/shell/BottomSheet";
 import NotificationBell from "./NotificationBell";
 import DashboardPhoneTables from "./DashboardPhoneTables";
 
-type NavItem = { href: string; label: string; icon: string; cap: Capability | null; group: string };
+type NavItem = { href: string; label: string; icon: typeof IconCar; cap: Capability | null; group: string };
 
 const nav: NavItem[] = [
-  { href: "/dashboard", label: "Today", icon: "🗓️", cap: null, group: "Overview" },
-  { href: "/dashboard/leads", label: "Leads", icon: "📋", cap: "leads:view", group: "Overview" },
-  { href: "/dashboard/bookings", label: "Bookings", icon: "📅", cap: "bookings:view", group: "Overview" },
-  { href: "/dashboard/cars", label: "Inventory", icon: "🚗", cap: "inventory:view", group: "Marketplace" },
-  { href: "/dashboard/equipment", label: "Equipment", icon: "🧰", cap: "equipment:view", group: "Marketplace" },
-  { href: "/dashboard/sell-requests", label: "Sell requests", icon: "🏷️", cap: "sell_requests:view", group: "Marketplace" },
-  { href: "/dashboard/orders", label: "Orders", icon: "📦", cap: "orders:view", group: "Marketplace" },
-  { href: "/dashboard/customers", label: "Customers", icon: "📞", cap: "customers:view", group: "People" },
-  { href: "/dashboard/mechanics", label: "Mechanics", icon: "🔧", cap: "partners:view", group: "People" },
-  { href: "/dashboard/hosts", label: "Hosts", icon: "🔑", cap: "hosts:view", group: "People" },
-  { href: "/dashboard/providers", label: "Partners", icon: "🤝", cap: "partners:view", group: "People" },
-  { href: "/dashboard/agents", label: "Agents", icon: "👥", cap: "agents:view", group: "People" },
-  { href: "/dashboard/students", label: "Students", icon: "🎓", cap: "students:view", group: "School" },
-  { href: "/dashboard/competitions", label: "Competitions", icon: "🏆", cap: "students:view", group: "School" },
-  { href: "/dashboard/licenses", label: "Licenses", icon: "📄", cap: "licences:view", group: "School" },
-  { href: "/dashboard/payments", label: "Payments", icon: "💳", cap: "payments:view", group: "Money" },
-  { href: "/dashboard/payouts", label: "Payouts", icon: "🏦", cap: "payouts:view", group: "Money" },
-  { href: "/dashboard/calls", label: "Call log", icon: "☎️", cap: "calls:view", group: "System" },
-  { href: "/dashboard/audit", label: "Audit", icon: "🧾", cap: "audit:view", group: "System" },
-  { href: "/dashboard/settings", label: "Settings", icon: "⚙️", cap: null, group: "System" },
+  { href: "/dashboard", label: "Today", icon: IconLayoutDashboard, cap: null, group: "Overview" },
+  { href: "/dashboard/leads", label: "Leads", icon: IconClipboardList, cap: "leads:view", group: "Overview" },
+  { href: "/dashboard/bookings", label: "Bookings", icon: IconCalendarEvent, cap: "bookings:view", group: "Overview" },
+  { href: "/dashboard/cars", label: "Inventory", icon: IconCar, cap: "inventory:view", group: "Marketplace" },
+  { href: "/dashboard/equipment", label: "Equipment", icon: IconTool, cap: "equipment:view", group: "Marketplace" },
+  { href: "/dashboard/sell-requests", label: "Sell requests", icon: IconTag, cap: "sell_requests:view", group: "Marketplace" },
+  { href: "/dashboard/orders", label: "Orders", icon: IconPackage, cap: "orders:view", group: "Marketplace" },
+  { href: "/dashboard/customers", label: "Customers", icon: IconPhone, cap: "customers:view", group: "People" },
+  { href: "/dashboard/mechanics", label: "Mechanics", icon: IconEngine, cap: "partners:view", group: "People" },
+  { href: "/dashboard/hosts", label: "Hosts", icon: IconKey, cap: "hosts:view", group: "People" },
+  { href: "/dashboard/providers", label: "Partners", icon: IconUsersGroup, cap: "partners:view", group: "People" },
+  { href: "/dashboard/agents", label: "Agents", icon: IconUsers, cap: "agents:view", group: "People" },
+  { href: "/dashboard/students", label: "Students", icon: IconSchool, cap: "students:view", group: "School" },
+  { href: "/dashboard/competitions", label: "Competitions", icon: IconTrophy, cap: "students:view", group: "School" },
+  { href: "/dashboard/licenses", label: "Licenses", icon: IconLicense, cap: "licences:view", group: "School" },
+  { href: "/dashboard/payments", label: "Payments", icon: IconCreditCard, cap: "payments:view", group: "Money" },
+  { href: "/dashboard/payouts", label: "Payouts", icon: IconBuildingBank, cap: "payouts:view", group: "Money" },
+  { href: "/dashboard/calls", label: "Call log", icon: IconPhoneCall, cap: "calls:view", group: "System" },
+  { href: "/dashboard/audit", label: "Audit", icon: IconReceipt, cap: "audit:view", group: "System" },
+  { href: "/dashboard/settings", label: "Settings", icon: IconSettings, cap: null, group: "System" },
 ];
 
 const MORE_GROUP_ORDER = ["School", "People", "Money", "Marketplace", "System"];
@@ -84,6 +101,10 @@ export default function DashboardShell({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  if (pathname === "/dashboard/login") {
+    return <>{children}</>;
+  }
   return (
     <AgentProvider>
       <DashboardShellContent>{children}</DashboardShellContent>
@@ -169,16 +190,21 @@ function DashboardShellContent({
         </div>
 
         <nav className="dashboard-nav" aria-label="Dashboard navigation">
-          {visibleNav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={pathname === item.href ? "active" : ""}
-            >
-              <span className="nav-icon" aria-hidden>{item.icon}</span>
-              {item.label}
-            </Link>
-          ))}
+          {visibleNav.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={pathname === item.href ? "active" : ""}
+              >
+                <span className="nav-icon" aria-hidden>
+                  <Icon size={17} stroke={1.8} />
+                </span>
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="dashboard-sidebar-footer">
@@ -190,6 +216,21 @@ function DashboardShellContent({
 
       <main className="dashboard-main">
         <header className="dashboard-header">
+          <div className="dashboard-appbar-left">
+            {pathname !== "/dashboard" && (
+              <button
+                type="button"
+                className="dashboard-back-btn"
+                onClick={() => router.back()}
+                aria-label="Go back"
+              >
+                <IconArrowLeft size={20} stroke={1.8} aria-hidden />
+              </button>
+            )}
+            <h1 className="dashboard-appbar-title">
+              {nav.find((n) => n.href === pathname)?.label ?? "Dashboard"}
+            </h1>
+          </div>
           <button
             type="button"
             className="dashboard-menu-btn"
@@ -244,17 +285,24 @@ function DashboardShellContent({
           {moreGroups.map((group) => (
             <div key={group.title} className="more-group">
               <h4 className="more-group__title">{group.title}</h4>
-              {group.items.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="more-row"
-                  onClick={() => setMoreOpen(false)}
-                >
-                  <span aria-hidden>{item.icon}</span>
-                  {item.label}
-                </Link>
-              ))}
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    replace
+                    className="more-row"
+                    onClick={() => {
+                      markSheetNavigation();
+                      setMoreOpen(false);
+                    }}
+                  >
+                    <Icon size={18} stroke={1.8} aria-hidden />
+                    {item.label}
+                  </Link>
+                );
+              })}
             </div>
           ))}
           <button type="button" className="more-row more-row--logout" onClick={logout}>

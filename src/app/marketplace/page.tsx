@@ -34,23 +34,6 @@ export default async function MarketplacePage() {
                 The Amazon of Kampala motoring: buy a car, book a rental, shop
                 car equipment, or have a trusted mechanic look after it.
               </p>
-              <form
-                action="/marketplace"
-                method="get"
-                className="mp-hero-search"
-                role="search"
-              >
-                <input
-                  type="search"
-                  name="q"
-                  className="mp-hero-search__input"
-                  placeholder="Search cars, equipment and rentals…"
-                  aria-label="Search the marketplace"
-                />
-                <button type="submit" className="mp-hero-search__btn">
-                  Search
-                </button>
-              </form>
             </FadeIn>
           </div>
         </div>
