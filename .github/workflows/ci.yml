@@ -60,6 +60,8 @@ jobs:
         run: npm run smoke:competitions
       - name: Smoke — Excel imports
         run: npm run smoke:imports
+      - name: Seam checks (events, transitions, access, worker)
+        run: npm run smoke:seams
       - name: Smoke - mechanics, accounts, equipment and workload band
         run: |
           npm run smoke:mechanics

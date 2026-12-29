@@ -73,6 +73,8 @@ npm run seed:test-accounts     # password for every @test.igniterv.co.ug account
 | `smoke:roles` | Every dashboard route and page against the capability table (`permissions.ts`) |
 | `smoke:equipment`, `smoke:mechanics`, `smoke:accounts`, `smoke:competitions`, `smoke:imports`, `smoke:trip` | Feature smokes: parts store, mechanic bookings, customer account, competitions, Excel imports, trip telemetry |
 | `smoke:compare`, `smoke:pwa`, `smoke:mobile`, `smoke:desktop`, `smoke:band` | Browser smoke tests (headless Chrome via CDP) |
+| `smoke:seams` | Seam invariants: event union, transition tables, access extras, worker guard |
+| `worker` | Run due background jobs through `/api/worker/run` (skeleton, needs `WORKER_SECRET`) |
 | `pwa:check` | Manifest, service worker and offline assets |
 | `gauge:art` | Regenerate the workload band gauge art under `public/gauge/` |
 | `templates:build` | Rebuild the Excel import templates |
@@ -80,7 +82,7 @@ npm run seed:test-accounts     # password for every @test.igniterv.co.ug account
 
 Smoke scripts run against a running server (`SMOKE_BASE`, default
 `http://localhost:3011`). CI (`.github/workflows/ci.yml`) builds, seeds and runs
-all 16 suites plus `pwa:check` on every push.
+all 17 suites plus `pwa:check` on every push.
 
 ## Environment
 
