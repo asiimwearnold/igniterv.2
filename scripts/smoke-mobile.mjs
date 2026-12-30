@@ -153,6 +153,19 @@ const AUDIT = `(() => {
     const el = document.querySelector(sel);
     return Boolean(el && vis(el));
   };
+  // Work board queue chips: they must sit in one sliding row, never wrap into
+  // stacked lines (the strip is the only horizontal scroller on the page).
+  const chips = (() => {
+    const strip = document.querySelector(".board-chips");
+    if (!strip || !vis(strip)) return null;
+    const pills = [...strip.querySelectorAll(".board-chipbtn")];
+    return {
+      pills: pills.length,
+      rows: new Set(pills.map((p) => Math.round(p.getBoundingClientRect().top))).size,
+      scrollable: strip.scrollWidth > strip.clientWidth + 1,
+      overflowX: getComputedStyle(strip).overflowX,
+    };
+  })();
   return {
     url: location.pathname + location.search,
     vw, sw: de.scrollWidth,
@@ -184,6 +197,7 @@ const AUDIT = `(() => {
     })(),
     tables,
     shelves,
+    chips,
     prose: {
       hero: shown(".inner-page__hero"),
       sub: shown(".inner-page__sub"),
@@ -332,6 +346,7 @@ const ROUTES = [
   ["partner-portal", "/partner", [partner], "pushed", ""],
   ["dashboard-login", "/dashboard/login", [], "dashboard", ""],
   ["dashboard", "/dashboard", [staff], "dashboard", ""],
+    ["dash-board", "/dashboard/board", [staff], "dashboard", ""],
   ["dash-bookings", "/dashboard/bookings", [staff], "dashboard", ""],
   ["dash-orders", "/dashboard/orders", [staff], "dashboard", ""],
   ["dash-cars", "/dashboard/cars", [staff], "dashboard", ""],
@@ -442,6 +457,14 @@ try {
           `${path}: data tables render as stacked cards (no sideways scroll)`,
           m.tables.count === 0 || m.tables.cards === m.tables.count,
           `tables=${m.tables.count} cards=${m.tables.cards}`,
+        );
+      }
+      if (path === "/dashboard/board") {
+        check(
+          `${path}: queue chips slide in one row (no wrapped stack)`,
+          Boolean(m.chips) && m.chips.pills >= 2 && m.chips.rows === 1 &&
+            m.chips.scrollable && m.chips.overflowX === "auto",
+          m.chips ? JSON.stringify(m.chips) : "chips strip missing",
         );
       }
     }

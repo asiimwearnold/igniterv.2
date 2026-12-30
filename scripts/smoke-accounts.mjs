@@ -10,7 +10,9 @@
  *   - invalid partner registration is rejected without creating anything
  *   - directory banners deep-link to the right partner kind
  *
- * Creates two temporary customers and removes them again on exit.
+ * Creates two temporary customers plus one guest booking (the fixture the
+ * matching check needs) and removes/cancels them again on exit, so the suite
+ * passes on its own on a fresh seed.
  *
  * Usage:
  *   npm run build && npm run start -- -p 3011 && npm run seed:test-accounts
@@ -21,7 +23,7 @@ import path from "node:path";
 
 const BASE = process.env.SMOKE_BASE ?? "http://localhost:3011";
 const PASSWORD = "IgniteTest2026!";
-const DATA = path.join(process.cwd(), "data");
+const DATA = process.env.DATA_DIR ?? path.join(process.cwd(), "data");
 
 const GUEST_PHONE = "+256700000099";
 const GUEST_EMAIL = "guest@example.com";
@@ -78,6 +80,12 @@ function removeCustomers(emails) {
 
 removeCustomers(TEMP_EMAILS);
 
+function isoPlusDays(n) {
+  return new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+}
+
+let guestBookingId = null;
+
 try {
   // ── 1. Phone-only match must not surface guest bookings ───────────────
   const soloReg = await call("POST", "/api/auth/customer/register", "", {
@@ -107,6 +115,36 @@ try {
       (solo.json?.licenseApplications ?? []).length === 0,
   );
   // ── 2. Email AND phone match still shows the guest record ─────────────
+  // The guest booking is created here rather than borrowed from smoke:stock,
+  // so this suite passes on its own on a fresh seed. A random far-future window
+  // keeps repeat runs from colliding with earlier bookings on the same car.
+  const cars = await call("GET", "/api/cars");
+  const rentable = (Array.isArray(cars.json) ? cars.json : []).find(
+    (c) =>
+      c.available !== false &&
+      (c.listingMode === "rent" || c.listingMode === "sale_and_rent") &&
+      c.dailyRate > 0,
+  );
+  check("rentable car found for the guest booking", Boolean(rentable), rentable?.name);
+  if (rentable) {
+    const offset = 200 + Math.floor(Math.random() * 1500);
+    const guestBooking = await call("POST", "/api/bookings", "", {
+      kind: "car_rental",
+      itemId: rentable.id,
+      customerName: "Guest Renter",
+      phone: GUEST_PHONE,
+      email: GUEST_EMAIL,
+      startDate: isoPlusDays(offset),
+      endDate: isoPlusDays(offset + 2),
+    });
+    guestBookingId = guestBooking.json?.booking?.id ?? null;
+    check(
+      "guest booking created as the matching fixture",
+      guestBooking.status === 201 && Boolean(guestBookingId),
+      String(guestBooking.status),
+    );
+  }
+
   const matchReg = await call("POST", "/api/auth/customer/register", "", {
     name: "Smoke Guest Match",
     email: GUEST_EMAIL,
@@ -208,6 +246,25 @@ try {
     mechanicPartnerPage.text.includes("From-price for a standard service"),
   );
 } finally {
+  // Clean up the guest booking fixture through the dashboard (cancelling also
+  // expires its pending payment) so repeat runs and other suites see the same
+  // state they started with.
+  if (guestBookingId) {
+    const opsLogin = await call("POST", "/api/auth/login", "", {
+      email: "ops@test.igniterv.co.ug",
+      password: PASSWORD,
+    });
+    const ops = cookieFrom(opsLogin);
+    const cancelled = ops
+      ? await call("PATCH", "/api/dashboard/bookings", ops, {
+          id: guestBookingId,
+          status: "cancelled",
+        })
+      : { status: 0 };
+    results.push(
+      `INFO  guest booking fixture ${cancelled.status === 200 ? "cancelled" : `not cancelled (${cancelled.status})`}`,
+    );
+  }
   const removed = removeCustomers(TEMP_EMAILS);
   results.push(`INFO  removed ${removed} temporary customer record(s)`);
 }

@@ -137,8 +137,9 @@ check(
 );
 
 // Repeating the same status must not notify twice.
-await call("PATCH", "/api/dashboard/orders", ops, { id: order.id, status: "confirmed" });
+const repeat = await call("PATCH", "/api/dashboard/orders", ops, { id: order.id, status: "confirmed" });
 const afterRepeat = await notifications(buyer);
+check("re-sending the current status is a no-op (200)", repeat.status === 200, String(repeat.status));
 check(
   "re-confirming does not add a second row",
   afterRepeat.list.length === afterConfirm.list.length,
@@ -156,6 +157,26 @@ check(
   "buyer gets an order.ready update",
   afterReady.list.some((n) => n.kind === "order.ready"),
   afterReady.list[0]?.kind,
+);
+
+// The transition table (src/platform/transitions.ts) refuses a move backwards
+// before anything is written: 409, no status change, no extra notification.
+const backwards = await call("PATCH", "/api/dashboard/orders", ops, {
+  id: order.id,
+  status: "requested",
+});
+check(
+  "an illegal status move is refused (409)",
+  backwards.status === 409,
+  `${backwards.status} ${backwards.json?.error ?? ""}`,
+);
+const ordersAfterRefusal = await call("GET", "/api/dashboard/orders", ops);
+const orderAfterRefusal = (ordersAfterRefusal.json ?? []).find((o) => o.id === order.id);
+const afterRefusal = await notifications(buyer);
+check(
+  "the refused move leaves the order ready and the inbox unchanged",
+  orderAfterRefusal?.status === "ready" && afterRefusal.list.length === afterReady.list.length,
+  JSON.stringify({ status: orderAfterRefusal?.status, rows: afterRefusal.list.length }),
 );
 
 // ── 3. Mark all read ────────────────────────────────────────────────────────

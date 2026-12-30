@@ -10,7 +10,8 @@ import fs from "node:fs";
 import path from "node:path";
 import bcrypt from "bcryptjs";
 
-const DATA = path.join(process.cwd(), "data");
+const DATA = process.env.DATA_DIR ?? path.join(process.cwd(), "data");
+fs.mkdirSync(DATA, { recursive: true });
 const DOMAIN = "@test.igniterv.co.ug";
 const TEST_PASSWORD = "IgniteTest2026!";
 const CLEAN = process.argv.includes("--clean");
