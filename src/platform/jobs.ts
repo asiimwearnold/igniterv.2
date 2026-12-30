@@ -1,15 +1,25 @@
+import { expireBookings } from "@/lib/jobs/expire-bookings";
+import { expirePayments } from "@/lib/jobs/expire-payments";
+import { payoutsDue } from "@/lib/jobs/payouts-due";
+import { slaEscalate } from "@/lib/jobs/sla-escalate";
+
 /**
  * Background jobs (docs/v3.0-architecture-review.md §2.3, phase M2).
  *
- * The app has no scheduler today: payment and booking expiry are evaluated when
- * somebody happens to read the record, payout due dates are never processed and
- * SLA timers are impossible (finding V2-20). This registry is the skeleton those
- * jobs plug into. Every job is named, idempotent and runnable on its own, so a
- * test can call `runJob("expire:bookings")` without waiting for a clock.
+ * The app had no scheduler: payment and booking expiry were only evaluated when
+ * somebody happened to read the record, payout due dates were never processed and
+ * SLA timers were impossible (finding V2-20). This registry is the runner; the
+ * implementations live in `src/lib/jobs/`. Every job is named, idempotent and
+ * runnable on its own, so a test can call `runJob("expire:bookings")` without
+ * waiting for a clock.
  *
- * All jobs start disabled: registering them changes no behaviour until phase M2
- * implements and enables one. `POST /api/worker/run` (guarded by WORKER_SECRET)
- * and `npm run worker` are the two entrypoints.
+ * `ENABLED_JOB_NAMES` is the single list of what actually runs. Everything else
+ * in `JOB_NAMES` is declared and documented but stays disabled until its phase
+ * exists (reservations need the Reservation entity in M3, saved-search alerts
+ * need the alert model in M5, the outbox needs the queue).
+ *
+ * Entrypoints: `POST /api/worker/run` (guarded by WORKER_SECRET) and
+ * `npm run worker` (cron, a container sidecar, or a manual run).
  */
 
 export const JOB_NAMES = [
@@ -42,13 +52,65 @@ export type JobView = Omit<JobDef, "run"> & { lastRunAt?: string };
 
 const MINUTE = 60_000;
 
-function disabled(name: JobName, intervalMs: number, description: string): JobDef {
+/** Jobs that actually run today (phase M2). */
+export const ENABLED_JOB_NAMES: JobName[] = [
+  "expire:payments",
+  "expire:bookings",
+  "payouts:due",
+  "sla:escalate",
+];
+
+type JobRunner = (now: Date) => Promise<JobResult>;
+
+const RUNNERS: Partial<Record<JobName, JobRunner>> = {
+  "expire:payments": expirePayments,
+  "expire:bookings": expireBookings,
+  "payouts:due": payoutsDue,
+  "sla:escalate": slaEscalate,
+};
+
+const JOB_META: Record<JobName, { intervalMs: number; description: string }> = {
+  "expire:payments": {
+    intervalMs: 5 * MINUTE,
+    description: "Expire payments past their deadline (V2-20)",
+  },
+  "expire:bookings": {
+    intervalMs: 5 * MINUTE,
+    description: "Cancel unpaid pending holds and expire their payments (V2-11)",
+  },
+  "expire:reservations": {
+    intervalMs: 5 * MINUTE,
+    description: "Release car reservation holds older than 48 hours (needs M3)",
+  },
+  "payouts:due": {
+    intervalMs: 30 * MINUTE,
+    description: "Flag vendor payouts whose dueDate has arrived (V2-20)",
+  },
+  "sla:escalate": {
+    intervalMs: 10 * MINUTE,
+    description: "Escalate new tickets past their first-contact SLA (V2-20)",
+  },
+  "alerts:saved-search": {
+    intervalMs: 60 * MINUTE,
+    description: "Match saved searches and write alert rows (needs M5)",
+  },
+  "outbox:drain": {
+    intervalMs: MINUTE,
+    description: "Deliver queued notifications from the outbox (needs the outbox)",
+  },
+};
+
+function buildDef(name: JobName): JobDef {
+  const meta = JOB_META[name];
+  const runner = RUNNERS[name];
+  const enabled = Boolean(runner) && ENABLED_JOB_NAMES.includes(name);
   return {
     name,
-    intervalMs,
-    description,
-    enabled: false,
-    run: async () => ({ processed: 0, detail: "not implemented yet (phase M2)" }),
+    intervalMs: meta.intervalMs,
+    description: meta.description,
+    enabled,
+    // A disabled job still has a callable runner so `--job` never throws.
+    run: runner ?? (async () => ({ processed: 0, detail: "not implemented yet" })),
   };
 }
 
@@ -56,21 +118,12 @@ const registry = new Map<JobName, JobDef>();
 const lastRun = new Map<JobName, number>();
 
 function registerBuiltins(): void {
-  const defs: JobDef[] = [
-    disabled("expire:payments", 5 * MINUTE, "Expire payments past their deadline (V2-20)"),
-    disabled("expire:bookings", 5 * MINUTE, "Expire pending rental bookings that never confirmed"),
-    disabled("expire:reservations", 5 * MINUTE, "Release vehicle holds older than 48 hours (V2-03)"),
-    disabled("payouts:due", 60 * MINUTE, "Process payouts whose dueDate has arrived (V2-02)"),
-    disabled("sla:escalate", 5 * MINUTE, "Escalate tickets past slaDueAt (V2-20)"),
-    disabled("alerts:saved-search", 60 * MINUTE, "Match saved searches and write alert rows (V2-09)"),
-    disabled("outbox:drain", MINUTE, "Deliver queued notifications (M1 outbox)"),
-  ];
-  for (const def of defs) registry.set(def.name, def);
+  for (const name of JOB_NAMES) registry.set(name, buildDef(name));
 }
 
 registerBuiltins();
 
-/** Replace or add a job definition (tests, and M2 when a job goes live). */
+/** Replace or add a job definition (tests, and when a job goes live). */
 export function registerJob(def: JobDef): void {
   registry.set(def.name, def);
 }
@@ -127,7 +180,7 @@ export function resetJobRuns(): void {
   lastRun.clear();
 }
 
-/** Restore the built-in (disabled) definitions after a test registered its own. */
+/** Restore the built-in definitions after a test registered its own. */
 export function restoreBuiltins(): void {
   registry.clear();
   registerBuiltins();

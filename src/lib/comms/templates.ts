@@ -77,7 +77,7 @@ export function messageFor(event: PlatformEvent, recipient: Recipient): Customer
       break;
     case "booking.cancelled":
       title = "Rental cancelled";
-      body = `Your rental was cancelled: ${summary}.`;
+      body = `Your rental was cancelled: ${summary}.${reason ? ` ${reason}.` : ""}`;
       break;
     case "job.accepted":
       title = "Mechanic confirmed your booking";

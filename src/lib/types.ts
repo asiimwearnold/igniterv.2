@@ -493,6 +493,8 @@ export type Payout = {
   net: number;
   /** Payout due date (YYYY-MM-DD): T+2 business days after completion. */
   dueDate: string;
+  /** When the due-date sweep told ops this payout is due (set once). */
+  dueNotifiedAt?: string;
   status: PayoutStatus;
   approvedAt?: string;
   paidAt?: string;
@@ -683,6 +685,8 @@ export type Submission = {
   callCount?: number;
   /** Next follow-up date (YYYY-MM-DD). */
   followUpAt?: string;
+  /** When the SLA sweep escalated this ticket to admin (set once, never repeated). */
+  slaEscalatedAt?: string;
   /** Progress timeline (assignments, status changes, notes, follow-ups, logged calls). */
   activities?: LeadActivity[];
 };

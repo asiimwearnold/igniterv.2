@@ -132,6 +132,19 @@ export async function updateSubmissionStatus(
   return store.submissions[index];
 }
 
+/** Stamp a ticket as escalated so the SLA sweep never notifies about it twice. */
+export async function markSubmissionEscalated(
+  id: string,
+  at: string,
+): Promise<Submission | null> {
+  const store = await ensureStore();
+  const index = store.submissions.findIndex((s) => s.id === id);
+  if (index === -1) return null;
+  store.submissions[index] = { ...store.submissions[index], slaEscalatedAt: at };
+  await writeStore(store);
+  return store.submissions[index];
+}
+
 export async function getLicenseApplications(): Promise<LicenseApplication[]> {
   const store = await ensureStore();
   return store.licenseApplications.sort(

@@ -50,7 +50,7 @@ export async function getPayoutsByProvider(providerId: string): Promise<Payout[]
 
 export async function patchPayout(
   id: string,
-  patch: Partial<Pick<Payout, "status" | "approvedAt" | "paidAt">>,
+  patch: Partial<Pick<Payout, "status" | "approvedAt" | "paidAt" | "dueNotifiedAt">>,
 ): Promise<Payout | null> {
   let updated: Payout | null = null;
   await updateJson(FILE, empty, (data) => {
