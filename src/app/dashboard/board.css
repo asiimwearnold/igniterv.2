@@ -91,28 +91,53 @@
 .board-tools {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 0.75rem;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   margin-bottom: 0.9rem;
 }
 
+/* Queue chips: one sliding row. The strip absorbs the leftover width and
+   scrolls sideways instead of wrapping the search box onto another line. */
 .board-chips {
   display: flex;
-  flex-wrap: wrap;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
   gap: 0.35rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 2px;
+  padding-inline: 2px;
+  padding-block: 3px;
+  margin-block: -3px;
+  scrollbar-width: thin;
+  scrollbar-color: #2f2f2f transparent;
+}
+
+.board-chips::-webkit-scrollbar {
+  height: 4px;
+}
+
+.board-chips::-webkit-scrollbar-thumb {
+  background: #2f2f2f;
+  border-radius: 999px;
 }
 
 .board-tools__right {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  flex: 0 0 auto;
 }
 
 .board-chipbtn {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
+  flex: 0 0 auto;
+  scroll-snap-align: start;
   background: #161616;
   border: 1px solid #2a2a2a;
   color: #999;
@@ -607,6 +632,28 @@
 
   .board-kpi__value {
     font-size: 1.3rem;
+  }
+
+  .board-tools {
+    flex-wrap: wrap;
+  }
+
+  .board-chips {
+    flex: 1 1 100%;
+    margin-inline: -0.75rem;
+    padding-inline: 0.75rem;
+    scroll-padding-inline: 0.75rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .board-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .board-chipbtn {
+    min-height: 40px;
+    padding-inline: 0.8rem;
   }
 
   .board-tools__right {
