@@ -34,6 +34,9 @@ yarn-error.log*
 *.log
 tmp-*/
 
+# design review screenshots and contact sheets (npm run design:shots / design:compare)
+/design-review/
+
 # env files (can opt-in for committing if needed)
 .env*
 !.env.example

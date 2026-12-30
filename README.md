@@ -67,6 +67,7 @@ npm run seed:test-accounts     # password for every @test.igniterv.co.ug account
 | `build` / `start` | Production build / single-instance server |
 | `typecheck`, `lint` | `tsc --noEmit`, ESLint |
 | `test:unit` | Node test runner over the pure seams (`tests/unit`: transitions, permissions, workload, pricing) |
+| `design:shots`, `design:compare` | Design review: full-page shots at 360–1440px and a before/after drag-divider sheet in `design-review/` (gitignored); see `docs/design-direction-review.md` |
 | `seed:test-accounts` | Seed/reset QA accounts + demo records (`--clean` removes them) |
 | `reset-password` | Reset a staff password (`npm run reset-password -- email [pw]`) |
 | `backup` | Copy `data/` + `uploads/` to `backups/<timestamp>/` |
