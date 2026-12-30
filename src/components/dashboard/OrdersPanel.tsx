@@ -4,13 +4,22 @@ import PhoneContact from "./PhoneContact";
 import { useCallback, useEffect, useState } from "react";
 import type { Order, OrderStatus } from "@/lib/types";
 import { orderFulfilmentLabels, orderStatusLabels, paymentStatusLabels } from "@/lib/types";
+import { ORDER_TRANSITIONS, nextStatuses } from "@/platform/transitions";
 import { formatUGX } from "@/lib/pricing";
 import KpiStrip from "./ui/KpiStrip";
 import ListState from "./ui/ListState";
 import PageHead from "./ui/PageHead";
 import Panel from "./ui/Panel";
 
-const STATUSES: OrderStatus[] = ["requested", "confirmed", "ready", "completed", "cancelled"];
+const ORDER_STATUSES: OrderStatus[] = ["requested", "confirmed", "ready", "completed", "cancelled"];
+
+/**
+ * The select offers only moves the transition table allows (the same table the
+ * route enforces), so a finished order has no dropdown at all.
+ */
+const NEXT_STATUSES = Object.fromEntries(
+  ORDER_STATUSES.map((status) => [status, nextStatuses(ORDER_TRANSITIONS, status)]),
+) as Record<OrderStatus, OrderStatus[]>;
 
 type Filter = "all" | OrderStatus | "active";
 
@@ -174,6 +183,7 @@ export default function OrdersPanel() {
                     .filter(Boolean)
                     .join("\n");
                   const fulfilment = orderFulfilmentLabels[order.fulfilment];
+                  const nextStatusesForOrder = NEXT_STATUSES[order.status] ?? [];
                   return (
                     <tr key={order.id}>
                       <td>
@@ -235,7 +245,7 @@ export default function OrdersPanel() {
                           </span>
                           {busy === order.id ? (
                             <span className="dash-cell__sub">Saving…</span>
-                          ) : (
+                          ) : nextStatusesForOrder.length > 0 ? (
                             <select
                               className="status-select"
                               value={order.status}
@@ -244,13 +254,16 @@ export default function OrdersPanel() {
                                 updateStatus(order.id, e.target.value as OrderStatus)
                               }
                             >
-                              {STATUSES.map((status) => (
+                              <option value={order.status}>
+                                {orderStatusLabels[order.status]}
+                              </option>
+                              {nextStatusesForOrder.map((status) => (
                                 <option key={status} value={status}>
                                   {orderStatusLabels[status]}
                                 </option>
                               ))}
                             </select>
-                          )}
+                          ) : null}
                         </div>
                       </td>
                     </tr>

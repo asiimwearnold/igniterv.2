@@ -15,14 +15,28 @@ import type { EventType } from "./events";
  * be reachable by nobody or reachable from nowhere.
  *
  * The tables describe the flow that exists today (see §1.5 of the architecture
- * review). Wiring the routes through `transition()` is the first task of M1; the
- * tables are here so that change is mechanical.
+ * review). The order route is wired through them: PATCH /api/dashboard/orders
+ * asks `eventForTarget` and an illegal move is a 409 before anything is written.
+ *
+ * Orders may skip forward: the board already offers "mark completed" on a
+ * confirmed order, so `requested` and `confirmed` reach `ready` and `completed`
+ * directly. What the table forbids is going backwards, re-opening a finished
+ * order, or cancelling one that already completed.
  */
 export type TransitionTable<S extends string> = Record<S, Partial<Record<EventType, S>>>;
 
 export const ORDER_TRANSITIONS: TransitionTable<OrderStatus> = {
-  requested: { "order.confirmed": "confirmed", "order.cancelled": "cancelled" },
-  confirmed: { "order.ready": "ready", "order.cancelled": "cancelled" },
+  requested: {
+    "order.confirmed": "confirmed",
+    "order.ready": "ready",
+    "order.completed": "completed",
+    "order.cancelled": "cancelled",
+  },
+  confirmed: {
+    "order.ready": "ready",
+    "order.completed": "completed",
+    "order.cancelled": "cancelled",
+  },
   ready: { "order.completed": "completed", "order.cancelled": "cancelled" },
   completed: {},
   cancelled: {},
@@ -55,6 +69,8 @@ export const JOB_TRANSITIONS: TransitionTable<MechanicBookingStatus> = {
 export class InvalidTransitionError extends Error {
   readonly from: string;
   readonly event: string;
+  /** HTTP status for `apiError()`: an illegal move is a conflict, not a crash. */
+  readonly status = 409;
 
   constructor(from: string, event: string) {
     super(`Transition "${event}" is not allowed from "${from}"`);
@@ -81,6 +97,29 @@ export function allowedEvents<S extends string>(
   from: S,
 ): EventType[] {
   return Object.keys(table[from] ?? {}) as EventType[];
+}
+
+/** Every status reachable from `from` in one step, in table order. */
+export function nextStatuses<S extends string>(table: TransitionTable<S>, from: S): S[] {
+  const row = table[from] ?? {};
+  return [...new Set(Object.values(row).filter(Boolean) as S[])];
+}
+
+/**
+ * The event that moves `from` to `to`, or null when the table forbids it.
+ * Routes that receive a target status (PATCH bodies, selects) ask this instead
+ * of naming an event themselves.
+ */
+export function eventForTarget<S extends string>(
+  table: TransitionTable<S>,
+  from: S,
+  to: S,
+): EventType | null {
+  const row = table[from] ?? {};
+  for (const [event, target] of Object.entries(row) as [EventType, S][]) {
+    if (target === to) return event;
+  }
+  return null;
 }
 
 /**
