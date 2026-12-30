@@ -77,3 +77,5 @@ jobs:
           npm run smoke:band
       - name: PWA assets check
         run: npm run pwa:check
+        env:
+          PWA_URL: http://localhost:3011

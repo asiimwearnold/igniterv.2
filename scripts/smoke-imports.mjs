@@ -151,6 +151,27 @@ check(
   `${eqRes.status} created=${eqJson.created}`,
 );
 
+// Remove the imported part again: equipment-store suites later in CI assert the
+// seeded catalogue exactly, so this fixture must not outlive the run.
+const eqStoreRes = await fetch(`${BASE}/api/equipment`);
+const eqStore = await eqStoreRes.json().catch(() => []);
+const importedPart = (Array.isArray(eqStore) ? eqStore : []).find(
+  (i) => i.name === `Smoke Import Part ${STAMP}`,
+);
+check("equipment import: part is in the store", Boolean(importedPart), importedPart?.id ?? "missing");
+if (importedPart) {
+  const delPart = await fetch(`${BASE}/api/dashboard/equipment?id=${encodeURIComponent(importedPart.id)}`, {
+    method: "DELETE",
+    headers: { cookie: admin },
+  });
+  check("equipment import: fixture cleaned up (200)", delPart.status === 200, `${delPart.status}`);
+  const afterStore = await (await fetch(`${BASE}/api/equipment`)).json().catch(() => []);
+  check(
+    "equipment import: part gone from the store",
+    !(Array.isArray(afterStore) ? afterStore : []).some((i) => i.id === importedPart.id),
+  );
+}
+
 console.log(results.join("\n"));
 console.log(`\n${results.length - failed}/${results.length} checks passed`);
 process.exit(failed ? 1 : 0);
