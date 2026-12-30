@@ -16,9 +16,10 @@ in-process); see [`docs/deploy-runbook.md`](docs/deploy-runbook.md).
 - **Storefront**: marketplace (buy), rentals, equipment/parts store with
   fitment filters, mechanics directory, host plans, school, licences, services,
   contact, compare, cart and checkout.
-- **Customer account (`/account`)**: orders, enquiries, rentals, service
-  bookings, school, licence, sell requests, host applications, saved items,
-  reviews and profile; card payments or pay-on-collection with a payment
+- **Customer account (`/account`)**: updates (per-order, rental, service,
+  listing and host notifications with unread count), orders, enquiries, rentals,
+  service bookings, school, licence, sell requests, host applications, saved
+  items, reviews and profile; card payments or pay-on-collection with a payment
   reference; cancel pending rentals.
 - **Staff dashboard (`/dashboard`)**: role-guarded (admin / sales / ops): a work
   board over every queue, today view, leads tickets with activity, orders,
@@ -74,6 +75,7 @@ npm run seed:test-accounts     # password for every @test.igniterv.co.ug account
 | `smoke:equipment`, `smoke:mechanics`, `smoke:accounts`, `smoke:competitions`, `smoke:imports`, `smoke:trip` | Feature smokes: parts store, mechanic bookings, customer account, competitions, Excel imports, trip telemetry |
 | `smoke:compare`, `smoke:pwa`, `smoke:mobile`, `smoke:desktop`, `smoke:band` | Browser smoke tests (headless Chrome via CDP) |
 | `smoke:seams` | Seam invariants: event union, transition tables, access extras, worker guard |
+| `smoke:comms` | Status change → customer notification end to end (orders, bookings, isolation, mark read) |
 | `worker` | Run due background jobs through `/api/worker/run` (skeleton, needs `WORKER_SECRET`) |
 | `pwa:check` | Manifest, service worker and offline assets |
 | `gauge:art` | Regenerate the workload band gauge art under `public/gauge/` |
@@ -82,7 +84,7 @@ npm run seed:test-accounts     # password for every @test.igniterv.co.ug account
 
 Smoke scripts run against a running server (`SMOKE_BASE`, default
 `http://localhost:3011`). CI (`.github/workflows/ci.yml`) builds, seeds and runs
-all 17 suites plus `pwa:check` on every push.
+all 18 suites plus `pwa:check` on every push.
 
 ## Environment
 

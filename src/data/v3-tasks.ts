@@ -48,7 +48,7 @@ export const V3_TASKS: DevTaskSeed[] = [
   // Marketplace build-out (docs/v3.0-architecture-review.md: V2 register + phases)
   // M0 - hygiene
   { title: "Split the uncommitted shell/board/band work into scoped commits", area: "devtools", phase: "m0-hygiene", priority: "p0", notes: "V2-25: shared types, shell/kit, board, band, docs; root PNGs to docs/assets" },
-  { title: "CI: add mechanics, accounts, equipment, band smokes + pwa:check", area: "devtools", phase: "m0-hygiene", priority: "p0", notes: "V2-26: 12 to 17 suites (seams added in phase S)" },
+  { title: "CI: add mechanics, accounts, equipment, band smokes + pwa:check", area: "devtools", phase: "m0-hygiene", priority: "p0", notes: "V2-26: 12 to 18 suites (seams in phase S, comms in M1)" },
   { title: "Tag v1.0.0-rc1 on a clean tree", area: "devtools", phase: "m0-hygiene", priority: "p1", notes: "V2-25: first release marker" },
 
   // S - seams
