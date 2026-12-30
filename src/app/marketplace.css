@@ -60,6 +60,29 @@
   min-width: 160px;
 }
 
+.mp-toolbar__meta {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  color: var(--mid);
+}
+
+.mp-toolbar__meta strong {
+  color: var(--off-white);
+}
+
+.mp-toolbar__meta .service-link {
+  margin-top: 0;
+}
+
+.marketplace-section {
+  padding-bottom: 5rem;
+}
+
 .mp-results-line {
   display: flex;
   align-items: center;
@@ -1872,6 +1895,24 @@
   text-transform: uppercase;
   color: var(--mid);
   margin: 0.35rem 0 0;
+}
+
+/* Customer "Updates" tab (phase M1): unread marker + the mark-all-read row. */
+.garage-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.garage-panel__head p {
+  font-size: 0.78rem;
+  color: var(--mid);
+}
+
+.garage-card--unread {
+  border-left: 3px solid var(--fire);
 }
 
 .garage-card__full {

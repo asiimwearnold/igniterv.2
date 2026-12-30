@@ -1,8 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { IconChevronRight } from "@tabler/icons-react";
+import { Skeleton } from "@/components/shell/Skeleton";
+import { WORK_QUEUES } from "@/lib/workload";
+import KpiStrip from "./ui/KpiStrip";
+import ListState from "./ui/ListState";
+import PageHead from "./ui/PageHead";
+import Panel from "./ui/Panel";
 
 type TodayData = {
   counters: {
@@ -40,95 +46,131 @@ function ageLabel(iso: string): string {
   return new Date(iso).toLocaleDateString("en-UG", { day: "numeric", month: "short" });
 }
 
-const COUNTERS: { key: keyof TodayData["counters"]; label: string; href: string }[] = [
-  { key: "awaitingContact", label: "Awaiting contact", href: "/dashboard/leads" },
-  { key: "pendingReviews", label: "Pending reviews", href: "/dashboard/sell-requests" },
-  { key: "bookingsToConfirm", label: "Bookings to confirm", href: "/dashboard/bookings" },
-  { key: "licensesInProgress", label: "Licences in progress", href: "/dashboard/licenses" },
-];
+// Same queue names and links the header gauge lists in its popover.
+const COUNTERS = WORK_QUEUES;
 
 export default function TodayPanel() {
   const [data, setData] = useState<TodayData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
     fetch("/api/dashboard/today")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((json) => {
-        if (active) setData(json);
+      .then((r) => {
+        if (!r.ok) {
+          throw new Error(r.status === 401 ? "Session expired. Sign in again." : "Could not load Today.");
+        }
+        return r.json() as Promise<TodayData>;
       })
-      .catch(() => {});
+      .then((json) => {
+        if (active) {
+          setData(json);
+          setError(null);
+        }
+      })
+      .catch((e: unknown) => {
+        if (active) setError(e instanceof Error ? e.message : "Could not load Today.");
+      });
     return () => {
       active = false;
     };
+  }, [reloadKey]);
+
+  const retry = useCallback(() => {
+    setError(null);
+    setData(null);
+    setReloadKey((k) => k + 1);
   }, []);
 
   return (
     <>
-      <div className="dashboard-page-title">
-        <h2>Today</h2>
-        <p>What needs your attention right now</p>
-      </div>
+      <PageHead
+        title="Today"
+        sub="What needs your attention right now"
+        actions={
+          <Link href="/dashboard/board" className="dash-linkbtn">
+            Open board →
+          </Link>
+        }
+      />
 
-      {!data ? (
-        <div className="today-skel" aria-hidden="true">
-          <div />
-          <div />
-          <div />
+      {error && !data ? (
+        <Panel>
+          <ListState kind="error" message={error} onRetry={retry} />
+        </Panel>
+      ) : !data ? (
+        <div className="dash-liststate dash-liststate--loading" aria-hidden="true">
+          <div className="dash-kpis">
+            {COUNTERS.map((c) => (
+              <Skeleton key={c.key} style={{ height: "64px" }} />
+            ))}
+          </div>
+          <Skeleton style={{ height: "200px" }} />
         </div>
       ) : (
         <>
-          <div className="today-counters">
-            {COUNTERS.map((c) => (
-              <Link key={c.key} href={c.href} className="today-counter">
-                <span className="today-counter__value">{data.counters[c.key]}</span>
-                <span className="today-counter__label">{c.label}</span>
-              </Link>
-            ))}
-          </div>
+          <KpiStrip
+            label="Today's counters"
+            items={COUNTERS.map((c) => ({
+              key: c.key,
+              label: c.label,
+              value: data.counters[c.key],
+              href: c.href,
+            }))}
+          />
 
-          <div className="today-section">
-            <h3 className="today-heading">Needs action</h3>
-            {data.needsAction.length === 0 ? (
-              <p className="dashboard-empty">Nothing waiting on you. 🎉</p>
-            ) : (
-              <ul className="today-list">
-                {data.needsAction.slice(0, 10).map((item) => (
-                  <li key={item.id}>
-                    <Link href={item.href} className="today-row">
-                      <span className="today-row__main">
-                        <strong>{item.who}</strong>
-                        <span className="today-row__what">{item.what}</span>
-                      </span>
-                      <span className="today-row__age">{ageLabel(item.age)}</span>
-                      <IconChevronRight size={18} stroke={2} aria-hidden />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+          <div className="dash-grid--2">
+            <Panel
+              title="Needs action"
+              meta={`${data.needsAction.length} waiting`}
+              actions={
+                <Link href="/dashboard/board" className="dash-linkbtn">
+                  Board →
+                </Link>
+              }
+            >
+              {data.needsAction.length === 0 ? (
+                <ListState kind="empty" message="Nothing waiting on you." />
+              ) : (
+                <ul className="dash-rows">
+                  {data.needsAction.slice(0, 10).map((item) => (
+                    <li key={item.id}>
+                      <Link href={item.href} className="dash-row">
+                        <span className="dash-row__main">
+                          <strong>{item.who}</strong>
+                          <span className="dash-row__sub">{item.what}</span>
+                        </span>
+                        <span className="dash-row__age">{ageLabel(item.age)}</span>
+                        <IconChevronRight size={16} stroke={2} aria-hidden />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Panel>
 
-          {data.recent.length > 0 && (
-            <div className="today-section">
-              <h3 className="today-heading">Recent activity</h3>
-              <ul className="today-list today-list--recent">
-                {data.recent.map((r) => (
-                  <li key={r.id}>
-                    <div className="today-row">
-                      <span className="today-row__main">
+            <Panel title="Recent activity" meta={`${data.recent.length} latest`}>
+              {data.recent.length === 0 ? (
+                <ListState kind="empty" message="No recent website requests." />
+              ) : (
+                <ul className="dash-rows">
+                  {data.recent.map((r) => (
+                    <li key={r.id} className="dash-row">
+                      <span className="dash-row__main">
                         <strong>{r.name}</strong>
-                        <span className="today-row__what">{r.type}</span>
+                        <span className="dash-row__sub">{r.type}</span>
                       </span>
                       <span className={`badge badge--${r.status}`}>{r.status}</span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Panel>
+          </div>
         </>
       )}
     </>
   );
 }
+

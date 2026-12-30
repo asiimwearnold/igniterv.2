@@ -1,4 +1,3 @@
-import DashboardShell from "@/components/dashboard/DashboardShell";
 import LicensesPanel from "@/components/dashboard/LicensesPanel";
 import { requireDashboardPage } from "@/lib/dashboard-guard";
 import AccessDenied from "@/components/dashboard/AccessDenied";
@@ -9,8 +8,6 @@ export default async function DashboardLicensesPage() {
     return <AccessDenied label="Licenses" backHref={access.home} />;
   }
   return (
-    <DashboardShell>
-      <LicensesPanel />
-    </DashboardShell>
+          <LicensesPanel />
   );
 }

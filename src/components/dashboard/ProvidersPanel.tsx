@@ -7,8 +7,13 @@ import type { SafeProvider } from "@/lib/providers-store";
 import {
   providerKindLabels,
   providerStatusLabels,
+  type ProviderStatus,
 } from "@/lib/types";
 import { formatUGX } from "@/lib/pricing";
+import KpiStrip from "./ui/KpiStrip";
+import ListState from "./ui/ListState";
+import PageHead from "./ui/PageHead";
+import Panel from "./ui/Panel";
 
 /** Mirrors the server's isDirectContactActive() without pulling in server code. */
 function directActive(p: SafeProvider): boolean {
@@ -23,6 +28,10 @@ export default function ProvidersPanel() {
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
   const [msgType, setMsgType] = useState<"ok" | "err">("ok");
+  const [filter, setFilter] = useState<ProviderStatus | "all">("all");
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/dashboard/providers");
@@ -32,15 +41,26 @@ export default function ProvidersPanel() {
   useEffect(() => {
     let active = true;
     fetch("/api/dashboard/providers")
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data: SafeProvider[]) => {
-        if (active) setProviders(Array.isArray(data) ? data : []);
+      .then((res) => {
+        if (!res.ok) throw new Error("Could not load partner accounts.");
+        return res.json() as Promise<SafeProvider[]>;
       })
-      .catch(() => {});
+      .then((data) => {
+        if (active) {
+          setProviders(Array.isArray(data) ? data : []);
+          setLoadError(null);
+        }
+      })
+      .catch((e: unknown) => {
+        if (active) setLoadError(e instanceof Error ? e.message : "Could not load partner accounts.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   async function act(id: string, action: "approve" | "reject", note?: string) {
     setBusy(id);
@@ -124,35 +144,27 @@ export default function ProvidersPanel() {
     };
   }, [providers]);
 
+  const filtered =
+    filter === "all" ? providers : providers.filter((p) => p.status === filter);
+  const statusCount = (s: ProviderStatus | "all") =>
+    s === "all" ? providers.length : providers.filter((p) => p.status === s).length;
+
   return (
     <>
-      <div className="dashboard-page-title">
-        <h2>Partners</h2>
-        <p>
-          Mechanics, equipment resellers and driving instructors who created a
-          partner account: approve to verify them and publish mechanics to the
-          public directory
-        </p>
-      </div>
+      <PageHead
+        title="Partners"
+        sub="Mechanics, equipment resellers and driving instructors: approve to verify them and publish mechanics to the public directory"
+      />
 
-      <div className="dashboard-stats">
-        <div className="stat-card">
-          <div className="stat-value">{stats.pending}</div>
-          <div className="stat-title">Pending review</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value">{stats.approved}</div>
-          <div className="stat-title">Approved partners</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value">{stats.mechanics}</div>
-          <div className="stat-title">Live mechanic listings</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value">{stats.rejected}</div>
-          <div className="stat-title">Rejected</div>
-        </div>
-      </div>
+      <KpiStrip
+        label="Filter partners"
+        items={[
+          { key: "all", label: "All partners", value: statusCount("all"), active: filter === "all", onSelect: () => setFilter("all") },
+          { key: "pending", label: "Pending review", value: stats.pending, active: filter === "pending", onSelect: () => setFilter("pending") },
+          { key: "approved", label: "Approved partners", value: stats.approved, active: filter === "approved", onSelect: () => setFilter("approved") },
+          { key: "rejected", label: "Rejected", value: stats.rejected, active: filter === "rejected", onSelect: () => setFilter("rejected") },
+        ]}
+      />
 
       {msg && (
         <p
@@ -163,14 +175,45 @@ export default function ProvidersPanel() {
         </p>
       )}
 
-      <div className="dashboard-table-wrap">
-        {providers.length === 0 ? (
-          <p className="dashboard-empty">
-            No partner accounts yet. Mechanics, equipment resellers and driving
-            instructors sign up from the /partners page.
-          </p>
+      <Panel
+        title="Partners"
+        meta={
+          loading
+            ? "Loading…"
+            : `${filtered.length} shown · ${stats.mechanics} live mechanic listings`
+        }
+      >
+        {loading ? (
+          <ListState kind="loading" rows={4} />
+        ) : loadError ? (
+          <ListState
+            kind="error"
+            message={loadError}
+            onRetry={() => {
+              setLoading(true);
+              setLoadError(null);
+              setReloadKey((k) => k + 1);
+            }}
+          />
+        ) : filtered.length === 0 ? (
+          <ListState
+            kind="empty"
+            message={
+              providers.length === 0
+                ? "No partner accounts yet. Mechanics, equipment resellers and driving instructors sign up from the /partners page."
+                : "No partners match this filter."
+            }
+            action={
+              filter !== "all" ? (
+                <button type="button" className="dash-linkbtn" onClick={() => setFilter("all")}>
+                  Clear filter
+                </button>
+              ) : undefined
+            }
+          />
         ) : (
-          <table className="dashboard-table">
+          <div className="dashboard-table-wrap">
+            <table className="dashboard-table">
             <thead>
               <tr>
                 <th>Joined</th>
@@ -181,75 +224,77 @@ export default function ProvidersPanel() {
               </tr>
             </thead>
             <tbody>
-              {providers.map((p) => (
+              {filtered.map((p) => (
                 <tr key={p.id}>
                   <td>
-                    {new Date(p.createdAt).toLocaleDateString("en-UG", {
-                      day: "numeric",
-                      month: "short",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </td>
-                  <td>
-                    <strong>{p.businessName}</strong>
-                    <div style={{ color: "#888", fontSize: "0.8rem" }}>
-                      {p.contactName} · <PhoneContact phone={p.phone} name={p.contactName} />
-                    </div>
-                    <div style={{ color: "#888", fontSize: "0.8rem" }}>
-                      <a href={`mailto:${p.email}`}>{p.email}</a>
-                    </div>
-                    <div style={{ color: "#888", fontSize: "0.78rem" }}>{p.location}</div>
-                  </td>
-                  <td>
-                    <span className="badge badge--pending">
-                      {providerKindLabels[p.kind]}
+                    <span className="dash-cell__sub">
+                      {new Date(p.createdAt).toLocaleDateString("en-UG", {
+                        day: "numeric",
+                        month: "short",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                     </span>
-                    <div style={{ color: "#aaa", fontSize: "0.78rem", marginTop: "0.3rem", maxWidth: 260 }}>
-                      {p.services.join(" · ")}
-                    </div>
-                    {p.priceFrom ? (
-                      <div style={{ color: "#7ee2a0", fontSize: "0.78rem" }}>
-                        From {formatUGX(p.priceFrom)}
-                      </div>
-                    ) : null}
-                    {p.description && (
-                      <div style={{ color: "#777", fontSize: "0.75rem", maxWidth: 260 }}>
-                        {p.description}
-                      </div>
-                    )}
                   </td>
                   <td>
-                    <span className={`badge badge--${p.status}`}>
-                      {providerStatusLabels[p.status]}
-                    </span>
-                    {p.kind === "mechanic" && p.status === "approved" && (
-                      <div
-                        style={{
-                          fontSize: "0.76rem",
-                          marginTop: "0.35rem",
-                          color: directActive(p) ? "#7ee2a0" : "#888",
-                        }}
+                    <div className="dash-cell">
+                      <span className="dash-cell__main dash-trunc" title={p.businessName}>
+                        {p.businessName}
+                      </span>
+                      <span
+                        className="dash-cell__sub dash-trunc"
+                        title={[p.contactName, p.phone, p.location].filter(Boolean).join(" · ")}
                       >
-                        {directActive(p)
-                          ? "Direct contact active"
-                          : "Direct contact off"}
-                      </div>
-                    )}
-                    {p.publishedId && (
-                      <div style={{ marginTop: "0.35rem" }}>
-                        <Link
-                          href="/mechanics"
-                          className="service-link"
-                          style={{ fontSize: "0.78rem" }}
-                        >
-                          View in directory →
-                        </Link>
-                      </div>
-                    )}
+                        {p.contactName} · <PhoneContact phone={p.phone} name={p.contactName} /> ·{" "}
+                        {p.location}
+                      </span>
+                      <a href={`mailto:${p.email}`} className="dash-cell__sub dash-trunc">
+                        {p.email}
+                      </a>
+                    </div>
                   </td>
                   <td>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
+                    <div className="dash-cell">
+                      <div className="dash-line">
+                        <span className="badge badge--pending">
+                          {providerKindLabels[p.kind]}
+                        </span>
+                        {p.priceFrom ? (
+                          <span className="dash-cell__sub">From {formatUGX(p.priceFrom)}</span>
+                        ) : null}
+                      </div>
+                      <span
+                        className="dash-cell__sub dash-trunc"
+                        title={[p.services.join(" · "), p.description ?? ""]
+                          .filter(Boolean)
+                          .join("\n")}
+                      >
+                        {p.services.join(" · ")}
+                      </span>
+                    </div>
+                  </td>
+                  <td>
+                    <div className="dash-status">
+                      <span className={`badge badge--${p.status}`}>
+                        {providerStatusLabels[p.status]}
+                      </span>
+                      {p.kind === "mechanic" && p.status === "approved" && (
+                        <span
+                          className="dash-cell__sub"
+                          style={{ color: directActive(p) ? "#7ee2a0" : "#888" }}
+                        >
+                          {directActive(p) ? "Direct contact active" : "Direct contact off"}
+                        </span>
+                      )}
+                      {p.publishedId && (
+                        <Link href="/mechanics" className="service-link">
+                          Directory →
+                        </Link>
+                      )}
+                    </div>
+                  </td>
+                  <td>
+                    <div className="dash-actions">
                       {p.status !== "approved" && (
                         <button
                           type="button"
@@ -307,8 +352,9 @@ export default function ProvidersPanel() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
-      </div>
+      </Panel>
     </>
   );
 }

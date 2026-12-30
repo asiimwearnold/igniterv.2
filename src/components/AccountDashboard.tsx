@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
+  IconBell,
   IconCalendarEvent,
   IconCar,
   IconChevronRight,
@@ -24,6 +25,7 @@ import {
   IconUserCircle,
 } from "@tabler/icons-react";
 import type {
+  CustomerNotification,
   Enrollment,
   HostApplication,
   LicenseApplication,
@@ -141,9 +143,13 @@ type Overview = {
   hostApplications: HostApplication[];
   /** bookingId → { active, provider } for the rentals tab trip cards. */
   trips?: Record<string, { active: boolean; provider: string }>;
+  /** Newest first: order, rental, service, listing and host updates. */
+  notifications?: CustomerNotification[];
+  notificationsUnread?: number;
 };
 
 type TabKey =
+  | "updates"
   | "orders"
   | "inquiries"
   | "bookings"
@@ -170,6 +176,7 @@ const PURPOSE_TABS: Record<Purpose, TabKey[]> = {
 };
 
 const TAB_ORDER: TabKey[] = [
+  "updates",
   "orders",
   "inquiries",
   "bookings",
@@ -185,6 +192,7 @@ const TAB_ORDER: TabKey[] = [
 ];
 
 const TAB_LABELS: Record<TabKey, string> = {
+  updates: "Updates",
   orders: "Orders",
   inquiries: "Enquiries",
   bookings: "Rentals",
@@ -208,10 +216,11 @@ const HUB_GROUPS: { title: string; tabs: TabKey[] }[] = [
     tabs: ["orders", "inquiries", "bookings", "services", "school", "license", "sell", "host"],
   },
   { title: "Saved", tabs: ["saved", "searches"] },
-  { title: "You", tabs: ["reviews", "profile"] },
+  { title: "You", tabs: ["updates", "reviews", "profile"] },
 ];
 
 const TAB_ICONS: Record<TabKey, typeof IconHeart> = {
+  updates: IconBell,
   orders: IconReceipt,
   inquiries: IconMessageCircle,
   bookings: IconCalendarEvent,
@@ -225,6 +234,24 @@ const TAB_ICONS: Record<TabKey, typeof IconHeart> = {
   reviews: IconStar,
   profile: IconUserCircle,
 };
+
+/** Human label for a notification's event type: "order.confirmed" → "Order". */
+function updateKind(kind: string): string {
+  switch (kind.split(".")[0]) {
+    case "order":
+      return "Order";
+    case "booking":
+      return "Rental";
+    case "job":
+      return "Service";
+    case "listing":
+      return "Listing";
+    case "host":
+      return "Host";
+    default:
+      return "Update";
+  }
+}
 
 function dateLabel(iso: string) {
   return new Date(iso).toLocaleDateString("en-UG", {
@@ -254,6 +281,7 @@ export default function AccountDashboard({
   const [error, setError] = useState("");
   const [payBusy, setPayBusy] = useState<string | null>(null);
   const [cancelBusy, setCancelBusy] = useState<string | null>(null);
+  const [readBusy, setReadBusy] = useState(false);
   const requestedTab =
     initialTab && (TAB_ORDER as string[]).includes(initialTab)
       ? (initialTab as TabKey)
@@ -432,6 +460,7 @@ export default function AccountDashboard({
 
   const counts = useMemo<Record<TabKey, number>>(
     () => ({
+      updates: data?.notificationsUnread ?? 0,
       orders: data?.orders.length ?? 0,
       inquiries: data?.inquiries.length ?? 0,
       bookings: data?.bookings.length ?? 0,
@@ -456,7 +485,8 @@ export default function AccountDashboard({
     for (const p of purposes) for (const t of PURPOSE_TABS[p]) add(t);
     for (const t of TAB_ORDER) add(t);
     return order.filter((t) => {
-      if (t === "profile") return true;
+      // Updates and Profile exist for every account, whatever the purposes.
+      if (t === "profile" || t === "updates") return true;
       if (counts[t] > 0) return true;
       if (purposes.length === 0) return LEGACY_TABS.includes(t);
       return purposes.some((p) => PURPOSE_TABS[p].includes(t));
@@ -533,11 +563,93 @@ export default function AccountDashboard({
     }
   }
 
+  /** Mark every update as read (the bell count drops to zero). */
+  async function markAllRead() {
+    setReadBusy(true);
+    try {
+      const res = await fetch("/api/account/notifications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        notifications?: CustomerNotification[];
+        unread?: number;
+      };
+      if (!res.ok) return;
+      setData((prev) =>
+        prev
+          ? {
+              ...prev,
+              notifications: Array.isArray(json.notifications)
+                ? json.notifications
+                : prev.notifications,
+              notificationsUnread: typeof json.unread === "number" ? json.unread : 0,
+            }
+          : prev,
+      );
+    } catch {
+      /* leave the list as it was on a network error */
+    } finally {
+      setReadBusy(false);
+    }
+  }
+
   /** One panel per account section: shared by the desktop tabs and the phone sections. */
   function renderPanel(tab: TabKey) {
     if (!data) return null;
     return (
       <>
+        {tab === "updates" && (
+          <div className="garage-panel">
+            {(data.notifications ?? []).length === 0 ? (
+              <div className="mp-empty">
+                <p>
+                  No updates yet. Order, rental, service, listing and host changes appear
+                  here as they happen.
+                </p>
+              </div>
+            ) : (
+              <>
+                {(data.notificationsUnread ?? 0) > 0 && (
+                  <div className="garage-panel__head">
+                    <p>{data.notificationsUnread} unread</p>
+                    <button
+                      type="button"
+                      className="btn-outline"
+                      onClick={() => void markAllRead()}
+                      disabled={readBusy}
+                    >
+                      {readBusy ? "Marking…" : "Mark all read"}
+                    </button>
+                  </div>
+                )}
+                {(data.notifications ?? []).map((n) => (
+                  <article
+                    key={n.id}
+                    className={`garage-card${n.readAt ? "" : " garage-card--unread"}`}
+                  >
+                    <div className="garage-card__main">
+                      <span className="garage-card__kind">
+                        {updateKind(n.kind)} · {dateLabel(n.createdAt)}
+                      </span>
+                      <h3>{n.title}</h3>
+                      <p>{n.body}</p>
+                    </div>
+                    <div className="garage-card__side">
+                      {!n.readAt && <span className="status-badge status-badge--pending">New</span>}
+                      {n.href && (
+                        <Link href={n.href} className="service-link">
+                          View
+                        </Link>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </>
+            )}
+          </div>
+        )}
         {tab === "orders" && (
           <div className="garage-panel">
             {data.orders.length === 0 ? (

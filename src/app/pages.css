@@ -852,6 +852,11 @@
   text-decoration: none;
 }
 
+.car-card--premium .car-badge {
+  left: 12px;
+  right: auto;
+}
+
 .car-card__quick {
   position: absolute;
   top: 10px;

@@ -16,7 +16,6 @@ export default function HomeHero() {
         <div className="home-hero__inner">
           <FadeIn>
             <div className="hero-tag">
-              <span aria-hidden style={{ color: "var(--fire)", marginRight: "0.4rem", paddingLeft: "0.85rem" }}>●</span>
               Kampala&apos;s Car Marketplace
             </div>
             <h1 className="home-hero__title" style={{ marginTop: "1rem" }}>

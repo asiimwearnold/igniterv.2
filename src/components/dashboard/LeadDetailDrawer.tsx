@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { CallLogEntry } from "@/lib/calls-store";
 import type { LeadActivity, Submission, SubmissionStatus } from "@/lib/types";
 import { submissionTypeLabels } from "@/lib/types";
+import BottomSheet from "@/components/shell/BottomSheet";
 
 type LeadSummary = Submission & {
   account?: {
@@ -59,7 +60,7 @@ function activityLabel(a: LeadActivity, agents: Record<string, string>): string 
     case "unassigned":
       return "Unassigned";
     case "status":
-      return `Status → ${STATUS_LABELS[(a.to as SubmissionStatus) ?? "new"] ?? a.to}`;
+      return `Status â†’ ${STATUS_LABELS[(a.to as SubmissionStatus) ?? "new"] ?? a.to}`;
     case "note":
       return a.note ?? "";
     case "follow_up":
@@ -132,8 +133,8 @@ export default function LeadDetailDrawer({
     items.push({
       id: c.id,
       at: c.createdAt,
-      label: `In-app call · ${CALL_STATUS_LABELS[c.status] ?? c.status}${
-        c.durationSec ? ` · ${fmtDur(c.durationSec)}` : ""
+      label: `In-app call Â· ${CALL_STATUS_LABELS[c.status] ?? c.status}${
+        c.durationSec ? ` Â· ${fmtDur(c.durationSec)}` : ""
       }`,
       by: c.caller.name,
     });
@@ -143,16 +144,34 @@ export default function LeadDetailDrawer({
   const lastBy = submission.lastContactedBy ? agents[submission.lastContactedBy] ?? "" : "";
 
   return (
-    <div className="cars-edit-drawer" role="dialog" aria-modal="true" aria-label="Lead details">
-      <div className="cars-edit-drawer__header">
-        <h3>{lead.name}</h3>
-        <button type="button" className="dashboard-logout" onClick={onClose}>
-          Close
-        </button>
-      </div>
-
-      <div className="cars-edit-form">
-        <div className="lead-detail-meta">
+    <BottomSheet
+      variant="drawer"
+      open
+      onClose={onClose}
+      title={lead.name}
+      label="Lead details"
+      footer={
+        <>
+          <button
+            type="button"
+            className="sheet-foot__btn sheet-foot__btn--ghost"
+            disabled={busy}
+            onClick={() => post("log_call", {})}
+          >
+            Log out-of-app call
+          </button>
+          <button
+            type="button"
+            className="btn-primary sheet-foot__btn"
+            disabled={busy || !note.trim()}
+            onClick={() => post("note", { note })}
+          >
+            Save note
+          </button>
+        </>
+      }
+    >
+      <div className="lead-detail-meta">
           <div>
             <strong>{submissionTypeLabels[lead.type]}</strong>
             <span className="badge badge--student">{STATUS_LABELS[lead.status]}</span>
@@ -163,7 +182,7 @@ export default function LeadDetailDrawer({
           <p>
             Contacted:{" "}
             {submission.lastContactedAt
-              ? `${fmt(submission.lastContactedAt)}${lastBy ? ` · by ${lastBy}` : ""} · ${
+              ? `${fmt(submission.lastContactedAt)}${lastBy ? ` Â· by ${lastBy}` : ""} Â· ${
                   submission.callCount ?? 0
                 } call(s)`
               : "Not yet"}
@@ -185,36 +204,20 @@ export default function LeadDetailDrawer({
             <span>Follow-up date</span>
             <input type="date" value={followUp} onChange={(e) => setFollowUp(e.target.value)} />
           </label>
+          <div className="cars-edit-field">
+            <span>Follow-up</span>
+            <button
+              type="button"
+              className="btn-outline"
+              disabled={busy || !followUp}
+              onClick={() => post("follow_up", { date: followUp })}
+            >
+              Set follow-up
+            </button>
+          </div>
         </div>
 
-        <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap", marginTop: "0.75rem" }}>
-          <button
-            type="button"
-            className="btn-primary"
-            disabled={busy || !note.trim()}
-            onClick={() => post("note", { note })}
-          >
-            Save note
-          </button>
-          <button
-            type="button"
-            className="btn-outline"
-            disabled={busy || !followUp}
-            onClick={() => post("follow_up", { date: followUp })}
-          >
-            Set follow-up
-          </button>
-          <button
-            type="button"
-            className="btn-outline"
-            disabled={busy}
-            onClick={() => post("log_call", {})}
-          >
-            Log out-of-app call
-          </button>
-        </div>
-
-        <h4 style={{ marginTop: "1.25rem", marginBottom: "0.5rem" }}>Activity</h4>
+        <h4 style={{ marginBottom: "0.5rem" }}>Activity</h4>
         {items.length === 0 ? (
           <p className="dashboard-empty">No activity recorded yet.</p>
         ) : (
@@ -228,7 +231,6 @@ export default function LeadDetailDrawer({
             ))}
           </ul>
         )}
-      </div>
-    </div>
+    </BottomSheet>
   );
 }

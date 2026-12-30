@@ -9,11 +9,13 @@ import path from "path";
  * startup).
  */
 const ROOT = path.join(process.cwd(), "uploads");
-const KINDS = new Set(["sell", "cars"]);
+const KINDS = new Set(["sell", "cars", "gauge"]);
 const NAME_RE = /^[a-z0-9][a-z0-9._-]{3,80}$/i;
 
+export type UploadKind = "sell" | "cars" | "gauge";
+
 export async function saveUpload(
-  kind: "sell" | "cars",
+  kind: UploadKind,
   filename: string,
   data: Buffer,
 ): Promise<string> {
@@ -21,6 +23,16 @@ export async function saveUpload(
   await fs.mkdir(dir, { recursive: true });
   await fs.writeFile(path.join(dir, filename), data);
   return `/api/uploads/${kind}/${filename}`;
+}
+
+/** Remove one stored file. Missing files are ignored (removal is idempotent). */
+export async function deleteUpload(kind: UploadKind, filename: string): Promise<void> {
+  if (!NAME_RE.test(filename)) return;
+  try {
+    await fs.unlink(path.join(ROOT, kind, filename));
+  } catch {
+    // Already gone, or never written: nothing left to reclaim.
+  }
 }
 
 export async function readUpload(kind: string, filename: string): Promise<Buffer | null> {

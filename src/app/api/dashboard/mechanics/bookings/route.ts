@@ -14,6 +14,7 @@ import {
   updateMechanicBookingStatus,
 } from "@/lib/mechanics-store";
 import { syncTicket, ticketStatusForMechanicBooking } from "@/lib/tickets";
+import { publishStatusChange } from "@/lib/comms/status-events";
 import type { RepairReport } from "@/lib/types";
 import { mechanicBookingUpdateSchema } from "@/lib/validation";
 
@@ -111,6 +112,15 @@ export async function PATCH(request: Request) {
     await logAudit(agent, `mechanic_booking.${updated.status}`, "mechanic_booking", updated.id, {
       ...(repairReport ? { repairReport: "saved" } : {}),
       ...(evaluation ? { score: String(evaluation.score) } : {}),
+    });
+
+    // Customer-facing event (M1): the subscriber writes the account row and email.
+    await publishStatusChange({
+      entityType: "job",
+      entityId: updated.id,
+      from: existing.status,
+      to: updated.status,
+      actorId: agent.id,
     });
     return NextResponse.json({
       ...updated,

@@ -345,11 +345,18 @@ export function CallProvider({ children }: { children: ReactNode }) {
   }, [setPhaseBoth]);
 
   // Poll for incoming calls while idle (the app is open and signed in).
+  // Pause polling when unauthenticated (401) so public visitors do not trigger
+  // repeated 401 requests; re-arm on window focus.
   useEffect(() => {
-    const timer = window.setInterval(async () => {
-      if (phaseRef.current.kind !== "idle") return;
+    let pausedUnauth = false;
+    const poll = async () => {
+      if (pausedUnauth || phaseRef.current.kind !== "idle") return;
       try {
         const res = await fetch("/api/calls/incoming");
+        if (res.status === 401) {
+          pausedUnauth = true;
+          return;
+        }
         if (!res.ok) return;
         const json = await res.json();
         const call: CallSession | null = json.call;
@@ -361,8 +368,19 @@ export function CallProvider({ children }: { children: ReactNode }) {
           startRing();
         }
       } catch {}
-    }, 3000);
-    return () => window.clearInterval(timer);
+    };
+    const onFocus = () => {
+      if (pausedUnauth) {
+        pausedUnauth = false;
+        void poll();
+      }
+    };
+    window.addEventListener("focus", onFocus);
+    const timer = window.setInterval(poll, 3000);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      window.clearInterval(timer);
+    };
   }, [setPhaseBoth, startRing]);
 
   // While a call is ringing for the user, detect when the caller cancels or the

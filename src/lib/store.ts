@@ -8,7 +8,7 @@ import type {
   SubmissionStatus,
 } from "./types";
 import { submissionTypeLabels } from "./types";
-import { leadGroupFor, resolveAccountContext } from "./account-context";
+import { leadGroupFor, loadAccountContexts } from "./account-context";
 import { notifyNewLead } from "./notifications";
 import {
   audienceForSubmissionType,
@@ -132,6 +132,19 @@ export async function updateSubmissionStatus(
   return store.submissions[index];
 }
 
+/** Stamp a ticket as escalated so the SLA sweep never notifies about it twice. */
+export async function markSubmissionEscalated(
+  id: string,
+  at: string,
+): Promise<Submission | null> {
+  const store = await ensureStore();
+  const index = store.submissions.findIndex((s) => s.id === id);
+  if (index === -1) return null;
+  store.submissions[index] = { ...store.submissions[index], slaEscalatedAt: at };
+  await writeStore(store);
+  return store.submissions[index];
+}
+
 export async function getLicenseApplications(): Promise<LicenseApplication[]> {
   const store = await ensureStore();
   return store.licenseApplications.sort(
@@ -198,9 +211,8 @@ export async function getDashboardStats() {
     (s) => new Date(s.createdAt) >= weekAgo,
   );
 
-  const accounts = await Promise.all(
-    submissions.map((s) => resolveAccountContext(s).catch(() => undefined)),
-  );
+  const resolveAccount = await loadAccountContexts();
+  const accounts = submissions.map((s) => resolveAccount(s));
   const group = (i: number) => leadGroupFor(accounts[i], submissions[i].role);
 
   return {
@@ -234,9 +246,8 @@ export async function getAgentStats(agentId: string) {
   const now = new Date();
   const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
-  const accounts = await Promise.all(
-    mine.map((s) => resolveAccountContext(s).catch(() => undefined)),
-  );
+  const resolveAccount = await loadAccountContexts();
+  const accounts = mine.map((s) => resolveAccount(s));
   const group = (i: number) => leadGroupFor(accounts[i], mine[i].role);
 
   return {

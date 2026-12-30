@@ -1,4 +1,3 @@
-import DashboardShell from "@/components/dashboard/DashboardShell";
 import CarsPanel from "@/components/dashboard/CarsPanel";
 import { requireDashboardPage } from "@/lib/dashboard-guard";
 import AccessDenied from "@/components/dashboard/AccessDenied";
@@ -9,8 +8,6 @@ export default async function DashboardCarsPage() {
     return <AccessDenied label="Inventory" backHref={access.home} />;
   }
   return (
-    <DashboardShell>
-      <CarsPanel />
-    </DashboardShell>
+          <CarsPanel />
   );
 }

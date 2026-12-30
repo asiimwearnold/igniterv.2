@@ -2,6 +2,9 @@
 
 import { FormEvent, useState } from "react";
 import { useAgent } from "@/context/AgentContext";
+import BandBackdropPanel from "./BandBackdropPanel";
+import PageHead from "./ui/PageHead";
+import Panel from "./ui/Panel";
 
 export default function SettingsPanel() {
   const agent = useAgent();
@@ -57,40 +60,39 @@ export default function SettingsPanel() {
     form.reset();
   }
 
+  const roleLabel =
+    agent?.role === "admin" ? "Administrator" : agent?.role === "ops_agent" ? "Operations" : "Sales Agent";
+
   return (
     <>
-      <div className="dashboard-page-title">
-        <h2>Settings</h2>
-        <p>Manage your account and notification preferences</p>
-      </div>
+      <PageHead title="Settings" sub="Manage your account and notification preferences" />
 
-      {/* Account info */}
-      {agent && (
-        <div className="settings-card" style={{ marginBottom: "1.5rem" }}>
-          <h3>Your account</h3>
-          <div style={{ display: "grid", gap: "0.5rem", fontSize: "0.9rem" }}>
-            <div>
-              <span style={{ color: "#888" }}>Name: </span>
-              <strong>{agent.name}</strong>
+      <div style={{ display: "grid", gap: "0.9rem", maxWidth: 680 }}>
+        {/* Account info */}
+        {agent && (
+          <Panel title="Your account" className="dash-panel--pad">
+            <div style={{ display: "grid", gap: "0.5rem", fontSize: "0.9rem" }}>
+              <div>
+                <span style={{ color: "#888" }}>Name: </span>
+                <strong>{agent.name}</strong>
+              </div>
+              <div>
+                <span style={{ color: "#888" }}>Email: </span>
+                {agent.email}
+              </div>
+              <div>
+                <span style={{ color: "#888" }}>Role: </span>
+                <span className={`badge ${agent.role === "admin" ? "badge--qualified" : "badge--contacted"}`}>
+                  {roleLabel}
+                </span>
+              </div>
             </div>
-            <div>
-              <span style={{ color: "#888" }}>Email: </span>
-              {agent.email}
-            </div>
-            <div>
-              <span style={{ color: "#888" }}>Role: </span>
-              <span className={`badge ${agent.role === "admin" ? "badge--qualified" : "badge--contacted"}`}>
-                {agent.role === "admin" ? "Administrator" : "Sales Agent"}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
+          </Panel>
+        )}
 
-      {/* Change password */}
-      <div className="settings-card" style={{ marginBottom: "1.5rem" }}>
-        <h3>Change password</h3>
-        <form onSubmit={handlePasswordChange} style={{ display: "grid", gap: "0.75rem", maxWidth: 360 }}>
+        {/* Change password */}
+        <Panel title="Change password" className="dash-panel--pad">
+          <form onSubmit={handlePasswordChange} style={{ display: "grid", gap: "0.75rem", maxWidth: 360 }}>
           <input
             name="currentPassword"
             type="password"
@@ -147,12 +149,14 @@ export default function SettingsPanel() {
             {pwMsg}
           </p>
         )}
-      </div>
+        </Panel>
 
-      {/* Notifications: admin only */}
-      {agent?.role === "admin" && (
-        <div className="settings-card">
-          <h3>Notification configuration</h3>
+        {/* Workload band backdrop photo: admin only */}
+        {agent?.role === "admin" && <BandBackdropPanel />}
+
+        {/* Notifications: admin only */}
+        {agent?.role === "admin" && (
+          <Panel title="Notification configuration" className="dash-panel--pad">
           <p style={{ color: "#888", fontSize: "0.85rem", marginBottom: "1rem" }}>
             Configure SMTP and WhatsApp in <code>.env.local</code>, then test alerts below.
           </p>
@@ -179,8 +183,9 @@ TWILIO_WHATSAPP_FROM=whatsapp:+14155238886`}
             Send test notification
           </button>
           {notifyResult && <p className="dashboard-msg">{notifyResult}</p>}
-        </div>
-      )}
+          </Panel>
+        )}
+      </div>
     </>
   );
 }

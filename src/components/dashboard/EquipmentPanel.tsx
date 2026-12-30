@@ -7,6 +7,11 @@ import { equipmentCategoryLabels } from "@/lib/types";
 import { formatUGX } from "@/lib/pricing";
 import { equipmentFitment, formatImportDate } from "@/lib/equipment";
 import ExcelImport from "@/components/shell/ExcelImport";
+import BottomSheet from "@/components/shell/BottomSheet";
+import KpiStrip from "./ui/KpiStrip";
+import ListState from "./ui/ListState";
+import PageHead from "./ui/PageHead";
+import Panel from "./ui/Panel";
 
 type EditingEquipment = Partial<EquipmentRecord> & { id: string };
 
@@ -20,6 +25,10 @@ export default function EquipmentPanel() {
   const [msg, setMsg] = useState("");
   const [msgType, setMsgType] = useState<"ok" | "err">("ok");
   const [query, setQuery] = useState("");
+  const [stockFilter, setStockFilter] = useState<"all" | "available" | "unavailable">("all");
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/dashboard/equipment");
@@ -29,15 +38,26 @@ export default function EquipmentPanel() {
   useEffect(() => {
     let active = true;
     fetch("/api/dashboard/equipment")
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data: EquipmentRecord[]) => {
-        if (active) setItems(data);
+      .then((res) => {
+        if (!res.ok) throw new Error("Could not load equipment.");
+        return res.json() as Promise<EquipmentRecord[]>;
       })
-      .catch(() => {});
+      .then((data) => {
+        if (active) {
+          setItems(Array.isArray(data) ? data : []);
+          setLoadError(null);
+        }
+      })
+      .catch((e: unknown) => {
+        if (active) setLoadError(e instanceof Error ? e.message : "Could not load equipment.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   function addNew() {
     setEditing({
@@ -179,36 +199,48 @@ export default function EquipmentPanel() {
     }
   }
 
+  const q = query.trim().toLowerCase();
+  const unavailableCount = items.filter((i) => i.available === false).length;
+  const availableCount = items.length - unavailableCount;
+  const filteredItems = items.filter((item) => {
+    if (stockFilter === "available" && item.available === false) return false;
+    if (stockFilter === "unavailable" && item.available !== false) return false;
+    return (
+      !q || `${item.name} ${item.subtitle} ${item.brand ?? ""}`.toLowerCase().includes(q)
+    );
+  });
+  const filtersActive = Boolean(q) || stockFilter !== "all";
+
   return (
     <>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-          gap: "1rem",
-          flexWrap: "wrap",
-        }}
-      >
-        <div className="dashboard-page-title">
-          <h2>Car Equipment</h2>
-          <p>
-            Manage parts &amp; accessories: category, vehicle fitment, import
-            batch, price and stock
-          </p>
-        </div>
-        <button type="button" className="btn-primary" onClick={addNew}>
-          + Add equipment
-        </button>
-        <ExcelImport
-          endpoint="/api/dashboard/equipment/import"
-          templateUrl="/templates/equipment-store.xlsx"
-          label="Import parts (Excel)"
-          onDone={load}
-        />
-      </div>
+      <PageHead
+        title="Equipment"
+        sub="Manage parts & accessories: category, vehicle fitment, import batch, price and stock"
+        actions={
+          <>
+            <ExcelImport
+              endpoint="/api/dashboard/equipment/import"
+              templateUrl="/templates/equipment-store.xlsx"
+              label="Import parts (Excel)"
+              onDone={load}
+            />
+            <button type="button" className="btn-primary" onClick={addNew}>
+              + Add equipment
+            </button>
+          </>
+        }
+      />
 
-      {msg && (
+      <KpiStrip
+        label="Filter equipment"
+        items={[
+          { key: "all", label: "All parts", value: loading ? "â€”" : items.length, active: stockFilter === "all", onSelect: () => setStockFilter("all") },
+          { key: "available", label: "Available", value: loading ? "â€”" : availableCount, active: stockFilter === "available", onSelect: () => setStockFilter("available") },
+          { key: "unavailable", label: "Unavailable", value: loading ? "â€”" : unavailableCount, active: stockFilter === "unavailable", onSelect: () => setStockFilter("unavailable") },
+        ]}
+      />
+
+      {msg && !editing && (
         <p
           className={msgType === "ok" ? "dashboard-msg" : "dashboard-error"}
           style={{ marginBottom: "1rem" }}
@@ -217,19 +249,43 @@ export default function EquipmentPanel() {
         </p>
       )}
 
-      {editing && (
-        <div className="cars-edit-drawer">
-          <div className="cars-edit-drawer__header">
-            <h3>{editing.name ? `Editing: ${editing.name}` : "New equipment"}</h3>
+      {/* Edit drawer: desktop side panel, phone bottom sheet */}
+      <BottomSheet
+        variant="drawer"
+        open={editing !== null}
+        onClose={() => setEditing(null)}
+        title={editing?.name ? `Editing: ${editing.name}` : "New equipment"}
+        footer={
+          <>
             <button
               type="button"
-              className="dashboard-logout"
+              className="sheet-foot__btn sheet-foot__btn--ghost"
               onClick={() => setEditing(null)}
             >
               Cancel
             </button>
-          </div>
-          <form onSubmit={handleSave} className="cars-edit-form">
+            <button
+              type="submit"
+              form="equipment-edit-form"
+              className="btn-primary sheet-foot__btn"
+              disabled={saving}
+            >
+              {saving ? "Savingâ€¦" : "Save equipment"}
+            </button>
+          </>
+        }
+      >
+        {editing && (
+          <form id="equipment-edit-form" onSubmit={handleSave} className="cars-edit-form">
+            {msg && (
+              <p
+                className={msgType === "ok" ? "dashboard-msg" : "dashboard-error"}
+                role="alert"
+                style={{ marginBottom: "0.85rem" }}
+              >
+                {msg}
+              </p>
+            )}
             <div className="cars-edit-grid">
               <label className="cars-edit-field">
                 <span>Name</span>
@@ -245,7 +301,7 @@ export default function EquipmentPanel() {
                 <input
                   name="subtitle"
                   defaultValue={editing.subtitle ?? ""}
-                  placeholder="e.g. Projector LED · Plug-and-play"
+                  placeholder="e.g. Projector LED Â· Plug-and-play"
                 />
               </label>
               <label className="cars-edit-field">
@@ -392,7 +448,7 @@ export default function EquipmentPanel() {
                 <input
                   name="fitmentNotes"
                   defaultValue={editing.fitmentNotes ?? ""}
-                  placeholder="e.g. Also fits Corolla Altis / GLi 2014–2019"
+                  placeholder="e.g. Also fits Corolla Altis / GLi 2014â€“2019"
                 />
               </label>
               <label className="cars-edit-field cars-edit-field--full">
@@ -409,7 +465,7 @@ export default function EquipmentPanel() {
                   name="description"
                   rows={4}
                   defaultValue={editing.description ?? ""}
-                  placeholder="Description shown on the listing page…"
+                  placeholder="Description shown on the listing pageâ€¦"
                 />
               </label>
               <label className="cars-edit-field cars-edit-field--full">
@@ -439,42 +495,69 @@ export default function EquipmentPanel() {
                 </select>
               </label>
             </div>
-            <div style={{ display: "flex", gap: "0.75rem", marginTop: "1rem" }}>
-              <button type="submit" className="btn-primary" disabled={saving}>
-                {saving ? "Saving…" : "Save equipment"}
-              </button>
-              <button
-                type="button"
-                className="dashboard-logout"
-                onClick={() => setEditing(null)}
-              >
-                Cancel
-              </button>
-            </div>
           </form>
-        </div>
-      )}
+        )}
+      </BottomSheet>
 
-      <div className="dashboard-search">
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search parts by name, fitment, brand…"
-          aria-label="Search equipment"
-        />
-      </div>
-
-      <div className="cars-admin-grid">
-        {items
-          .filter((item) => {
-            const q = query.trim().toLowerCase();
-            return (
-              !q ||
-              `${item.name} ${item.subtitle} ${item.brand ?? ""}`.toLowerCase().includes(q)
-            );
-          })
-          .map((item) => (
+      <Panel
+        title="Parts & accessories"
+        meta={loading ? "Loadingâ€¦" : `${filteredItems.length} shown`}
+        actions={
+          <input
+            className="status-select"
+            style={{ minWidth: 190 }}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search name, fitment, brandâ€¦"
+            aria-label="Search equipment"
+          />
+        }
+      >
+        {loading ? (
+          <ListState kind="loading" rows={3} />
+        ) : loadError ? (
+          <ListState
+            kind="error"
+            message={loadError}
+            onRetry={() => {
+              setLoading(true);
+              setLoadError(null);
+              setReloadKey((k) => k + 1);
+            }}
+          />
+        ) : items.length === 0 ? (
+          <ListState
+            kind="empty"
+            message="No equipment in the catalogue yet."
+            action={
+              <button type="button" className="btn-primary" onClick={addNew}>
+                + Add equipment
+              </button>
+            }
+          />
+        ) : filteredItems.length === 0 ? (
+          <ListState
+            kind="empty"
+            message="No parts match these filters."
+            action={
+              filtersActive ? (
+                <button
+                  type="button"
+                  className="dash-linkbtn"
+                  onClick={() => {
+                    setQuery("");
+                    setStockFilter("all");
+                  }}
+                >
+                  Clear filters
+                </button>
+              ) : undefined
+            }
+          />
+        ) : (
+          <div className="cars-admin-grid" style={{ padding: "0.75rem" }}>
+            {filteredItems.map((item) => (
           <article key={item.id} className="cars-admin-card">
             <div className="cars-admin-card__img">
               <Image
@@ -492,19 +575,19 @@ export default function EquipmentPanel() {
               <h3>{item.name}</h3>
               <p className="cars-admin-price">{item.price}</p>
               <p className="cars-admin-meta">
-                {equipmentCategoryLabels[item.category]} ·{" "}
+                {equipmentCategoryLabels[item.category]} Â·{" "}
                 {item.condition === "new" ? "New" : "Used"}
-                {typeof item.stock === "number" ? ` · Stock ${item.stock}` : ""}
+                {typeof item.stock === "number" ? ` Â· Stock ${item.stock}` : ""}
               </p>
               <p className="cars-admin-meta">
-                Fits {equipmentFitment(item) || "—"}
+                Fits {equipmentFitment(item) || "â€”"}
                 {item.importDate
-                  ? ` · Imported ${formatImportDate(item.importDate)}`
+                  ? ` Â· Imported ${formatImportDate(item.importDate)}`
                   : ""}
               </p>
               <div className="cars-admin-actions">
                 <label className="upload-btn">
-                  {uploading === item.id ? "Uploading…" : "Upload photo"}
+                  {uploading === item.id ? "Uploadingâ€¦" : "Upload photo"}
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
@@ -536,9 +619,10 @@ export default function EquipmentPanel() {
               </div>
             </div>
           </article>
-        ))}
-      </div>
+            ))}
+          </div>
+        )}
+      </Panel>
     </>
   );
-
 }

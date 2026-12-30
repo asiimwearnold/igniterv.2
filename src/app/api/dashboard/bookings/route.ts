@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import {
   BookingConflictError,
+  getBookingById,
   getBookings,
   updateBookingStatus,
 } from "@/lib/bookings-store";
+import { publishStatusChange } from "@/lib/comms/status-events";
 import { requirePermission } from "@/lib/auth";
 import { apiError } from "@/lib/api";
 import { logAudit } from "@/lib/audit";
@@ -35,6 +37,7 @@ export async function PATCH(request: Request) {
     }
 
     try {
+      const before = await getBookingById(parsed.data.id);
       const updated = await updateBookingStatus(parsed.data.id, parsed.data.status);
       if (!updated) {
         return NextResponse.json({ error: "Booking not found" }, { status: 404 });
@@ -46,6 +49,15 @@ export async function PATCH(request: Request) {
         `Booking status: ${updated.status}`,
       );
       await logAudit(agent, `booking.${updated.status}`, "booking", updated.id);
+
+      // Customer-facing event (M1): the subscriber writes the account row and email.
+      await publishStatusChange({
+        entityType: "booking",
+        entityId: updated.id,
+        from: before?.status ?? updated.status,
+        to: updated.status,
+        actorId: agent.id,
+      });
 
       // Cancelling a booking expires an unpaid payment; a paid one stays for
       // the team to refund from Dashboard → Payments.

@@ -87,6 +87,17 @@ function keySpecs(listing: ListingDetailData): KeySpec[] {
   return specs.slice(0, 4);
 }
 
+function inferSpecLabel(spec: string): string {
+  const s = spec.trim();
+  if (/^\d+(\.\d+)?\s*(L|cc)$/i.test(s)) return "Engine";
+  if (/seat/i.test(s)) return "Seats";
+  if (/^(AWD|4WD|2WD|FWD|RWD|4x4|4×4)$/i.test(s)) return "Drivetrain";
+  if (/^(Auto|Automatic|Manual|CVT|DCT|Tiptronic)$/i.test(s)) return "Transmission";
+  if (/^(Petrol|Diesel|Hybrid|Plug-in Hybrid|Electric|EV)$/i.test(s)) return "Fuel";
+  if (/^(LHD|RHD|Left[- ]hand|Right[- ]hand)/i.test(s)) return "Steering";
+  return "Spec";
+}
+
 /** Every specification row: boxed grid on desktop, definition list on phones. */
 function specEntries(listing: ListingDetailData): { label: string; value: string }[] {
   const rows: { label: string; value: string }[] = [];
@@ -111,7 +122,7 @@ function specEntries(listing: ListingDetailData): { label: string; value: string
   if (typeof listing.stock === "number") {
     add("In stock", `${listing.stock} unit${listing.stock !== 1 ? "s" : ""}`);
   }
-  for (const spec of listing.specs) rows.push({ label: "Spec", value: spec });
+  for (const spec of listing.specs) rows.push({ label: inferSpecLabel(spec), value: spec });
   return rows;
 }
 
@@ -193,18 +204,22 @@ export default function ListingDetail({ listing }: { listing: ListingDetailData 
         { reviews: [] },
         30000,
       ),
-      fetchJsonCachedOptional<{ listingId: string }[]>(
-        "/api/account/saved-listings",
-        [],
-        30000,
-      ),
       fetchJsonCachedOptional<{ customer: { name: string } | null }>(
         "/api/auth/customer/me",
         { customer: null },
         3000,
-      ),
+      ).then(async (meData) => {
+        const savedData = meData.customer
+          ? await fetchJsonCachedOptional<{ listingId: string }[]>(
+              "/api/account/saved-listings",
+              [],
+              30000,
+            )
+          : [];
+        return { meData, savedData };
+      }),
     ])
-      .then(([reviewData, savedData, meData]) => {
+      .then(([reviewData, { meData, savedData }]) => {
         if (!active) return;
         setReviews(Array.isArray(reviewData.reviews) ? reviewData.reviews : []);
         if (Array.isArray(savedData)) {

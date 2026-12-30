@@ -110,8 +110,11 @@ for (const label of [
 }
 const fitLines = (html.match(/Fits /g) ?? []).length;
 check("/equipment: fitment lines on cards", fitLines >= 20, `${fitLines} "Fits" lines`);
-check("/equipment: import dates on cards", html.includes("Imported"));
-check("/equipment: In Stock badge", html.includes("In Stock"));
+check("/equipment: import recency sort offered", html.includes("Newest imports"));
+check(
+  "/equipment: buy-only CTA (no rent CTA on parts)",
+  html.includes("View &amp; buy") && !html.includes("Rent from"),
+);
 check("/equipment: stock line", html.includes("In stock ·"));
 check(
   "/equipment: no car seed photos",
@@ -155,8 +158,8 @@ const marketplace = await get("/marketplace");
 const m = marketplace.text;
 check("/marketplace: HTTP 200", marketplace.status === 200);
 check("/marketplace: Listing type facet kept for cars", m.includes("<summary>Listing type</summary>"));
-check("/marketplace: car For Rent badge kept", m.includes("For Rent"));
-check("/marketplace: car For Sale badge kept", m.includes("For Sale"));
+check("/marketplace: car rent price line kept", m.includes("Rent from"));
+check("/marketplace: car sale filter kept", m.includes("For sale"));
 check("/marketplace: parts tab present", m.includes("Car parts &amp; accessories"));
 check("/marketplace: parts listed alongside cars", m.includes("Tail Light Cluster"));
 

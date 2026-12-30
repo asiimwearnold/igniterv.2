@@ -4,6 +4,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Payout, PayoutStatus } from "@/lib/types";
 import { payoutStatusLabels } from "@/lib/types";
 import { formatUGX } from "@/lib/pricing";
+import KpiStrip from "./ui/KpiStrip";
+import ListState from "./ui/ListState";
+import PageHead from "./ui/PageHead";
+import Panel from "./ui/Panel";
 
 type Payload = { payouts: Payout[]; commissionPct: number; canApprove: boolean };
 
@@ -20,6 +24,10 @@ export default function PayoutsPanel() {
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
   const [msgType, setMsgType] = useState<"ok" | "err">("ok");
+  const [filter, setFilter] = useState<PayoutStatus | "all">("all");
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/dashboard/payouts");
@@ -33,18 +41,27 @@ export default function PayoutsPanel() {
   useEffect(() => {
     let active = true;
     fetch("/api/dashboard/payouts")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json: Payload | null) => {
-        if (!active || !json) return;
+      .then((res) => {
+        if (!res.ok) throw new Error("Could not load payouts.");
+        return res.json() as Promise<Payload>;
+      })
+      .then((json) => {
+        if (!active) return;
         setPayouts(Array.isArray(json.payouts) ? json.payouts : []);
         setCommissionPct(json.commissionPct ?? 12);
         setCanApprove(Boolean(json.canApprove));
+        setLoadError(null);
       })
-      .catch(() => {});
+      .catch((e: unknown) => {
+        if (active) setLoadError(e instanceof Error ? e.message : "Could not load payouts.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   async function act(payout: Payout, action: "approve" | "mark_paid") {
     if (
@@ -90,41 +107,27 @@ export default function PayoutsPanel() {
     [payouts],
   );
 
+  const filtered = filter === "all" ? payouts : payouts.filter((p) => p.status === filter);
+  const paidCount = payouts.filter((p) => p.status === "paid").length;
+
   return (
     <>
-      <div className="dashboard-page-title">
-        <h2>Payouts</h2>
-        <p>
-          Vendor payout ledger for reseller stock: created automatically when an order
-          completes, {commissionPct}% commission deducted, due two business days later.
-          {canApprove
-            ? " Approve a payout when it is ready, then mark it paid after the transfer."
-            : " Only an admin can approve or mark payouts paid."}
-        </p>
-      </div>
+      <PageHead
+        title="Payouts"
+        sub={`Vendor payouts for reseller stock · ${commissionPct}% commission · due 2 business days after completion${
+          canApprove ? "" : " · only an admin can approve or mark paid"
+        }`}
+      />
 
-      <div className="dashboard-stats">
-        <div className="stat-card">
-          <div className="stat-value">{stats.scheduled}</div>
-          <div className="stat-title">Scheduled</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value">{stats.approved}</div>
-          <div className="stat-title">Approved</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value" style={{ fontSize: "1.35rem" }}>
-            {formatUGX(stats.due)}
-          </div>
-          <div className="stat-title">Still to pay</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value" style={{ fontSize: "1.35rem" }}>
-            {formatUGX(stats.paid)}
-          </div>
-          <div className="stat-title">Paid out</div>
-        </div>
-      </div>
+      <KpiStrip
+        label="Filter payouts"
+        items={[
+          { key: "all", label: "All payouts", value: payouts.length, active: filter === "all", onSelect: () => setFilter("all") },
+          { key: "pending", label: "Scheduled", value: stats.scheduled, active: filter === "pending", onSelect: () => setFilter("pending") },
+          { key: "approved", label: "Approved", value: stats.approved, active: filter === "approved", onSelect: () => setFilter("approved") },
+          { key: "paid", label: "Paid", value: paidCount, active: filter === "paid", onSelect: () => setFilter("paid") },
+        ]}
+      />
 
       {msg && (
         <p
@@ -135,69 +138,107 @@ export default function PayoutsPanel() {
         </p>
       )}
 
-      <div className="dashboard-table-wrap">
-        {payouts.length === 0 ? (
-          <p className="dashboard-empty">
-            No payouts yet. Payout lines appear when an order containing reseller stock is
-            marked completed.
-          </p>
+      <Panel
+        title="Payout ledger"
+        meta={
+          loading
+            ? "Loading…"
+            : `${filtered.length} shown · ${formatUGX(stats.due)} still to pay · ${formatUGX(stats.paid)} paid out`
+        }
+      >
+        {loading ? (
+          <ListState kind="loading" rows={4} />
+        ) : loadError ? (
+          <ListState
+            kind="error"
+            message={loadError}
+            onRetry={() => {
+              setLoading(true);
+              setLoadError(null);
+              setReloadKey((k) => k + 1);
+            }}
+          />
+        ) : filtered.length === 0 ? (
+          <ListState
+            kind="empty"
+            message={
+              payouts.length === 0
+                ? "No payouts yet. Payout lines appear when an order containing reseller stock is marked completed."
+                : "No payouts match this filter."
+            }
+            action={
+              filter !== "all" ? (
+                <button type="button" className="dash-linkbtn" onClick={() => setFilter("all")}>
+                  Clear filter
+                </button>
+              ) : undefined
+            }
+          />
         ) : (
-          <table className="dashboard-table">
+          <div className="dashboard-table-wrap">
+            <table className="dashboard-table">
             <thead>
               <tr>
                 <th>Created</th>
                 <th>Reseller</th>
                 <th>For</th>
-                <th>Gross</th>
-                <th>Commission</th>
-                <th>Net</th>
+                <th className="dash-num">Gross</th>
+                <th className="dash-num">Commission</th>
+                <th className="dash-num">Net</th>
                 <th>Due</th>
                 <th>Status</th>
-                <th>Actions</th>
+                <th />
               </tr>
             </thead>
             <tbody>
-              {payouts.map((payout) => (
+              {filtered.map((payout) => (
                 <tr key={payout.id}>
                   <td>
-                    {new Date(payout.createdAt).toLocaleDateString("en-UG", {
-                      day: "numeric",
-                      month: "short",
-                    })}
-                    <div style={{ color: "#777", fontSize: "0.75rem" }}>{payout.ref}</div>
-                  </td>
-                  <td>
-                    <strong>{payout.providerName}</strong>
-                  </td>
-                  <td>
-                    {payout.description}
-                    <div style={{ color: "#777", fontSize: "0.75rem" }}>
-                      Order {payout.orderRef}
-                    </div>
-                  </td>
-                  <td>{formatUGX(payout.gross)}</td>
-                  <td>
-                    −{formatUGX(payout.commission)}
-                    <div style={{ color: "#777", fontSize: "0.72rem" }}>
-                      {payout.commissionPct}%
+                    <div className="dash-cell">
+                      <span className="dash-cell__main">
+                        {new Date(payout.createdAt).toLocaleDateString("en-UG", {
+                          day: "numeric",
+                          month: "short",
+                        })}
+                      </span>
+                      <span className="dash-ref">{payout.ref}</span>
                     </div>
                   </td>
                   <td>
-                    <strong>{formatUGX(payout.net)}</strong>
-                  </td>
-                  <td>{payout.dueDate}</td>
-                  <td>
-                    <span className={`badge badge--${tone(payout.status)}`}>
-                      {payoutStatusLabels[payout.status]}
+                    <span className="dash-cell__main dash-trunc" title={payout.providerName}>
+                      {payout.providerName}
                     </span>
                   </td>
                   <td>
-                    {busy === payout.id ? (
-                      <span style={{ color: "#888", fontSize: "0.78rem" }}>Saving…</span>
-                    ) : !canApprove ? (
-                      <span style={{ color: "#666", fontSize: "0.78rem" }}>
-                        Admin approval
+                    <div className="dash-cell">
+                      <span className="dash-cell__main dash-trunc" title={payout.description}>
+                        {payout.description}
                       </span>
+                      <span className="dash-cell__sub">Order {payout.orderRef}</span>
+                    </div>
+                  </td>
+                  <td className="dash-num">{formatUGX(payout.gross)}</td>
+                  <td className="dash-num">
+                    −{formatUGX(payout.commission)}{" "}
+                    <span className="dash-cell__sub">({payout.commissionPct}%)</span>
+                  </td>
+                  <td className="dash-num">
+                    <span className="dash-cell__main">{formatUGX(payout.net)}</span>
+                  </td>
+                  <td>{payout.dueDate}</td>
+                  <td>
+                    <div className="dash-status">
+                      <span className={`badge badge--${tone(payout.status)}`}>
+                        {payoutStatusLabels[payout.status]}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="dash-num">
+                    <div className="dash-actions">
+                    {busy === payout.id ? (
+                      <span className="dash-cell__sub">Saving…</span>
+                    ) : !canApprove ? (
+                      <span className="dash-cell__sub">Admin approval</span>
                     ) : payout.status === "pending" ? (
                       <button
                         type="button"
@@ -215,7 +256,7 @@ export default function PayoutsPanel() {
                         Mark paid
                       </button>
                     ) : (
-                      <span style={{ color: "#666", fontSize: "0.78rem" }}>
+                      <span className="dash-cell__sub">
                         {payout.paidAt
                           ? new Date(payout.paidAt).toLocaleDateString("en-UG", {
                               day: "numeric",
@@ -224,13 +265,15 @@ export default function PayoutsPanel() {
                           : "—"}
                       </span>
                     )}
+                    </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         )}
-      </div>
+      </Panel>
     </>
   );
 }

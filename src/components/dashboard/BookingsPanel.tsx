@@ -5,6 +5,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Booking, BookingStatus } from "@/lib/types";
 import { bookingStatusLabels } from "@/lib/types";
 import { formatUGX } from "@/lib/pricing";
+import KpiStrip from "./ui/KpiStrip";
+import ListState from "./ui/ListState";
+import PageHead from "./ui/PageHead";
+import Panel from "./ui/Panel";
 
 const STATUSES: BookingStatus[] = [
   "pending",
@@ -13,6 +17,14 @@ const STATUSES: BookingStatus[] = [
   "completed",
   "cancelled",
 ];
+
+/** ISO date (2027-03-01) → short "1 Mar" for compact table cells. */
+function fmtDay(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime())
+    ? iso
+    : d.toLocaleDateString("en-UG", { day: "numeric", month: "short" });
+}
 
 type LiveTrip = {
   booking: {
@@ -40,6 +52,9 @@ export default function BookingsPanel() {
   const [msg, setMsg] = useState("");
   const [msgType, setMsgType] = useState<"ok" | "err">("ok");
   const [trips, setTrips] = useState<LiveTrip[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const loadTrips = useCallback(async () => {
     const res = await fetch("/api/dashboard/trips");
@@ -79,11 +94,22 @@ export default function BookingsPanel() {
   useEffect(() => {
     let active = true;
     fetch("/api/dashboard/bookings")
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data: Booking[]) => {
-        if (active) setBookings(data);
+      .then((res) => {
+        if (!res.ok) throw new Error("Could not load bookings.");
+        return res.json() as Promise<Booking[]>;
       })
-      .catch(() => {});
+      .then((data) => {
+        if (active) {
+          setBookings(data);
+          setLoadError(null);
+        }
+      })
+      .catch((e: unknown) => {
+        if (active) setLoadError(e instanceof Error ? e.message : "Could not load bookings.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     fetch("/api/dashboard/trips")
       .then((res) => (res.ok ? res.json() : []))
       .then((data: LiveTrip[]) => {
@@ -93,7 +119,7 @@ export default function BookingsPanel() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   async function updateStatus(id: string, status: BookingStatus) {
     setUpdating(id);
@@ -116,17 +142,11 @@ export default function BookingsPanel() {
     }
   }
 
-  const stats = useMemo(
-    () => ({
-      pending: bookings.filter((b) => b.status === "pending").length,
-      active: bookings.filter(
-        (b) => b.status === "confirmed" || b.status === "active",
-      ).length,
-      completed: bookings.filter((b) => b.status === "completed").length,
-      revenue: bookings
+  const revenue = useMemo(
+    () =>
+      bookings
         .filter((b) => ["confirmed", "active", "completed"].includes(b.status))
         .reduce((sum, b) => sum + b.total, 0),
-    }),
     [bookings],
   );
 
@@ -135,75 +155,71 @@ export default function BookingsPanel() {
       ? bookings
       : bookings.filter((b) => b.status === statusFilter);
 
+  const statusCount = (s: BookingStatus | "all") =>
+    s === "all" ? bookings.length : bookings.filter((b) => b.status === s).length;
+
   return (
     <>
-      <div className="dashboard-page-title">
-        <h2>Rental Bookings</h2>
-        <p>Confirm requests, track active rentals and record returns</p>
-      </div>
+      <PageHead
+        title="Bookings"
+        sub="Confirm requests, track active rentals and record returns"
+      />
 
-      <div className="dashboard-stats">
-        <div className="stat-card">
-          <div className="stat-value">{stats.pending}</div>
-          <div className="stat-title">Awaiting confirmation</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value">{stats.active}</div>
-          <div className="stat-title">Confirmed / active</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value">{stats.completed}</div>
-          <div className="stat-title">Completed</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value" style={{ fontSize: "1.35rem" }}>
-            {formatUGX(stats.revenue)}
-          </div>
-          <div className="stat-title">Booked revenue</div>
-        </div>
-      </div>
+      <KpiStrip
+        label="Filter bookings"
+        items={[
+          {
+            key: "all",
+            label: "All bookings",
+            value: statusCount("all"),
+            active: statusFilter === "all",
+            onSelect: () => setStatusFilter("all"),
+          },
+          ...STATUSES.map((s) => ({
+            key: s,
+            label: bookingStatusLabels[s],
+            value: statusCount(s),
+            active: statusFilter === s,
+            onSelect: () => setStatusFilter(s),
+          })),
+        ]}
+      />
 
       {trips.length > 0 && (
-        <div style={{ marginBottom: "1rem" }}>
-          {trips.map((t) => {
-            const speed = t.view.live?.speedKph ?? t.view.summary.avgSpeedKph;
-            const mins = Math.round(t.view.summary.durationS / 60);
-            return (
-              <div
-                key={t.booking.id}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "0.75rem",
-                  padding: "0.6rem 0.8rem",
-                  background: "#141414",
-                  border: "1px solid #2a2a2a",
-                  borderRadius: "10px",
-                  marginBottom: "0.5rem",
-                }}
-              >
-                <div>
-                  <strong>{t.booking.itemName}</strong>
-                  <span style={{ color: "#888", fontSize: "0.8rem" }}>
-                    {" "}
-                    · {t.booking.customerName}
-                    {t.view.simulated ? " · simulated" : ""}
-                  </span>
-                  <div style={{ color: "#888", fontSize: "0.8rem" }}>
-                    {Math.round(speed)} km/h · {t.view.summary.distanceKm} km · {mins} min
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  className="btn-outline"
-                  onClick={() => tripAction(t.booking.id, "end")}
-                >
-                  End trip
-                </button>
-              </div>
-            );
-          })}
+        <div style={{ marginBottom: "0.9rem" }}>
+          <Panel title="Live trips" meta={`${trips.length} on the road`}>
+            <ul className="dash-rows">
+              {trips.map((t) => {
+                const speed = t.view.live?.speedKph ?? t.view.summary.avgSpeedKph;
+                const mins = Math.round(t.view.summary.durationS / 60);
+                return (
+                  <li key={t.booking.id} className="dash-row">
+                    <span className="dash-row__main">
+                      <strong>
+                        {t.booking.itemName}
+                        <span style={{ color: "#888", fontWeight: 400 }}>
+                          {" "}
+                          · {t.booking.customerName}
+                          {t.view.simulated ? " · simulated" : ""}
+                        </span>
+                      </strong>
+                      <span className="dash-row__sub">
+                        {Math.round(speed)} km/h · {t.view.summary.distanceKm} km · {mins} min
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      className="btn-outline"
+                      style={{ fontSize: "0.75rem" }}
+                      onClick={() => tripAction(t.booking.id, "end")}
+                    >
+                      End trip
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </Panel>
         </div>
       )}
 
@@ -216,103 +232,135 @@ export default function BookingsPanel() {
         </p>
       )}
 
-      <div className="dashboard-filters">
-        <button
-          type="button"
-          className={`filter-btn${statusFilter === "all" ? " active" : ""}`}
-          onClick={() => setStatusFilter("all")}
-        >
-          All ({bookings.length})
-        </button>
-        {STATUSES.map((status) => (
-          <button
-            key={status}
-            type="button"
-            className={`filter-btn${statusFilter === status ? " active" : ""}`}
-            onClick={() => setStatusFilter(status)}
-          >
-            {bookingStatusLabels[status]}
-          </button>
-        ))}
-      </div>
-
-      <div className="dashboard-table-wrap">
-        {filtered.length === 0 ? (
-          <p className="dashboard-empty">No bookings match this filter.</p>
+      <Panel
+        title="Bookings"
+        meta={
+          loading ? "Loading…" : `${filtered.length} shown · ${formatUGX(revenue)} booked value`
+        }
+      >
+        {loading ? (
+          <ListState kind="loading" rows={5} />
+        ) : loadError ? (
+          <ListState
+            kind="error"
+            message={loadError}
+            onRetry={() => {
+              setLoading(true);
+              setLoadError(null);
+              setReloadKey((k) => k + 1);
+            }}
+          />
+        ) : filtered.length === 0 ? (
+          <ListState
+            kind="empty"
+            message={
+              bookings.length === 0 ? "No rental bookings yet." : "No bookings match this filter."
+            }
+            action={
+              statusFilter !== "all" ? (
+                <button
+                  type="button"
+                  className="dash-linkbtn"
+                  onClick={() => setStatusFilter("all")}
+                >
+                  Clear filter
+                </button>
+              ) : undefined
+            }
+          />
         ) : (
-          <table className="dashboard-table">
+          <div className="dashboard-table-wrap">
+            <table className="dashboard-table">
             <thead>
               <tr>
                 <th>Requested</th>
                 <th>Customer</th>
                 <th>Item</th>
                 <th>Rental dates</th>
-                <th>Total</th>
+                <th className="dash-num">Total</th>
                 <th>Status</th>
               </tr>
             </thead>
             <tbody>
-              {filtered.map((b) => (
+              {filtered.map((b) => {
+                const kindLabel =
+                  b.kind === "car_rental"
+                    ? "Car rental"
+                    : b.kind === "bike_rental"
+                      ? "Bike rental"
+                      : "Equipment rental";
+                const itemLine = [kindLabel, b.pickupLocation ? `Pick-up: ${b.pickupLocation}` : ""]
+                  .filter(Boolean)
+                  .join(" · ");
+                return (
                 <tr key={b.id}>
                   <td>
-                    {new Date(b.createdAt).toLocaleDateString("en-UG", {
-                      day: "numeric",
-                      month: "short",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </td>
-                  <td>
-                    <strong>{b.customerName}</strong>
-                    <div style={{ color: "#888", fontSize: "0.8rem" }}>
-                      <PhoneContact phone={b.phone} name={b.customerName} />
-                      {b.email ? ` · ${b.email}` : ""}
-                    </div>
-                  </td>
-                  <td>
-                    <strong>{b.itemName}</strong>
-                    <div style={{ color: "#888", fontSize: "0.8rem" }}>
-                      {b.kind === "car_rental"
-                        ? "Car rental"
-                        : b.kind === "bike_rental"
-                          ? "Bike rental"
-                          : "Equipment rental"}
-                    </div>
-                    {b.pickupLocation && (
-                      <div style={{ color: "#777", fontSize: "0.78rem" }}>
-                        Pick-up: {b.pickupLocation}
-                      </div>
-                    )}
-                    {b.notes && (
-                      <div style={{ color: "#777", fontSize: "0.78rem" }}>
-                        Note: {b.notes}
-                      </div>
-                    )}
-                  </td>
-                  <td>
-                    {b.startDate} → {b.endDate}
-                    <div style={{ color: "#888", fontSize: "0.8rem" }}>
-                      {b.days} day{b.days !== 1 ? "s" : ""} ·{" "}
-                      {formatUGX(b.dailyRate)}/day
-                    </div>
-                  </td>
-                  <td>
-                    <strong>{formatUGX(b.total)}</strong>
-                    {b.deposit > 0 && (
-                      <div style={{ color: "#888", fontSize: "0.78rem" }}>
-                        + {formatUGX(b.deposit)} deposit
-                      </div>
-                    )}
-                  </td>
-                  <td>
-                    <span className={`badge badge--${b.status}`}>
-                      {bookingStatusLabels[b.status]}
+                    <span className="dash-cell__main">
+                      {new Date(b.createdAt).toLocaleDateString("en-UG", {
+                        day: "numeric",
+                        month: "short",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                     </span>
-                    <div style={{ marginTop: "0.4rem" }}>
+                  </td>
+                  <td>
+                    <div className="dash-cell">
+                      <span className="dash-cell__main dash-trunc" title={b.customerName}>
+                        {b.customerName}
+                      </span>
+                      <span
+                        className="dash-cell__sub dash-trunc"
+                        title={[b.phone, b.email].filter(Boolean).join(" · ")}
+                      >
+                        <PhoneContact phone={b.phone} name={b.customerName} />
+                        {b.email ? ` · ${b.email}` : ""}
+                      </span>
+                    </div>
+                  </td>
+                  <td>
+                    <div className="dash-cell">
+                      <span
+                        className="dash-cell__main dash-trunc"
+                        title={[b.itemName, b.notes ? `Note: ${b.notes}` : ""]
+                          .filter(Boolean)
+                          .join("\n")}
+                      >
+                        {b.itemName}
+                      </span>
+                      <span className="dash-cell__sub dash-trunc" title={itemLine}>
+                        {itemLine}
+                      </span>
+                    </div>
+                  </td>
+                  <td>
+                    <div className="dash-cell">
+                      <span
+                        className="dash-cell__main"
+                        title={`${b.startDate} → ${b.endDate}`}
+                      >
+                        {fmtDay(b.startDate)} → {fmtDay(b.endDate)}
+                      </span>
+                      <span className="dash-cell__sub">
+                        {b.days} day{b.days !== 1 ? "s" : ""} · {formatUGX(b.dailyRate)}/day
+                      </span>
+                    </div>
+                  </td>
+                  <td className="dash-num">
+                    <div className="dash-cell dash-cell--end">
+                      <span className="dash-cell__main">{formatUGX(b.total)}</span>
+                      {b.deposit > 0 && (
+                        <span className="dash-cell__sub">+ {formatUGX(b.deposit)} deposit</span>
+                      )}
+                    </div>
+                  </td>
+                  <td>
+                    <div className="dash-status">
+                      <span className={`badge badge--${b.status}`}>
+                        {bookingStatusLabels[b.status]}
+                      </span>
                       {updating === b.id ? (
-                        <span style={{ color: "#888", fontSize: "0.78rem" }}>
-                          Saving…
-                        </span>
+                        <span className="dash-cell__sub">Saving…</span>
                       ) : (
                         <select
                           className="status-select"
@@ -331,19 +379,11 @@ export default function BookingsPanel() {
                       )}
                     </div>
                     {(b.status === "confirmed" || b.status === "active") && (
-                      <div
-                        style={{
-                          marginTop: "0.4rem",
-                          display: "flex",
-                          gap: "0.3rem",
-                          flexWrap: "wrap",
-                        }}
-                      >
+                      <div className="dash-line dash-line--wrap" style={{ marginTop: "0.3rem" }}>
                         {b.status === "confirmed" && (
                           <button
                             type="button"
-                            className="btn-outline"
-                            style={{ fontSize: "0.75rem" }}
+                            className="upload-btn upload-btn--ok"
                             onClick={() => tripAction(b.id, "start")}
                           >
                             Start trip
@@ -352,8 +392,7 @@ export default function BookingsPanel() {
                         {b.status === "active" && (
                           <button
                             type="button"
-                            className="btn-outline"
-                            style={{ fontSize: "0.75rem" }}
+                            className="upload-btn upload-btn--ok"
                             onClick={() => tripAction(b.id, "end")}
                           >
                             End trip
@@ -361,8 +400,7 @@ export default function BookingsPanel() {
                         )}
                         <button
                           type="button"
-                          className="btn-outline"
-                          style={{ fontSize: "0.75rem" }}
+                          className="upload-btn"
                           onClick={() => tripAction(b.id, "simulate")}
                         >
                           Simulate
@@ -371,11 +409,13 @@ export default function BookingsPanel() {
                     )}
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
+          </div>
         )}
-      </div>
+      </Panel>
     </>
   );
 }

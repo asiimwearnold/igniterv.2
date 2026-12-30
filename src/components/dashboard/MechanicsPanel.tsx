@@ -19,6 +19,11 @@ import {
 import InspectionFields, {
   inspectionInputFromForm,
 } from "./InspectionFields";
+import BottomSheet from "@/components/shell/BottomSheet";
+import KpiStrip from "./ui/KpiStrip";
+import ListState from "./ui/ListState";
+import PageHead from "./ui/PageHead";
+import Panel from "./ui/Panel";
 
 type EditingMechanic = Partial<Mechanic> & { id: string };
 
@@ -41,6 +46,12 @@ export default function MechanicsPanel() {
   const [msgType, setMsgType] = useState<"ok" | "err">("ok");
   const [reportFor, setReportFor] = useState<MechanicBooking | null>(null);
   const reportFormRef = useRef<HTMLFormElement>(null);
+  const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "in_progress" | "completed">(
+    "all",
+  );
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const loadBookings = useCallback(async () => {
     const res = await fetch("/api/dashboard/mechanics/bookings");
@@ -55,19 +66,33 @@ export default function MechanicsPanel() {
   useEffect(() => {
     let active = true;
     Promise.all([
-      fetch("/api/dashboard/mechanics/bookings").then((r) => (r.ok ? r.json() : [])),
-      fetch("/api/dashboard/mechanics").then((r) => (r.ok ? r.json() : [])),
+      fetch("/api/dashboard/mechanics/bookings").then((r) => {
+        if (!r.ok) throw new Error("Could not load mechanic bookings.");
+        return r.json() as Promise<MechanicBooking[]>;
+      }),
+      fetch("/api/dashboard/mechanics").then((r) => {
+        if (!r.ok) throw new Error("Could not load mechanics.");
+        return r.json() as Promise<Mechanic[]>;
+      }),
     ])
       .then(([bookingData, mechanicData]) => {
         if (!active) return;
         setBookings(Array.isArray(bookingData) ? bookingData : []);
         setMechanics(Array.isArray(mechanicData) ? mechanicData : []);
+        setLoadError(null);
       })
-      .catch(() => {});
+      .catch((e: unknown) => {
+        if (active) {
+          setLoadError(e instanceof Error ? e.message : "Could not load mechanics.");
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   async function updateBookingStatus(id: string, status: MechanicBookingStatus) {
     // Gate: completing a job needs a repair report with a passing post-repair inspection.
@@ -129,7 +154,7 @@ export default function MechanicsPanel() {
     if (res.ok) {
       setMsg(
         complete
-          ? `Repair report saved, post-repair inspection passed (${json.evaluation?.score ?? "—"}/100) and booking completed.`
+          ? `Repair report saved, post-repair inspection passed (${json.evaluation?.score ?? "â€”"}/100) and booking completed.`
           : `Repair report saved${
               json.evaluation
                 ? `: inspection ${json.evaluation.score}/100 (${json.evaluation.ok ? "meets standard" : "does not meet standard yet"})`
@@ -247,48 +272,40 @@ export default function MechanicsPanel() {
     [bookings],
   );
 
+  const filteredBookings = bookings.filter((b) => {
+    if (statusFilter === "pending") return b.status === "pending";
+    if (statusFilter === "in_progress") return b.status === "confirmed" || b.status === "in_progress";
+    if (statusFilter === "completed") return b.status === "completed";
+    return true;
+  });
+
+  const retry = () => {
+    setLoading(true);
+    setLoadError(null);
+    setReloadKey((k) => k + 1);
+  };
+
   return (
     <>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-          gap: "1rem",
-          flexWrap: "wrap",
-        }}
-      >
-        <div className="dashboard-page-title">
-          <h2>Mechanics &amp; Garage</h2>
-          <p>Manage mechanic bookings and the public mechanics directory</p>
-        </div>
-        <button type="button" className="btn-primary" onClick={addNewMechanic}>
-          + Add mechanic
-        </button>
-      </div>
+      <PageHead
+        title="Mechanics"
+        sub="Manage mechanic bookings and the public mechanics directory"
+        actions={
+          <button type="button" className="btn-primary" onClick={addNewMechanic}>
+            + Add mechanic
+          </button>
+        }
+      />
 
-      <div className="dashboard-filters" role="tablist" aria-label="Mechanics sections">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={view === "bookings"}
-          className={`filter-btn${view === "bookings" ? " active" : ""}`}
-          onClick={() => setView("bookings")}
-        >
-          Bookings ({bookings.length})
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={view === "mechanics"}
-          className={`filter-btn${view === "mechanics" ? " active" : ""}`}
-          onClick={() => setView("mechanics")}
-        >
-          Mechanics ({mechanics.length})
-        </button>
-      </div>
+      <KpiStrip
+        label="Mechanics sections"
+        items={[
+          { key: "bookings", label: "Bookings", value: loading ? "â€”" : bookings.length, active: view === "bookings", onSelect: () => setView("bookings") },
+          { key: "mechanics", label: "Mechanics", value: loading ? "â€”" : mechanics.length, active: view === "mechanics", onSelect: () => setView("mechanics") },
+        ]}
+      />
 
-      {msg && (
+      {msg && !reportFor && !editing && (
         <p
           className={msgType === "ok" ? "dashboard-msg" : "dashboard-error"}
           style={{ marginBottom: "1rem", marginTop: 0 }}
@@ -299,47 +316,45 @@ export default function MechanicsPanel() {
 
       {view === "bookings" ? (
         <>
-          <div className="dashboard-stats">
-            <div className="stat-card">
-              <div className="stat-value">{stats.pending}</div>
-              <div className="stat-title">Awaiting confirmation</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-value">{stats.inProgress}</div>
-              <div className="stat-title">Confirmed / in progress</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-value">{stats.completed}</div>
-              <div className="stat-title">Completed</div>
-            </div>
-          </div>
+          <KpiStrip
+            label="Filter bookings by stage"
+            items={[
+              { key: "all", label: "All bookings", value: loading ? "â€”" : bookings.length, active: statusFilter === "all", onSelect: () => setStatusFilter("all") },
+              { key: "pending", label: "Awaiting confirmation", value: loading ? "â€”" : stats.pending, active: statusFilter === "pending", onSelect: () => setStatusFilter("pending") },
+              { key: "in_progress", label: "Confirmed / in progress", value: loading ? "â€”" : stats.inProgress, active: statusFilter === "in_progress", onSelect: () => setStatusFilter("in_progress") },
+              { key: "completed", label: "Completed", value: loading ? "â€”" : stats.completed, active: statusFilter === "completed", onSelect: () => setStatusFilter("completed") },
+            ]}
+          />
 
-          {reportFor && (
-            <div className="cars-edit-drawer">
-              <div className="cars-edit-drawer__header">
-                <h3>Repair report: {reportFor.vehicle}</h3>
+          {/* Repair report drawer: completing a job needs a passing post-repair inspection */}
+          <BottomSheet
+            variant="drawer"
+            open={reportFor !== null}
+            onClose={() => setReportFor(null)}
+            title={reportFor ? `Repair report: ${reportFor.vehicle}` : "Repair report"}
+            footer={
+              <>
                 <button
                   type="button"
-                  className="dashboard-logout"
+                  className="sheet-foot__btn sheet-foot__btn--ghost"
                   onClick={() => setReportFor(null)}
                 >
                   Cancel
                 </button>
-              </div>
-              <p
-                style={{
-                  color: "#888",
-                  fontSize: "0.82rem",
-                  margin: "0 0 0.75rem",
-                  maxWidth: 720,
-                }}
-              >
-                {reportFor.customerName} · {reportFor.serviceType}. Completing the
-                job requires a post-repair inspection that meets the Ignite RV
-                standard (at least {INSPECTION_STANDARD.minScore}/100 and every
-                critical check passing).
-              </p>
+                <button
+                  type="submit"
+                  form="repair-report-form"
+                  className="btn-primary sheet-foot__btn"
+                  disabled={busy === reportFor?.id}
+                >
+                  {busy === reportFor?.id ? "Savingâ€¦" : "Save repair report"}
+                </button>
+              </>
+            }
+          >
+            {reportFor && (
               <form
+                id="repair-report-form"
                 ref={reportFormRef}
                 className="cars-edit-form"
                 onSubmit={(e) => {
@@ -347,6 +362,27 @@ export default function MechanicsPanel() {
                   submitReport(false);
                 }}
               >
+                {msg && (
+                  <p
+                    className={msgType === "ok" ? "dashboard-msg" : "dashboard-error"}
+                    role="alert"
+                    style={{ marginBottom: "0.85rem" }}
+                  >
+                    {msg}
+                  </p>
+                )}
+                <p
+                  style={{
+                    color: "#888",
+                    fontSize: "0.82rem",
+                    margin: "0 0 0.75rem",
+                  }}
+                >
+                  {reportFor.customerName} Â· {reportFor.serviceType}. Completing the
+                  job requires a post-repair inspection that meets the Ignite RV
+                  standard (at least {INSPECTION_STANDARD.minScore}/100 and every
+                  critical check passing).
+                </p>
                 <div className="cars-edit-grid">
                   <label className="cars-edit-field cars-edit-field--full">
                     <span>Work carried out</span>
@@ -382,51 +418,47 @@ export default function MechanicsPanel() {
                     inspection={reportFor.repairReport?.inspection}
                   />
                 </div>
-                <div
-                  style={{
-                    display: "flex",
-                    gap: "0.75rem",
-                    marginTop: "1rem",
-                    flexWrap: "wrap",
-                  }}
-                >
-                  <button
-                    type="submit"
-                    className="btn-primary"
-                    disabled={busy === reportFor.id}
-                  >
-                    {busy === reportFor.id ? "Saving…" : "Save repair report"}
-                  </button>
-                  {reportFor.status !== "completed" &&
-                    reportFor.status !== "cancelled" && (
-                      <button
-                        type="button"
-                        className="upload-btn upload-btn--ok"
-                        disabled={busy === reportFor.id}
-                        onClick={() => submitReport(true)}
-                      >
-                        Save &amp; complete booking
-                      </button>
-                    )}
-                  <button
-                    type="button"
-                    className="dashboard-logout"
-                    onClick={() => setReportFor(null)}
-                  >
-                    Cancel
-                  </button>
-                </div>
+                {reportFor.status !== "completed" && reportFor.status !== "cancelled" && (
+                  <div style={{ marginTop: "0.75rem" }}>
+                    <button
+                      type="button"
+                      className="upload-btn upload-btn--ok"
+                      disabled={busy === reportFor.id}
+                      onClick={() => submitReport(true)}
+                    >
+                      Save &amp; complete booking
+                    </button>
+                  </div>
+                )}
               </form>
-            </div>
-          )}
+            )}
+          </BottomSheet>
 
-          <div className="dashboard-table-wrap">
-            {bookings.length === 0 ? (
-              <p className="dashboard-empty">
-                No mechanic bookings yet. Requests from the /mechanics page
-                appear here.
-              </p>
+          <Panel
+            title="Booking requests"
+            meta={loading ? "Loadingâ€¦" : `${filteredBookings.length} of ${bookings.length} shown`}
+          >
+            {loading ? (
+              <ListState kind="loading" rows={4} />
+            ) : loadError ? (
+              <ListState kind="error" message={loadError} onRetry={retry} />
+            ) : bookings.length === 0 ? (
+              <ListState
+                kind="empty"
+                message="No mechanic bookings yet. Requests from the /mechanics page appear here."
+              />
+            ) : filteredBookings.length === 0 ? (
+              <ListState
+                kind="empty"
+                message="No bookings in this stage."
+                action={
+                  <button type="button" className="dash-linkbtn" onClick={() => setStatusFilter("all")}>
+                    Show all bookings
+                  </button>
+                }
+              />
             ) : (
+              <div className="dashboard-table-wrap">
               <table className="dashboard-table">
                 <thead>
                   <tr>
@@ -439,112 +471,116 @@ export default function MechanicsPanel() {
                   </tr>
                 </thead>
                 <tbody>
-                  {bookings.map((b) => (
+                  {filteredBookings.map((b) => (
                     <tr key={b.id}>
                       <td>
-                        {new Date(b.createdAt).toLocaleDateString("en-UG", {
-                          day: "numeric",
-                          month: "short",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                        <span className="dash-cell__main">
+                          {new Date(b.createdAt).toLocaleDateString("en-UG", {
+                            day: "numeric",
+                            month: "short",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
                       </td>
                       <td>
-                        <strong>{b.customerName}</strong>
-                        <div style={{ color: "#888", fontSize: "0.8rem" }}>
-                          <a href={`tel:${b.phone.replace(/\s/g, "")}`}>{b.phone}</a>
-                          {b.email ? ` · ${b.email}` : ""}
+                        <div className="dash-cell">
+                          <span className="dash-cell__main dash-trunc" title={b.customerName}>
+                            {b.customerName}
+                          </span>
+                          <span
+                            className="dash-cell__sub dash-trunc dash-trunc--sm"
+                            title={[b.phone, b.email].filter(Boolean).join(" Â· ")}
+                          >
+                            <a href={`tel:${b.phone.replace(/\s/g, "")}`}>{b.phone}</a>
+                            {b.email ? ` Â· ${b.email}` : ""}
+                          </span>
                         </div>
                       </td>
                       <td>
-                        <strong>{b.vehicle}</strong>
-                        <div style={{ color: "#888", fontSize: "0.8rem" }}>
-                          {b.serviceType}
-                        </div>
-                        {b.notes && (
-                          <div style={{ color: "#777", fontSize: "0.78rem" }}>
-                            Note: {b.notes}
-                          </div>
-                        )}
-                      </td>
-                      <td>
-                        {b.preferredDate}
-                        <div style={{ color: "#888", fontSize: "0.8rem" }}>
-                          {b.preferredTime} · {serviceLocationLabels[b.serviceLocation]}
+                        <div className="dash-cell">
+                          <span
+                            className="dash-cell__main dash-trunc dash-trunc--sm"
+                            title={[b.vehicle, b.notes ? `Note: ${b.notes}` : ""]
+                              .filter(Boolean)
+                              .join("\n")}
+                          >
+                            {b.vehicle}
+                          </span>
+                          <span className="dash-cell__sub">{b.serviceType}</span>
                         </div>
                       </td>
                       <td>
-                        {b.mechanicName ?? "Any available"}
-                        {b.repairReport && (
-                          <div style={{ marginTop: "0.35rem", fontSize: "0.76rem" }}>
-                            <button
-                              type="button"
-                              className="service-link"
-                              style={{
-                                background: "none",
-                                border: "none",
-                                padding: 0,
-                                cursor: "pointer",
-                                fontSize: "0.76rem",
-                              }}
-                              onClick={() => {
-                                setMsg("");
-                                setReportFor(b);
-                              }}
-                            >
-                              Repair report
-                            </button>
-                            {b.repairReport.inspection && (
-                              <div
-                                style={{
-                                  color: evaluateInspection(b.repairReport.inspection)
-                                    .ok
-                                    ? "#7ee2a0"
-                                    : "#f0b429",
-                                }}
-                              >
-                                {evaluateInspection(b.repairReport.inspection).score}
-                                /100 ·{" "}
-                                {evaluateInspection(b.repairReport.inspection).ok
-                                  ? "meets standard"
-                                  : "below standard"}
-                              </div>
-                            )}
-                          </div>
-                        )}
-                        {!b.repairReport &&
-                          b.status !== "completed" &&
-                          b.status !== "cancelled" && (
-                            <div style={{ marginTop: "0.35rem" }}>
+                        <div className="dash-cell">
+                          <span className="dash-cell__main">{b.preferredDate}</span>
+                          <span
+                            className="dash-cell__sub dash-trunc"
+                            title={`${b.preferredTime} Â· ${serviceLocationLabels[b.serviceLocation]}`}
+                          >
+                            {b.preferredTime} Â· {serviceLocationLabels[b.serviceLocation]}
+                          </span>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="dash-cell">
+                          <span
+                            className="dash-cell__main dash-trunc dash-trunc--sm"
+                            title={b.mechanicName ?? "Any available"}
+                          >
+                            {b.mechanicName ?? "Any available"}
+                          </span>
+                          <div className="dash-line">
+                            {b.repairReport ? (
                               <button
                                 type="button"
-                                className="service-link"
-                                style={{
-                                  background: "none",
-                                  border: "none",
-                                  padding: 0,
-                                  cursor: "pointer",
-                                  fontSize: "0.76rem",
-                                }}
+                                className="upload-btn"
                                 onClick={() => {
                                   setMsg("");
                                   setReportFor(b);
                                 }}
                               >
-                                + Repair report
+                                Repair report
                               </button>
-                            </div>
-                          )}
+                            ) : (
+                              b.status !== "completed" &&
+                              b.status !== "cancelled" && (
+                                <button
+                                  type="button"
+                                  className="upload-btn"
+                                  onClick={() => {
+                                    setMsg("");
+                                    setReportFor(b);
+                                  }}
+                                >
+                                  + Repair report
+                                </button>
+                              )
+                            )}
+                            {b.repairReport?.inspection && (
+                              <span
+                                className="dash-cell__sub"
+                                style={{
+                                  color: evaluateInspection(b.repairReport.inspection).ok
+                                    ? "#7ee2a0"
+                                    : "#f0b429",
+                                }}
+                              >
+                                {evaluateInspection(b.repairReport.inspection).score}/100 Â·{" "}
+                                {evaluateInspection(b.repairReport.inspection).ok
+                                  ? "meets standard"
+                                  : "below standard"}
+                              </span>
+                            )}
+                          </div>
+                        </div>
                       </td>
                       <td>
-                        <span className={`badge badge--${b.status}`}>
-                          {mechanicBookingStatusLabels[b.status]}
-                        </span>
-                        <div style={{ marginTop: "0.4rem" }}>
+                        <div className="dash-status">
+                          <span className={`badge badge--${b.status}`}>
+                            {mechanicBookingStatusLabels[b.status]}
+                          </span>
                           {busy === b.id ? (
-                            <span style={{ color: "#888", fontSize: "0.78rem" }}>
-                              Saving…
-                            </span>
+                            <span className="dash-cell__sub">Savingâ€¦</span>
                           ) : (
                             <select
                               className="status-select"
@@ -570,24 +606,49 @@ export default function MechanicsPanel() {
                   ))}
                 </tbody>
               </table>
+              </div>
             )}
-          </div>
+          </Panel>
         </>
       ) : (
         <>
-          {editing && (
-            <div className="cars-edit-drawer">
-              <div className="cars-edit-drawer__header">
-                <h3>{editing.name ? `Editing: ${editing.name}` : "New mechanic"}</h3>
+          {/* Mechanic drawer: desktop side panel, phone bottom sheet */}
+          <BottomSheet
+            variant="drawer"
+            open={editing !== null}
+            onClose={() => setEditing(null)}
+            title={editing?.name ? `Editing: ${editing.name}` : "New mechanic"}
+            footer={
+              <>
                 <button
                   type="button"
-                  className="dashboard-logout"
+                  className="sheet-foot__btn sheet-foot__btn--ghost"
                   onClick={() => setEditing(null)}
                 >
                   Cancel
                 </button>
-              </div>
-              <form onSubmit={saveMechanic} className="cars-edit-form">
+                <button
+                  type="submit"
+                  form="mechanic-edit-form"
+                  className="btn-primary sheet-foot__btn"
+                  disabled={saving}
+                >
+                  {saving ? "Savingâ€¦" : "Save mechanic"}
+                </button>
+              </>
+            }
+          >
+            {editing && (
+              <form id="mechanic-edit-form" onSubmit={saveMechanic} className="cars-edit-form">
+                {msg && (
+                  <p
+                    className={msgType === "ok" ? "dashboard-msg" : "dashboard-error"}
+                    role="alert"
+                    style={{ marginBottom: "0.85rem" }}
+                  >
+                    {msg}
+                  </p>
+                )}
                 <div className="cars-edit-grid">
                   <label className="cars-edit-field">
                     <span>Mechanic name</span>
@@ -624,7 +685,7 @@ export default function MechanicsPanel() {
                     <input name="priceFrom" type="number" min={1} defaultValue={editing.priceFrom || undefined} required />
                   </label>
                   <label className="cars-edit-field">
-                    <span>Rating (0 – 5)</span>
+                    <span>Rating (0 â€“ 5)</span>
                     <input name="rating" type="number" step="0.1" min={0} max={5} defaultValue={editing.rating ?? 4.5} />
                   </label>
                   <label className="cars-edit-field">
@@ -679,23 +740,26 @@ export default function MechanicsPanel() {
                     </div>
                   </div>
                 </div>
-                <div style={{ display: "flex", gap: "0.75rem", marginTop: "1rem" }}>
-                  <button type="submit" className="btn-primary" disabled={saving}>
-                    {saving ? "Saving…" : "Save mechanic"}
-                  </button>
-                  <button type="button" className="dashboard-logout" onClick={() => setEditing(null)}>
-                    Cancel
-                  </button>
-                </div>
               </form>
-            </div>
-          )}
-          {mechanics.length === 0 ? (
-            <p className="dashboard-empty">
-              No mechanics yet: add one to populate the public /mechanics page.
-            </p>
+            )}
+          </BottomSheet>
+          <Panel title="Directory" meta={loading ? "Loadingâ€¦" : `${mechanics.length} listed`}>
+          {loading ? (
+            <ListState kind="loading" rows={3} />
+          ) : loadError ? (
+            <ListState kind="error" message={loadError} onRetry={retry} />
+          ) : mechanics.length === 0 ? (
+            <ListState
+              kind="empty"
+              message="No mechanics yet: add one to populate the public /mechanics page."
+              action={
+                <button type="button" className="btn-primary" onClick={addNewMechanic}>
+                  + Add mechanic
+                </button>
+              }
+            />
           ) : (
-            <div className="mech-grid">
+            <div className="mech-grid" style={{ padding: "0.75rem" }}>
               {mechanics.map((m) => (
                 <article
                   key={m.id}
@@ -716,7 +780,7 @@ export default function MechanicsPanel() {
                   </div>
                   <div className="mech-rating">
                     <span className="mech-stars" aria-hidden>
-                      {"★".repeat(Math.max(0, Math.round(m.rating)))}
+                      {"â˜…".repeat(Math.max(0, Math.round(m.rating)))}
                     </span>
                     <strong>{m.rating.toFixed(1)}</strong>
                     <span>({m.reviews} reviews)</span>
@@ -753,6 +817,7 @@ export default function MechanicsPanel() {
               ))}
             </div>
           )}
+          </Panel>
         </>
       )}
     </>

@@ -3,6 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { IconChevronRight } from "@tabler/icons-react";
 import BottomSheet from "@/components/shell/BottomSheet";
+import KpiStrip from "./ui/KpiStrip";
+import ListState from "./ui/ListState";
+import PageHead from "./ui/PageHead";
+import Panel from "./ui/Panel";
 import { PHASE_LABELS, phaseGroups, progressOf } from "@/components/school/progress";
 import { courseTrack, getCourseById, TRACK_LABELS, type CourseTrack } from "@/data/packages";
 import type { Enrollment } from "@/lib/types";
@@ -21,6 +25,8 @@ export default function StudentsPanel() {
   const [selected, setSelected] = useState<Enrollment | null>(null);
   const [busy, setBusy] = useState(false);
   const [trackFilter, setTrackFilter] = useState<"all" | CourseTrack>("all");
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/dashboard/enrollments");
@@ -33,19 +39,25 @@ export default function StudentsPanel() {
   useEffect(() => {
     let active = true;
     fetch("/api/dashboard/enrollments")
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => {
+        if (!res.ok) throw new Error("Could not load students.");
+        return res.json() as Promise<Enrollment[]>;
+      })
       .then((list) => {
         if (!active) return;
-        if (list) setEnrollments(list);
-        setLoading(false);
+        setEnrollments(Array.isArray(list) ? list : []);
+        setLoadError(null);
       })
-      .catch(() => {
+      .catch((e: unknown) => {
+        if (active) setLoadError(e instanceof Error ? e.message : "Could not load students.");
+      })
+      .finally(() => {
         if (active) setLoading(false);
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   async function completeCurrentStep(e: Enrollment) {
     const info = nextInfo(e);
@@ -84,68 +96,83 @@ export default function StudentsPanel() {
       ? enrollments
       : enrollments.filter((e) => courseTrack(e.courseId) === trackFilter);
 
+  const trackCount = (t: "all" | CourseTrack) =>
+    t === "all"
+      ? enrollments.length
+      : enrollments.filter((e) => courseTrack(e.courseId) === t).length;
+
   return (
     <>
-      <div className="dashboard-page-title">
-        <h2>Students</h2>
-        <p>Driving, mechanics &amp; custom-build enrollments.</p>
-      </div>
+      <PageHead title="Students" sub="Driving, mechanics & custom-build enrollments" />
 
-      <div className="dashboard-filters">
-        <button
-          type="button"
-          className={`filter-btn${trackFilter === "all" ? " active" : ""}`}
-          onClick={() => setTrackFilter("all")}
-        >
-          All
-        </button>
-        {(["driving", "mechanics", "custom_build"] as CourseTrack[]).map((t) => (
-          <button
-            key={t}
-            type="button"
-            className={`filter-btn${trackFilter === t ? " active" : ""}`}
-            onClick={() => setTrackFilter(t)}
-          >
-            {TRACK_LABELS[t]}
-          </button>
-        ))}
-      </div>
+      <KpiStrip
+        label="Filter students"
+        items={[
+          { key: "all", label: "All students", value: loading ? "—" : trackCount("all"), active: trackFilter === "all", onSelect: () => setTrackFilter("all") },
+          ...(["driving", "mechanics", "custom_build"] as CourseTrack[]).map((t) => ({
+            key: t,
+            label: TRACK_LABELS[t],
+            value: loading ? "—" : trackCount(t),
+            active: trackFilter === t,
+            onSelect: () => setTrackFilter(t),
+          })),
+        ]}
+      />
 
-      {loading ? (
-        <div className="today-skel" aria-hidden="true">
-          <div />
-          <div />
-        </div>
-      ) : enrollments.length === 0 ? (
-        <p className="dashboard-empty">No students enrolled yet.</p>
-      ) : (
-        <ul className="student-list">
-          {filtered.map((e) => {
-            const progress = progressOf(e);
-            const next = nextInfo(e);
-            return (
-              <li key={e.id}>
-                <button type="button" className="student-card" onClick={() => setSelected(e)}>
-                  <span className="student-card__main">
-                    <strong>{e.name}</strong>
-                    <span className="student-card__course">
-                      {e.courseName} · {TRACK_LABELS[courseTrack(e.courseId) ?? "driving"]}
+      <Panel title="Students" meta={loading ? "Loading…" : `${filtered.length} shown`}>
+        {loading ? (
+          <ListState kind="loading" rows={3} />
+        ) : loadError ? (
+          <ListState
+            kind="error"
+            message={loadError}
+            onRetry={() => {
+              setLoading(true);
+              setLoadError(null);
+              setReloadKey((k) => k + 1);
+            }}
+          />
+        ) : enrollments.length === 0 ? (
+          <ListState kind="empty" message="No students enrolled yet." />
+        ) : filtered.length === 0 ? (
+          <ListState
+            kind="empty"
+            message="No students in this track."
+            action={
+              <button type="button" className="dash-linkbtn" onClick={() => setTrackFilter("all")}>
+                Clear filter
+              </button>
+            }
+          />
+        ) : (
+          <ul className="student-list" style={{ padding: "0.75rem" }}>
+            {filtered.map((e) => {
+              const progress = progressOf(e);
+              const next = nextInfo(e);
+              return (
+                <li key={e.id}>
+                  <button type="button" className="student-card" onClick={() => setSelected(e)}>
+                    <span className="student-card__main">
+                      <strong>{e.name}</strong>
+                      <span className="student-card__course">
+                        {e.courseName} · {TRACK_LABELS[courseTrack(e.courseId) ?? "driving"]}
+                      </span>
+                      <span className="student-card__next">
+                        {next?.step ? `Next: ${next.step.title}` : "Course complete"}
+                      </span>
                     </span>
-                    <span className="student-card__next">
-                      {next?.step ? `Next: ${next.step.title}` : "Course complete"}
+                    <span className="student-card__progress" aria-hidden>
+                      <i style={{ width: `${progress.pct}%` }} />
                     </span>
-                  </span>
-                  <span className="student-card__progress" aria-hidden>
-                    <i style={{ width: `${progress.pct}%` }} />
-                  </span>
-                  <span className="student-card__pct">{progress.pct}%</span>
-                  <IconChevronRight size={18} stroke={2} aria-hidden />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                    <span className="student-card__pct">{progress.pct}%</span>
+                    <IconChevronRight size={18} stroke={2} aria-hidden />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Panel>
 
       <BottomSheet
         open={!!selected}
@@ -213,7 +240,7 @@ export default function StudentsPanel() {
                   )}
                 </>
               ) : (
-                <p className="student-sheet__note">All steps completed. 🎉</p>
+                <p className="student-sheet__note">All steps completed.</p>
               )}
             </div>
           </div>

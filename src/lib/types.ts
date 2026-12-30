@@ -37,6 +37,8 @@ export type Agent = {
   passwordHash: string;
   role: AgentRole;
   phone?: string;
+  /** Gauge theme slug picked on the workload band knob. */
+  theme?: string;
   active: boolean;
   createdAt: string;
 };
@@ -491,6 +493,8 @@ export type Payout = {
   net: number;
   /** Payout due date (YYYY-MM-DD): T+2 business days after completion. */
   dueDate: string;
+  /** When the due-date sweep told ops this payout is due (set once). */
+  dueNotifiedAt?: string;
   status: PayoutStatus;
   approvedAt?: string;
   paidAt?: string;
@@ -681,6 +685,8 @@ export type Submission = {
   callCount?: number;
   /** Next follow-up date (YYYY-MM-DD). */
   followUpAt?: string;
+  /** When the SLA sweep escalated this ticket to admin (set once, never repeated). */
+  slaEscalatedAt?: string;
   /** Progress timeline (assignments, status changes, notes, follow-ups, logged calls). */
   activities?: LeadActivity[];
 };
@@ -988,4 +994,24 @@ export type AuditEntry = {
   entity: string;
   entityId: string;
   meta?: Record<string, string>;
+};
+
+// ── Customer notifications (events → the account "Updates" tab) ──
+
+/**
+ * One row in a customer's notification list. Written by the comms subscriber
+ * when a domain event fires (`src/lib/comms`), never by a route directly, so a
+ * new flow gets notifications by emitting its event.
+ */
+export type CustomerNotification = {
+  id: string;
+  customerId: string;
+  /** Event type that produced it, e.g. "order.confirmed". */
+  kind: string;
+  title: string;
+  body: string;
+  /** Deep link inside the account, e.g. "/account?tab=orders". */
+  href?: string;
+  readAt?: string;
+  createdAt: string;
 };

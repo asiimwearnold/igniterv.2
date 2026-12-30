@@ -5,6 +5,20 @@ import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { IconX } from "@tabler/icons-react";
 
+let sheetNavigatingUntil = 0;
+
+/**
+ * Call right before a `<Link>` inside a BottomSheet closes the sheet and
+ * navigates, so the sheet's unmount cleanup does not call `history.back()`
+ * and undo the route transition.
+ */
+export function markSheetNavigation() {
+  sheetNavigatingUntil = Date.now() + 1000;
+}
+
+/** Sheets currently on screen. Keeps the shared history entries honest. */
+const openSheets = new Set<string>();
+
 type BottomSheetProps = {
   open: boolean;
   onClose: () => void;
@@ -19,6 +33,12 @@ type BottomSheetProps = {
    * gets the whole panel (photo lightbox).
    */
   size?: "default" | "full";
+  /**
+   * `sheet` (default) rises from the bottom at every width. `drawer` is the
+   * desktop edit panel: right-anchored, full height, one column of fields.
+   * Phones still get the bottom sheet, so a drawer adds no phone surface.
+   */
+  variant?: "sheet" | "drawer";
   /** Extra control in the built-in header, left of the close button (e.g. "Clear all"). */
   headerAction?: ReactNode;
   /** Pinned footer under the scrolling body (e.g. the primary apply button). */
@@ -37,6 +57,7 @@ export default function BottomSheet({
   label,
   bare = false,
   size = "default",
+  variant = "sheet",
   headerAction,
   footer,
   children,
@@ -55,17 +76,27 @@ export default function BottomSheet({
   useEffect(() => {
     if (!open) return;
     const openPath = window.location.pathname + window.location.search;
+    // A sheet that replaces another in the same commit (board card → lead
+    // details) takes over the vacated entry instead of stacking a second one,
+    // so Back never lands on a dead entry.
+    const current = window.history.state as { __sheet?: string } | null;
+    const takenOver = Boolean(current?.__sheet && !openSheets.has(current.__sheet));
+    openSheets.add(sheetId);
     try {
-      window.history.pushState(
-        { ...(window.history.state ?? {}), __sheet: sheetId },
-        "",
-      );
+      if (takenOver) {
+        window.history.replaceState({ ...(current ?? {}), __sheet: sheetId }, "");
+      } else {
+        window.history.pushState({ ...(current ?? {}), __sheet: sheetId }, "");
+      }
     } catch {
       /* history is best-effort */
     }
 
     let closedByPop = false;
     const onPop = () => {
+      // Our entry is the current one again (a sheet opened above us was
+      // closed): stay open, only the top sheet goes away.
+      if (window.history.state?.__sheet === sheetId) return;
       closedByPop = true;
       onCloseRef.current();
     };
@@ -87,11 +118,18 @@ export default function BottomSheet({
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = previousOverflow;
       previousFocus?.focus?.({ preventScroll: true });
+      openSheets.delete(sheetId);
       // Closed by our own UI (not by Back, not by a route change): drop the
-      // history entry we added so Back stays natural on the screen.
+      // history entry we added so Back stays natural on the screen. Deferred
+      // one microtask because a sheet replacing this one pushes (or takes
+      // over) its entry during the same commit, and that entry must not be
+      // undone by our history.back().
       const samePath = window.location.pathname + window.location.search === openPath;
-      if (!closedByPop && samePath && window.history.state?.__sheet === sheetId) {
-        window.history.back();
+      if (!closedByPop && samePath && Date.now() > sheetNavigatingUntil) {
+        queueMicrotask(() => {
+          const top = window.history.state?.__sheet;
+          if (top && !openSheets.has(top)) window.history.back();
+        });
       }
     };
   }, [open, sheetId]);
@@ -101,6 +139,8 @@ export default function BottomSheet({
     // Mouse users close with the X, Escape or the backdrop, never by dragging,
     // and dragging the title on desktop fights text selection.
     if (event.pointerType === "mouse") return;
+    // The desktop drawer is a fixed side panel; only phones get the drag gesture.
+    if (variant === "drawer" && window.matchMedia("(min-width: 769px)").matches) return;
     // Never capture the pointer when the press began on an interactive control:
     // capture would retarget pointerup to this handle and swallow the click on
     // the close button (and any headerAction button).
@@ -135,7 +175,7 @@ export default function BottomSheet({
   if (!open || typeof document === "undefined") return null;
 
   return createPortal(
-    <div className="sheet-root">
+    <div className={`sheet-root${variant === "drawer" ? " sheet-root--drawer" : ""}`}>
       <div
         className="sheet-backdrop"
         onClick={() => onCloseRef.current()}
@@ -143,7 +183,7 @@ export default function BottomSheet({
       />
       <div
         ref={panelRef}
-        className={`sheet-panel${size === "full" ? " sheet-panel--full" : ""}${dragY > 0 ? " is-dragging" : ""}`}
+        className={`sheet-panel${size === "full" ? " sheet-panel--full" : ""}${variant === "drawer" ? " sheet-panel--drawer" : ""}${dragY > 0 ? " is-dragging" : ""}`}
         role="dialog"
         aria-modal="true"
         aria-label={title ? undefined : (label ?? "Options")}

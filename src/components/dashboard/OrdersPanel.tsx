@@ -1,24 +1,28 @@
 "use client";
 
 import PhoneContact from "./PhoneContact";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Order, OrderStatus } from "@/lib/types";
-import { orderFulfilmentLabels, orderStatusLabels } from "@/lib/types";
+import { orderFulfilmentLabels, orderStatusLabels, paymentStatusLabels } from "@/lib/types";
 import { formatUGX } from "@/lib/pricing";
+import KpiStrip from "./ui/KpiStrip";
+import ListState from "./ui/ListState";
+import PageHead from "./ui/PageHead";
+import Panel from "./ui/Panel";
 
-const STATUSES: OrderStatus[] = [
-  "requested",
-  "confirmed",
-  "ready",
-  "completed",
-  "cancelled",
-];
+const STATUSES: OrderStatus[] = ["requested", "confirmed", "ready", "completed", "cancelled"];
+
+type Filter = "all" | OrderStatus | "active";
 
 export default function OrdersPanel() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
   const [msgType, setMsgType] = useState<"ok" | "err">("ok");
+  const [filter, setFilter] = useState<Filter>("all");
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/dashboard/orders");
@@ -28,15 +32,26 @@ export default function OrdersPanel() {
   useEffect(() => {
     let active = true;
     fetch("/api/dashboard/orders")
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data: Order[]) => {
-        if (active) setOrders(Array.isArray(data) ? data : []);
+      .then((res) => {
+        if (!res.ok) throw new Error("Could not load orders.");
+        return res.json() as Promise<Order[]>;
       })
-      .catch(() => {});
+      .then((data) => {
+        if (active) {
+          setOrders(Array.isArray(data) ? data : []);
+          setLoadError(null);
+        }
+      })
+      .catch((e: unknown) => {
+        if (active) setLoadError(e instanceof Error ? e.message : "Could not load orders.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   async function updateStatus(id: string, status: OrderStatus) {
     setBusy(id);
@@ -58,48 +73,45 @@ export default function OrdersPanel() {
     }
   }
 
-  const stats = useMemo(
-    () => ({
-      requested: orders.filter((o) => o.status === "requested").length,
-      active: orders.filter((o) => o.status === "confirmed" || o.status === "ready").length,
-      completed: orders.filter((o) => o.status === "completed").length,
-      value: orders
-        .filter((o) => o.status !== "cancelled")
-        .reduce((sum, o) => sum + o.total, 0),
-    }),
-    [orders],
-  );
+  const activeCount = orders.filter((o) => o.status === "confirmed" || o.status === "ready").length;
+  const value = orders.filter((o) => o.status !== "cancelled").reduce((sum, o) => sum + o.total, 0);
+  const filtered = orders.filter((o) => {
+    if (filter === "all") return true;
+    if (filter === "active") return o.status === "confirmed" || o.status === "ready";
+    return o.status === filter;
+  });
+  const count = (f: Filter) =>
+    f === "all"
+      ? orders.length
+      : f === "active"
+        ? activeCount
+        : orders.filter((o) => o.status === f).length;
+
+  const tiles: { key: Filter; label: string }[] = [
+    { key: "all", label: "All orders" },
+    { key: "requested", label: "Requested" },
+    { key: "active", label: "Confirmed / ready" },
+    { key: "completed", label: "Completed" },
+    { key: "cancelled", label: "Cancelled" },
+  ];
 
   return (
     <>
-      <div className="dashboard-page-title">
-        <h2>Equipment Orders</h2>
-        <p>
-          Order requests from customer accounts: confirm stock and fulfilment, and track
-          payment status under Payments
-        </p>
-      </div>
+      <PageHead
+        title="Orders"
+        sub="Order requests from customer accounts: confirm stock and fulfilment; payments live under Payments"
+      />
 
-      <div className="dashboard-stats">
-        <div className="stat-card">
-          <div className="stat-value">{stats.requested}</div>
-          <div className="stat-title">Awaiting confirmation</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value">{stats.active}</div>
-          <div className="stat-title">Confirmed / ready</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value">{stats.completed}</div>
-          <div className="stat-title">Completed</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value" style={{ fontSize: "1.35rem" }}>
-            {formatUGX(stats.value)}
-          </div>
-          <div className="stat-title">Order value</div>
-        </div>
-      </div>
+      <KpiStrip
+        label="Filter orders"
+        items={tiles.map((t) => ({
+          key: t.key,
+          label: t.label,
+          value: count(t.key),
+          active: filter === t.key,
+          onSelect: () => setFilter(t.key),
+        }))}
+      />
 
       {msg && (
         <p
@@ -110,105 +122,145 @@ export default function OrdersPanel() {
         </p>
       )}
 
-      <div className="dashboard-table-wrap">
-        {orders.length === 0 ? (
-          <p className="dashboard-empty">
-            No orders yet. Orders requested from the cart and checkout appear here.
-          </p>
+      <Panel
+        title="Orders"
+        meta={loading ? "Loading…" : `${filtered.length} shown · ${formatUGX(value)} order value`}
+      >
+        {loading ? (
+          <ListState kind="loading" rows={5} />
+        ) : loadError ? (
+          <ListState
+            kind="error"
+            message={loadError}
+            onRetry={() => {
+              setLoading(true);
+              setReloadKey((k) => k + 1);
+            }}
+          />
+        ) : filtered.length === 0 ? (
+          <ListState
+            kind="empty"
+            message={
+              orders.length === 0
+                ? "No orders yet. Orders requested from the cart and checkout appear here."
+                : "No orders match this filter."
+            }
+            action={
+              filter !== "all" ? (
+                <button type="button" className="dash-linkbtn" onClick={() => setFilter("all")}>
+                  Clear filter
+                </button>
+              ) : undefined
+            }
+          />
         ) : (
-          <table className="dashboard-table">
-            <thead>
-              <tr>
-                <th>Requested</th>
-                <th>Customer</th>
-                <th>Items</th>
-                <th>Fulfilment</th>
-                <th>Total</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {orders.map((order) => (
-                <tr key={order.id}>
-                  <td>
-                    {new Date(order.createdAt).toLocaleDateString("en-UG", {
-                      day: "numeric",
-                      month: "short",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                    <div style={{ color: "#777", fontSize: "0.75rem" }}>
-                      {order.id.slice(0, 8).toUpperCase()}
-                    </div>
-                  </td>
-                  <td>
-                    <strong>{order.customerName}</strong>
-                    <div style={{ color: "#888", fontSize: "0.8rem" }}>
-                      <PhoneContact phone={order.phone} name={order.customerName} />
-                    </div>
-                  </td>
-                  <td>
-                    {order.items.map((item) => (
-                      <div key={item.listingId}>
-                        {item.name} × {item.quantity}{" "}
-                        <span style={{ color: "#888" }}>
-                          ({formatUGX(item.lineTotal)})
-                        </span>
-                      </div>
-                    ))}
-                    {order.notes && (
-                      <div style={{ color: "#777", fontSize: "0.78rem" }}>
-                        Note: {order.notes}
-                      </div>
-                    )}
-                  </td>
-                  <td>
-                    {orderFulfilmentLabels[order.fulfilment]}
-                    {order.deliveryAddress && (
-                      <div style={{ color: "#888", fontSize: "0.78rem" }}>
-                        {order.deliveryAddress}
-                      </div>
-                    )}
-                  </td>
-                  <td>
-                    <strong>{formatUGX(order.total)}</strong>
-                  </td>
-                  <td>
-                    <span className={`badge badge--${order.status}`}>
-                      {orderStatusLabels[order.status]}
-                    </span>
-                    {order.paymentStatus && (
-                      <div style={{ color: "#888", fontSize: "0.75rem", marginTop: "0.25rem" }}>
-                        Payment: {order.paymentStatus}
-                      </div>
-                    )}
-                    <div style={{ marginTop: "0.4rem" }}>
-                      {busy === order.id ? (
-                        <span style={{ color: "#888", fontSize: "0.78rem" }}>Saving…</span>
-                      ) : (
-                        <select
-                          className="status-select"
-                          value={order.status}
-                          aria-label={`Update status for ${order.customerName}`}
-                          onChange={(e) =>
-                            updateStatus(order.id, e.target.value as OrderStatus)
-                          }
-                        >
-                          {STATUSES.map((status) => (
-                            <option key={status} value={status}>
-                              {orderStatusLabels[status]}
-                            </option>
-                          ))}
-                        </select>
-                      )}
-                    </div>
-                  </td>
+          <div className="dashboard-table-wrap">
+            <table className="dashboard-table">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Customer</th>
+                  <th>Items</th>
+                  <th className="dash-num">Total</th>
+                  <th>Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {filtered.map((order) => {
+                  const itemSummary = order.items
+                    .map((item) => `${item.name} × ${item.quantity}`)
+                    .join(", ");
+                  const itemsTitle = [itemSummary, order.notes ? `Note: ${order.notes}` : ""]
+                    .filter(Boolean)
+                    .join("\n");
+                  const fulfilment = orderFulfilmentLabels[order.fulfilment];
+                  return (
+                    <tr key={order.id}>
+                      <td>
+                        <div className="dash-cell">
+                          <span className="dash-cell__main">
+                            {new Date(order.createdAt).toLocaleDateString("en-UG", {
+                              day: "numeric",
+                              month: "short",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </span>
+                          <span className="dash-ref">{order.id.slice(0, 8).toUpperCase()}</span>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="dash-cell">
+                          <span className="dash-cell__main dash-trunc" title={order.customerName}>
+                            {order.customerName}
+                          </span>
+                          <span className="dash-cell__sub">
+                            <PhoneContact phone={order.phone} name={order.customerName} />
+                          </span>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="dash-cell">
+                          <span className="dash-cell__main dash-trunc" title={itemsTitle}>
+                            {order.items[0]
+                              ? `${order.items[0].name} × ${order.items[0].quantity}`
+                              : "—"}
+                            {order.items.length > 1 ? ` +${order.items.length - 1} more` : ""}
+                          </span>
+                          <span
+                            className="dash-cell__sub dash-trunc"
+                            title={
+                              fulfilment + (order.deliveryAddress ? ` · ${order.deliveryAddress}` : "")
+                            }
+                          >
+                            {fulfilment}
+                            {order.deliveryAddress ? ` · ${order.deliveryAddress}` : ""}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="dash-num">
+                        <div className="dash-cell dash-cell--end">
+                          <span className="dash-cell__main">{formatUGX(order.total)}</span>
+                          {order.paymentStatus && (
+                            <span className="dash-cell__sub">
+                              {paymentStatusLabels[order.paymentStatus] ?? order.paymentStatus}
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td>
+                        <div className="dash-status">
+                          <span className={`badge badge--${order.status}`}>
+                            {orderStatusLabels[order.status]}
+                          </span>
+                          {busy === order.id ? (
+                            <span className="dash-cell__sub">Saving…</span>
+                          ) : (
+                            <select
+                              className="status-select"
+                              value={order.status}
+                              aria-label={`Update status for ${order.customerName}`}
+                              onChange={(e) =>
+                                updateStatus(order.id, e.target.value as OrderStatus)
+                              }
+                            >
+                              {STATUSES.map((status) => (
+                                <option key={status} value={status}>
+                                  {orderStatusLabels[status]}
+                                </option>
+                              ))}
+                            </select>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
-      </div>
+      </Panel>
     </>
   );
 }

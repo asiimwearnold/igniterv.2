@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import PhoneContact from "./PhoneContact";
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
-import type { SellRequest } from "@/lib/types";
+import { FormEvent, useCallback, useEffect, useState } from "react";
+import type { SellRequest, SellRequestStatus } from "@/lib/types";
 import { sellPaymentOptionLabels, sellRequestStatusLabels } from "@/lib/types";
 import { formatRate, formatUGX } from "@/lib/pricing";
 import { listingHref } from "@/lib/slug";
@@ -11,9 +11,14 @@ import {
   INSPECTION_STANDARD,
   evaluateInspection,
 } from "@/lib/inspection-standard";
+import KpiStrip from "./ui/KpiStrip";
+import ListState from "./ui/ListState";
+import PageHead from "./ui/PageHead";
+import Panel from "./ui/Panel";
 import InspectionFields, {
   inspectionInputFromForm,
 } from "./InspectionFields";
+import BottomSheet from "@/components/shell/BottomSheet";
 
 export default function SellRequestsPanel() {
   const [requests, setRequests] = useState<SellRequest[]>([]);
@@ -21,6 +26,10 @@ export default function SellRequestsPanel() {
   const [msg, setMsg] = useState("");
   const [msgType, setMsgType] = useState<"ok" | "err">("ok");
   const [inspecting, setInspecting] = useState<SellRequest | null>(null);
+  const [filter, setFilter] = useState<SellRequestStatus | "all">("all");
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/dashboard/sell-requests");
@@ -30,15 +39,26 @@ export default function SellRequestsPanel() {
   useEffect(() => {
     let active = true;
     fetch("/api/dashboard/sell-requests")
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data: SellRequest[]) => {
-        if (active) setRequests(data);
+      .then((res) => {
+        if (!res.ok) throw new Error("Could not load sell requests.");
+        return res.json() as Promise<SellRequest[]>;
       })
-      .catch(() => {});
+      .then((data) => {
+        if (active) {
+          setRequests(data);
+          setLoadError(null);
+        }
+      })
+      .catch((e: unknown) => {
+        if (active) setLoadError(e instanceof Error ? e.message : "Could not load sell requests.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   async function act(
     id: string,
@@ -87,7 +107,7 @@ export default function SellRequestsPanel() {
     setBusy(null);
     if (res.ok) {
       setMsg(
-        `Listing passed inspection (${json.evaluation?.score ?? "—"}/100) and was published to the marketplace.`,
+        `Listing passed inspection (${json.evaluation?.score ?? "â€”"}/100) and was published to the marketplace.`,
       );
       setMsgType("ok");
       setInspecting(null);
@@ -117,41 +137,36 @@ export default function SellRequestsPanel() {
     }
   }
 
-  const stats = useMemo(
-    () => ({
-      pending: requests.filter((r) => r.status === "pending").length,
-      published: requests.filter((r) => r.status === "published").length,
-      rejected: requests.filter((r) => r.status === "rejected").length,
-    }),
-    [requests],
-  );
+  const statusCount = (s: SellRequestStatus | "all") =>
+    s === "all" ? requests.length : requests.filter((r) => r.status === s).length;
+  const filtered = filter === "all" ? requests : requests.filter((r) => r.status === filter);
+  const tiles: { key: SellRequestStatus | "all"; label: string }[] = [
+    { key: "all", label: "All requests" },
+    { key: "pending", label: "Pending review" },
+    { key: "published", label: "Published" },
+    { key: "rejected", label: "Rejected" },
+    { key: "unpublished", label: "Unpublished" },
+  ];
 
   return (
     <>
-      <div className="dashboard-page-title">
-        <h2>Sell Requests</h2>
-        <p>
-          Review community submissions: approve to publish them straight to the
-          marketplace
-        </p>
-      </div>
+      <PageHead
+        title="Sell requests"
+        sub="Review community submissions: approve to publish them straight to the marketplace"
+      />
 
-      <div className="dashboard-stats">
-        <div className="stat-card">
-          <div className="stat-value">{stats.pending}</div>
-          <div className="stat-title">Pending review</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value">{stats.published}</div>
-          <div className="stat-title">Published</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value">{stats.rejected}</div>
-          <div className="stat-title">Rejected</div>
-        </div>
-      </div>
+      <KpiStrip
+        label="Filter sell requests"
+        items={tiles.map((t) => ({
+          key: t.key,
+          label: t.label,
+          value: statusCount(t.key),
+          active: filter === t.key,
+          onSelect: () => setFilter(t.key),
+        }))}
+      />
 
-      {msg && (
+      {msg && !inspecting && (
         <p
           className={msgType === "ok" ? "dashboard-msg" : "dashboard-error"}
           style={{ marginBottom: "1rem", marginTop: 0 }}
@@ -160,163 +175,217 @@ export default function SellRequestsPanel() {
         </p>
       )}
 
-      {inspecting && (
-        <div className="cars-edit-drawer">
-          <div className="cars-edit-drawer__header">
-            <h3>Inspection before publishing: {inspecting.name}</h3>
+      {/* Publishing drawer: the inspection checklist runs before the listing goes live */}
+      <BottomSheet
+        variant="drawer"
+        open={inspecting !== null}
+        onClose={() => setInspecting(null)}
+        title={inspecting ? `Inspection before publishing: ${inspecting.name}` : "Inspection"}
+        footer={
+          <>
             <button
               type="button"
-              className="dashboard-logout"
+              className="sheet-foot__btn sheet-foot__btn--ghost"
               onClick={() => setInspecting(null)}
             >
               Cancel
             </button>
-          </div>
-          <p
-            style={{
-              color: "#888",
-              fontSize: "0.82rem",
-              margin: "0 0 0.75rem",
-              maxWidth: 720,
-            }}
-          >
-            Seller: {inspecting.sellerName} · {inspecting.condition}
-            {inspecting.year ? ` · ${inspecting.year}` : ""}. A seller-submitted car
-            can only be published when the checklist meets the Ignite RV standard
-            (at least {INSPECTION_STANDARD.minScore}/100 and every critical check
-            passing).
-          </p>
-          <form onSubmit={publishWithInspection} className="cars-edit-form">
+            <button
+              type="submit"
+              form="sell-publish-form"
+              className="btn-primary sheet-foot__btn"
+              disabled={busy === inspecting?.id}
+            >
+              {busy === inspecting?.id ? "Publishingâ€¦" : "Publish listing"}
+            </button>
+          </>
+        }
+      >
+        {inspecting && (
+          <form id="sell-publish-form" onSubmit={publishWithInspection} className="cars-edit-form">
+            {msg && (
+              <p
+                className={msgType === "ok" ? "dashboard-msg" : "dashboard-error"}
+                role="alert"
+                style={{ marginBottom: "0.85rem" }}
+              >
+                {msg}
+              </p>
+            )}
+            <p
+              style={{
+                color: "#888",
+                fontSize: "0.82rem",
+                margin: "0 0 0.75rem",
+              }}
+            >
+              Seller: {inspecting.sellerName} Â· {inspecting.condition}
+              {inspecting.year ? ` Â· ${inspecting.year}` : ""}. A seller-submitted car
+              can only be published when the checklist meets the Ignite RV standard
+              (at least {INSPECTION_STANDARD.minScore}/100 and every critical check
+              passing).
+            </p>
             <div className="cars-edit-grid">
               <InspectionFields key={inspecting.id} />
             </div>
-            <div style={{ display: "flex", gap: "0.75rem", marginTop: "1rem" }}>
-              <button
-                type="submit"
-                className="btn-primary"
-                disabled={busy === inspecting.id}
-              >
-                {busy === inspecting.id ? "Publishing…" : "Publish listing"}
-              </button>
-              <button
-                type="button"
-                className="dashboard-logout"
-                onClick={() => setInspecting(null)}
-              >
-                Cancel
-              </button>
-            </div>
           </form>
-        </div>
-      )}
+        )}
+      </BottomSheet>
 
-      <div className="dashboard-table-wrap">
-        {requests.length === 0 ? (
-          <p className="dashboard-empty">
-            No sell requests yet. Submissions from the /sell page appear here.
-          </p>
+      <Panel
+        title="Sell requests"
+        meta={loading ? "Loadingâ€¦" : `${filtered.length} shown`}
+      >
+        {loading ? (
+          <ListState kind="loading" rows={5} />
+        ) : loadError ? (
+          <ListState
+            kind="error"
+            message={loadError}
+            onRetry={() => {
+              setLoading(true);
+              setLoadError(null);
+              setReloadKey((k) => k + 1);
+            }}
+          />
+        ) : filtered.length === 0 ? (
+          <ListState
+            kind="empty"
+            message={
+              requests.length === 0
+                ? "No sell requests yet. Submissions from the /sell page appear here."
+                : "No sell requests match this filter."
+            }
+            action={
+              filter !== "all" ? (
+                <button type="button" className="dash-linkbtn" onClick={() => setFilter("all")}>
+                  Clear filter
+                </button>
+              ) : undefined
+            }
+          />
         ) : (
-          <table className="dashboard-table">
+          <div className="dashboard-table-wrap">
+            <table className="dashboard-table">
             <thead>
               <tr>
                 <th>Submitted</th>
                 <th>Seller</th>
                 <th>Item</th>
-                <th>Asking price</th>
+                <th className="dash-num">Asking price</th>
                 <th>Status</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              {requests.map((r) => (
+              {filtered.map((r) => {
+                const kindLabel =
+                  r.kind === "car" ? "Car" : r.kind === "swap" ? "Car swap" : "Parts";
+                const meta = [
+                  kindLabel,
+                  r.category,
+                  r.condition,
+                  r.year ? String(r.year) : "",
+                  r.kind === "equipment" && (r.vehicleMake || r.vehicleModel)
+                    ? `Fits ${[r.vehicleMake, r.vehicleModel].filter(Boolean).join(" ")}`
+                    : "",
+                  r.kind === "equipment" && r.yearFrom
+                    ? `(${r.yearFrom}${r.yearTo ? `â€“${r.yearTo}` : "+"})`
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(" Â· ");
+                const extras = [
+                  r.openToRent && r.dailyRate
+                    ? `Open to rent: ${formatRate(r.dailyRate)}`
+                    : "",
+                  r.kind === "swap" && r.swapFor
+                    ? `Swap for: ${r.swapFor}${
+                        r.swapBudget ? ` Â· plus ${formatUGX(r.swapBudget)} on top` : ""
+                      }`
+                    : "",
+                  r.paymentOptions && r.paymentOptions.length > 0
+                    ? `Payment: ${r.paymentOptions
+                        .map((p) => sellPaymentOptionLabels[p] ?? p)
+                        .join(", ")}`
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(" Â· ");
+                return (
                 <tr key={r.id}>
                   <td>
-                    {new Date(r.createdAt).toLocaleDateString("en-UG", {
-                      day: "numeric",
-                      month: "short",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </td>
-                  <td>
-                    <strong>{r.sellerName}</strong>
-                    <div style={{ color: "#888", fontSize: "0.8rem" }}>
-                      <PhoneContact phone={r.phone} name={r.sellerName} />
-                      {r.email ? ` · ${r.email}` : ""}
-                    </div>
-                  </td>
-                  <td>
-                    <strong>{r.name}</strong>
-                    <div style={{ color: "#888", fontSize: "0.8rem" }}>
-                      {r.kind === "car" ? "Car" : r.kind === "swap" ? "Car swap" : "Parts"} · {r.category} ·{" "}
-                      {r.condition}
-                      {r.year ? ` · ${r.year}` : ""}
-                      {r.kind === "equipment" && (r.vehicleMake || r.vehicleModel)
-                        ? ` · Fits ${[r.vehicleMake, r.vehicleModel].filter(Boolean).join(" ")}`
-                        : ""}
-                      {r.kind === "equipment" && r.yearFrom
-                        ? ` (${r.yearFrom}${r.yearTo ? `–${r.yearTo}` : "+"})`
-                        : ""}
-                    </div>
-                    {r.openToRent && r.dailyRate && (
-                      <div style={{ color: "#7ee2a0", fontSize: "0.78rem" }}>
-                        Open to rent: {formatRate(r.dailyRate)}
-                      </div>
-                    )}
-                    {r.kind === "swap" && r.swapFor && (
-                      <div style={{ color: "#f0b429", fontSize: "0.78rem" }}>
-                        Swap for: {r.swapFor}
-                        {r.swapBudget ? ` · plus ${formatUGX(r.swapBudget)} on top` : ""}
-                      </div>
-                    )}
-                    {r.paymentOptions && r.paymentOptions.length > 0 && (
-                      <div style={{ color: "#bbb", fontSize: "0.78rem" }}>
-                        Payment:{" "}
-                        {r.paymentOptions
-                          .map((p) => sellPaymentOptionLabels[p] ?? p)
-                          .join(", ")}
-                      </div>
-                    )}
-                    {r.description && (
-                      <div style={{ color: "#777", fontSize: "0.78rem", maxWidth: 260 }}>
-                        {r.description}
-                      </div>
-                    )}
-                  </td>
-                  <td>
-                    <strong>{r.price}</strong>
-                  </td>
-                  <td>
-                    <span className={`badge badge--${r.status}`}>
-                      {sellRequestStatusLabels[r.status]}
+                    <span className="dash-cell__sub">
+                      {new Date(r.createdAt).toLocaleDateString("en-UG", {
+                        day: "numeric",
+                        month: "short",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                     </span>
-                    {r.inspection && (
-                      <div
-                        style={{
-                          color: evaluateInspection(r.inspection).ok
-                            ? "#7ee2a0"
-                            : "#f0b429",
-                          fontSize: "0.76rem",
-                          marginTop: "0.25rem",
-                        }}
+                  </td>
+                  <td>
+                    <div className="dash-cell">
+                      <span className="dash-cell__main dash-trunc" title={r.sellerName}>
+                        {r.sellerName}
+                      </span>
+                      <span
+                        className="dash-cell__sub dash-trunc"
+                        title={[r.phone, r.email].filter(Boolean).join(" Â· ")}
                       >
-                        Inspection {evaluateInspection(r.inspection).score}/100
-                      </div>
-                    )}
-                    {r.status === "published" && r.publishedId && (
-                      <div style={{ marginTop: "0.35rem" }}>
+                        <PhoneContact phone={r.phone} name={r.sellerName} />
+                        {r.email ? ` Â· ${r.email}` : ""}
+                      </span>
+                    </div>
+                  </td>
+                  <td>
+                    <div className="dash-cell">
+                      <span
+                        className="dash-cell__main dash-trunc"
+                        title={[r.name, r.description ?? ""].filter(Boolean).join("\n")}
+                      >
+                        {r.name}
+                      </span>
+                      <span className="dash-cell__sub dash-trunc" title={meta}>
+                        {meta}
+                      </span>
+                      {extras && (
+                        <span className="dash-cell__sub dash-trunc" title={extras}>
+                          {extras}
+                        </span>
+                      )}
+                    </div>
+                  </td>
+                  <td className="dash-num">
+                    <span className="dash-cell__main">{r.price}</span>
+                  </td>
+                  <td>
+                    <div className="dash-status">
+                      <span className={`badge badge--${r.status}`}>
+                        {sellRequestStatusLabels[r.status]}
+                      </span>
+                      {r.inspection && (
+                        <span
+                          className="dash-cell__sub"
+                          style={{
+                            color: evaluateInspection(r.inspection).ok ? "#7ee2a0" : "#f0b429",
+                          }}
+                        >
+                          {evaluateInspection(r.inspection).score}/100
+                        </span>
+                      )}
+                      {r.status === "published" && r.publishedId && (
                         <Link
                           href={listingHref(r.name, r.publishedId)}
                           className="service-link"
-                          style={{ fontSize: "0.78rem" }}
                         >
-                          View listing →
+                          Listing â†’
                         </Link>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </td>
                   <td>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
+                    <div className="dash-actions">
                       {r.status !== "published" && r.kind !== "swap" && (
                         <button
                           type="button"
@@ -329,7 +398,7 @@ export default function SellRequestsPanel() {
                           }}
                         >
                           {busy === r.id
-                            ? "Working…"
+                            ? "Workingâ€¦"
                             : r.kind === "car"
                               ? "Inspect & publish"
                               : "Approve & publish"}
@@ -342,7 +411,7 @@ export default function SellRequestsPanel() {
                           disabled={busy === r.id}
                           onClick={() => act(r.id, "close")}
                         >
-                          {busy === r.id ? "Working…" : "Mark handled"}
+                          {busy === r.id ? "Workingâ€¦" : "Mark handled"}
                         </button>
                       )}
                       {r.status === "published" && (
@@ -376,11 +445,13 @@ export default function SellRequestsPanel() {
                     </div>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
+          </div>
         )}
-      </div>
+      </Panel>
     </>
   );
 }

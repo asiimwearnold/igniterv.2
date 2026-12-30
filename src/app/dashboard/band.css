@@ -1,0 +1,622 @@
+/* ══════════════════════════════════════════════════════════════
+   WORKLOAD BAND
+   The wide card between the app bar and the page head. It is a
+   stage for the generated gauge artwork (the backdrop), with the
+   workload numbers sitting on top of it later. WorkloadBand.tsx
+   renders the layers; this file is geometry, colour and motion.
+
+   Without artwork the plate below carries the look on its own: a
+   zone-tinted glow at the dial hub with a tick ring arcing out of
+   it, and an accent arc marking the redline side.
+   ══════════════════════════════════════════════════════════════ */
+
+.work-band {
+  --band-h: clamp(190px, 15vw, 236px);
+  --band-hub-x: 72%;
+  --band-hub-y: 108%;
+  --band-accent: #9aa6b2;
+  --band-glow: rgba(140, 152, 164, 0.26);
+  /* Half-strength zone glow for photo mode, so the photo keeps its light. */
+  --band-glow-photo: rgba(140, 152, 164, 0.14);
+  --knob-accent: #e9eef5;
+  --knob-accent-soft: rgba(233, 238, 245, 0.45);
+  /* Backdrop drift: the art zooms in a little; photo mode overrides these. */
+  --drift-scale: 1.055;
+  --drift-x: -0.6%;
+  --drift-y: -0.8%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  height: var(--band-h);
+  margin-bottom: 1.1rem;
+  border: 1px solid #232323;
+  border-radius: 14px;
+  background: #0b0b0b;
+  /* Lands clear of the sticky app bar when the chip links here. */
+  scroll-margin-top: 72px;
+}
+
+.work-band:focus-visible {
+  outline: 2px solid var(--fire, #e8440a);
+  outline-offset: 2px;
+}
+
+/* Theme accents: the knob ring and its detent dots take the badge colour of
+   the active car logo. The backdrop art carries its own palette. */
+.work-band[data-theme="toyota"] {
+  --knob-accent: #e9eef5;
+  --knob-accent-soft: rgba(233, 238, 245, 0.45);
+}
+
+.work-band[data-theme="mercedes"] {
+  --knob-accent: #e8dfcb;
+  --knob-accent-soft: rgba(232, 223, 203, 0.45);
+}
+
+.work-band[data-theme="subaru"] {
+  --knob-accent: #dce7fb;
+  --knob-accent-soft: rgba(220, 231, 251, 0.45);
+}
+
+/* Zone tints: the card warms as the desk fills up. */
+.work-band[data-zone="normal"] {
+  --band-accent: #e8440a;
+  --band-glow: rgba(232, 68, 10, 0.42);
+  --band-glow-photo: rgba(232, 68, 10, 0.2);
+}
+
+.work-band[data-zone="busy"] {
+  --band-accent: #f0a020;
+  --band-glow: rgba(240, 160, 32, 0.4);
+  --band-glow-photo: rgba(240, 160, 32, 0.19);
+}
+
+.work-band[data-zone="backed_up"] {
+  --band-accent: #ff4b40;
+  --band-glow: rgba(255, 59, 48, 0.46);
+  --band-glow-photo: rgba(255, 59, 48, 0.22);
+}
+
+/* ── z0: backdrop (art, then the CSS plate under it) ── */
+
+.work-band__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  transform-origin: var(--band-hub-x) 100%;
+}
+
+/* The art is 1600x400 with the dial hub at 72% x. Anchoring the crop there
+   keeps the hub on the knob side at both band widths: on desktop cover crops
+   the top of the image, on phones it crops the sides. */
+.work-band__art {
+  object-fit: cover;
+  object-position: 72% 100%;
+}
+
+.work-band__plate {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle calc(var(--band-h) * 1.35) at var(--band-hub-x) var(--band-hub-y),
+      var(--band-glow) 0%,
+      rgba(0, 0, 0, 0) 58%
+    ),
+    radial-gradient(120% 140% at 50% 0%, rgba(255, 255, 255, 0.05) 0%, rgba(0, 0, 0, 0) 55%),
+    linear-gradient(180deg, #191b1f 0%, #0c0d0f 68%, #070708 100%);
+}
+
+/* Tick ring: radial mask keeps the spokes in a band around the hub. */
+.work-band__plate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(
+    from 6deg at var(--band-hub-x) var(--band-hub-y),
+    rgba(255, 255, 255, 0.2) 0deg 0.55deg,
+    transparent 0.55deg 9deg
+  );
+  -webkit-mask-image: radial-gradient(
+    circle calc(var(--band-h) * 0.96) at var(--band-hub-x) var(--band-hub-y),
+    transparent 0 61%,
+    #000 62% 69%,
+    transparent 70%
+  );
+  mask-image: radial-gradient(
+    circle calc(var(--band-h) * 0.96) at var(--band-hub-x) var(--band-hub-y),
+    transparent 0 61%,
+    #000 62% 69%,
+    transparent 70%
+  );
+  opacity: 0.85;
+}
+
+/* Sweep arc: the dial's range in the zone colour, with a redline tip. */
+.work-band__plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(
+    from -90deg at var(--band-hub-x) var(--band-hub-y),
+    transparent 0deg 8deg,
+    var(--band-accent) 24deg 130deg,
+    #ff4b40 134deg 172deg,
+    transparent 176deg 360deg
+  );
+  -webkit-mask-image: radial-gradient(
+    circle calc(var(--band-h) * 0.96) at var(--band-hub-x) var(--band-hub-y),
+    transparent 0 73%,
+    #000 74% 79%,
+    transparent 80%
+  );
+  mask-image: radial-gradient(
+    circle calc(var(--band-h) * 0.96) at var(--band-hub-x) var(--band-hub-y),
+    transparent 0 73%,
+    #000 74% 79%,
+    transparent 80%
+  );
+  opacity: 0.7;
+}
+
+/* ── z1: scrim, so text stays readable on any artwork ── */
+
+.work-band__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(120% 150% at 50% 50%, rgba(0, 0, 0, 0) 44%, rgba(0, 0, 0, 0.62) 100%);
+}
+
+/* With artwork the scrim also buys the left third some quiet for the numbers,
+   and carries the zone glow on top of the image so the band still warms as
+   the desk fills up. */
+.work-band--art .work-band__scrim {
+  background:
+    radial-gradient(
+      circle calc(var(--band-h) * 1.2) at var(--band-hub-x) var(--band-hub-y),
+      var(--band-glow) 0%,
+      rgba(0, 0, 0, 0) 62%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(8, 8, 8, 0.94) 0%,
+      rgba(8, 8, 8, 0.72) 34%,
+      rgba(8, 8, 8, 0.18) 68%,
+      rgba(8, 8, 8, 0.3) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(8, 8, 8, 0.4) 0%,
+      rgba(8, 8, 8, 0) 42%,
+      rgba(8, 8, 8, 0.55) 100%
+    );
+}
+
+/* ── z2: depth (top highlight, inner shadow, vignette floor) ── */
+
+.work-band__depth {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -30px 60px -40px rgba(0, 0, 0, 0.9),
+    inset 0 0 90px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+
+/* ── z3: data slot (the workload numbers land here next) ── */
+
+.work-band__data {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 1.05rem 1.35rem;
+  color: var(--off-white);
+}
+
+/* Save failure note: only rendered when the theme could not be stored. */
+.work-band__note {
+  margin: 0;
+  font-family: var(--font-bebas), "Bebas Neue", sans-serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffb4a8;
+}
+
+/* ── Theme knob: the drive-mode dial on the right edge ── */
+
+.work-band__data .gauge-knob {
+  margin-left: auto;
+}
+
+.gauge-knob {
+  --knob-size: 68px;
+  position: relative;
+  flex: none;
+  width: 104px;
+  height: 104px;
+}
+
+.gauge-knob__dial {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--knob-size);
+  height: var(--knob-size);
+  margin: calc(var(--knob-size) / -2) 0 0 calc(var(--knob-size) / -2);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 32%, #2c3037 0%, #14161a 62%, #0b0c0e 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 0 0 4px rgba(8, 8, 8, 0.55),
+    0 0 0 5px var(--knob-accent-soft),
+    0 10px 22px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -8px 14px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.gauge-knob__dial:active {
+  transform: scale(0.97);
+}
+
+.gauge-knob__dial:focus-visible {
+  outline: 2px solid var(--fire, #e8440a);
+  outline-offset: 3px;
+}
+
+/* Pointer notch: rides on the rim above the face so it reads as a marker
+   crossing the bezel, and rotates to the active detent. The face stays
+   upright. */
+.gauge-knob__rim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 50%;
+  transform: rotate(var(--knob-angle, 0deg));
+  transition: transform 320ms cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+.gauge-knob__rim::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  width: 4px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--knob-accent);
+  box-shadow: 0 0 8px var(--knob-accent-soft);
+  transform: translateX(-50%);
+}
+
+.gauge-knob__face {
+  position: absolute;
+  inset: 9px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 28%, #23262c 0%, #101215 70%, #0a0b0d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -5px 10px rgba(0, 0, 0, 0.6);
+}
+
+.gauge-knob__face img {
+  width: 62%;
+  height: 62%;
+  object-fit: contain;
+}
+
+/* Three detents above the dial: the radio inputs are the direct pick. */
+.gauge-knob__marks {
+  position: absolute;
+  inset: 0;
+}
+
+.gauge-knob__mark {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+
+.gauge-knob__mark:nth-of-type(1) {
+  left: calc(50% - 30.2px);
+  top: calc(50% - 36px);
+}
+
+.gauge-knob__mark:nth-of-type(2) {
+  left: 50%;
+  top: calc(50% - 47px);
+}
+
+.gauge-knob__mark:nth-of-type(3) {
+  left: calc(50% + 30.2px);
+  top: calc(50% - 36px);
+}
+
+.gauge-knob__mark input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.gauge-knob__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 0 0 3px rgba(8, 8, 8, 0.5);
+  transition:
+    background 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.gauge-knob__mark:hover .gauge-knob__dot {
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.gauge-knob__mark[data-active="true"] .gauge-knob__dot {
+  background: var(--knob-accent);
+  box-shadow:
+    0 0 0 3px rgba(8, 8, 8, 0.5),
+    0 0 10px var(--knob-accent-soft);
+  transform: scale(1.15);
+}
+
+.gauge-knob__mark input:focus-visible + .gauge-knob__dot {
+  outline: 2px solid var(--fire, #e8440a);
+  outline-offset: 2px;
+}
+
+/* Announced by screen readers on every change. */
+.gauge-knob__live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PHOTO MODE
+   An admin can upload a real speedometer photo as the card's
+   background. The photo fills the whole card and the theme's marks
+   (transparent overlay.svg) sit in front of it at reduced opacity,
+   with the knob as frosted glass: the real car reads as the plane
+   behind the instrument glass. Nothing outside .work-band--photo
+   changes, so the art-only band is untouched.
+   ══════════════════════════════════════════════════════════════ */
+
+/* The overlay carries the ticks and the arc now. */
+.work-band--photo .work-band__plate {
+  display: none;
+}
+
+/* Marks only: same hub anchor as the art, kept faint so the photo stays the
+   subject. The drop-shadow lifts the dial off the photo like a pane of glass. */
+.work-band__overlay {
+  --overlay-opacity: 0.26;
+  object-fit: cover;
+  object-position: 72% 100%;
+  opacity: var(--overlay-opacity);
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.3));
+}
+
+/* The photo is the subject. The band shows a wide slice of it, and
+   --photo-focus (set by WorkloadBand from the admin's slider) picks which
+   slice: 0% is the top of the photo, 100% the bottom. A small lift keeps a
+   dashboard photo from reading muddy under the scrim. */
+.work-band--photo .work-band__art {
+  object-position: 50% var(--photo-focus, 50%);
+  filter: brightness(1.08) contrast(1.04) saturate(1.05);
+}
+
+/* Lighter scrim than the art band: the photo stays visible across the whole
+   card. Only the left strip darkens (room for the numbers) and the zone glow
+   runs at half strength, so the band still signals backed_up without tinting
+   the whole dial. */
+.work-band--photo .work-band__scrim {
+  background:
+    radial-gradient(
+      circle calc(var(--band-h) * 1.2) at var(--band-hub-x) var(--band-hub-y),
+      var(--band-glow-photo) 0%,
+      rgba(0, 0, 0, 0) 62%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(8, 8, 8, 0.6) 0%,
+      rgba(8, 8, 8, 0.2) 30%,
+      rgba(8, 8, 8, 0) 62%,
+      rgba(8, 8, 8, 0.08) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(8, 8, 8, 0.1) 0%,
+      rgba(8, 8, 8, 0) 40%,
+      rgba(8, 8, 8, 0.2) 100%
+    );
+}
+
+/* Shallower vignette so the photo keeps its corners; the highlight stays. */
+.work-band--photo .work-band__depth {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -18px 36px -30px rgba(0, 0, 0, 0.55),
+    inset 0 0 46px rgba(0, 0, 0, 0.16),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+/* Gentler drift over a photo: the focus slider can put the dial near the top
+   or bottom edge, so the zoom must not eat into it. */
+.work-band--photo {
+  --drift-scale: 1.03;
+  --drift-x: -0.3%;
+  --drift-y: -0.4%;
+}
+
+/* Knob as frosted glass: the photo shows through the dial and the face while
+   the rim notch and the badge stay solid, so the pick still reads on bright
+   chrome. */
+.work-band--photo .gauge-knob__dial {
+  background: radial-gradient(
+    circle at 50% 32%,
+    rgba(44, 48, 55, 0.62) 0%,
+    rgba(20, 22, 26, 0.55) 62%,
+    rgba(11, 12, 14, 0.6) 100%
+  );
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  backdrop-filter: blur(10px) saturate(1.1);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.24),
+    0 0 0 4px rgba(8, 8, 8, 0.4),
+    0 0 0 5px var(--knob-accent-soft),
+    0 12px 26px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -8px 14px rgba(0, 0, 0, 0.4);
+}
+
+.work-band--photo .gauge-knob__face {
+  background: radial-gradient(
+    circle at 50% 28%,
+    rgba(35, 38, 44, 0.55) 0%,
+    rgba(16, 18, 21, 0.5) 70%,
+    rgba(10, 11, 13, 0.55) 100%
+  );
+  -webkit-backdrop-filter: blur(8px) saturate(1.1);
+  backdrop-filter: blur(8px) saturate(1.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -5px 10px rgba(0, 0, 0, 0.4);
+}
+
+.work-band--photo .gauge-knob__face img {
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6));
+}
+
+/* Slow drift on the backdrop only, so the plate reads as depth behind the
+   numbers instead of a flat image. Off under reduced motion. The photo and
+   the overlay share this parent, so they drift as one plane. */
+@media (prefers-reduced-motion: no-preference) {
+  .work-band__backdrop {
+    animation: work-band-drift 22s ease-in-out infinite;
+  }
+
+  /* The art remounts (keyed by theme) and fades in instead of popping. */
+  .work-band__art {
+    animation: work-band-art-in 260ms ease-out both;
+  }
+
+  /* The overlay fades in at its own resting opacity, not 1. */
+  .work-band__overlay {
+    animation: work-band-overlay-in 260ms ease-out both;
+  }
+}
+
+@keyframes work-band-art-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes work-band-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: var(--overlay-opacity, 0.55);
+  }
+}
+
+@keyframes work-band-drift {
+  0%,
+  100% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(var(--drift-scale, 1.055))
+      translate3d(var(--drift-x, -0.6%), var(--drift-y, -0.8%), 0);
+  }
+}
+
+/* ── Phone: shorter, and the padding matches the content column ── */
+
+@media (max-width: 768px) {
+  .work-band {
+    --band-h: 132px;
+    border-radius: 12px;
+    margin-bottom: 0.85rem;
+  }
+
+  .work-band__data {
+    padding: 0.85rem 0.95rem;
+  }
+
+  .work-band__plate::before {
+    opacity: 0.55;
+  }
+
+  /* On a phone the arc reaches the right edge mid-band, so the knob tucks
+     into the lower right corner: only the redline's last few pixels pass
+     behind it, the silver sweep stays clear above. Tap the dial to cycle:
+     the detents are hidden here and the radios stay in the tab order. */
+  .work-band__data .gauge-knob {
+    align-self: flex-end;
+    margin: 0 -8px -6px auto;
+  }
+
+  .gauge-knob {
+    --knob-size: 44px;
+    width: 64px;
+    height: 64px;
+  }
+
+  .gauge-knob__face {
+    inset: 5px;
+  }
+
+  .gauge-knob__rim::after {
+    top: 3px;
+    height: 8px;
+  }
+
+  .gauge-knob__marks {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gauge-knob__rim,
+  .gauge-knob__dot {
+    transition: none;
+  }
+
+  .gauge-knob__dial:active {
+    transform: none;
+  }
+}

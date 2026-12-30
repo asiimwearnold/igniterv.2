@@ -37,6 +37,7 @@ jobs:
         env:
           AUTH_SECRET: ci-build-secret
           NEXT_PUBLIC_APP_URL: http://localhost:3000
+          WORKER_SECRET: ci-worker-secret
       - name: Smoke — sidebar
         run: npm run smoke:sidebar
       - name: Smoke — compare flow
@@ -60,3 +61,21 @@ jobs:
         run: npm run smoke:competitions
       - name: Smoke — Excel imports
         run: npm run smoke:imports
+      - name: Seam checks (events, transitions, access, worker)
+        run: npm run smoke:seams
+      - name: Smoke - customer notifications (status changes reach the account)
+        run: npm run smoke:comms
+      - name: Smoke - worker jobs (M2 sweeps)
+        run: npm run smoke:worker
+        env:
+          WORKER_SECRET: ci-worker-secret
+      - name: Smoke - mechanics, accounts, equipment and workload band
+        run: |
+          npm run smoke:mechanics
+          npm run smoke:accounts
+          npm run smoke:equipment
+          npm run smoke:band
+      - name: PWA assets check
+        run: npm run pwa:check
+        env:
+          PWA_URL: http://localhost:3011

@@ -130,6 +130,19 @@ export async function updateAgentPassword(id: string, password: string) {
   return agent;
 }
 
+/**
+ * Store the gauge theme picked on the workload band knob. The caller validates
+ * the slug against the theme registry; this only writes it.
+ */
+export async function setAgentTheme(id: string, theme: string) {
+  const data = await ensureAgents();
+  const agent = data.agents.find((a) => a.id === id);
+  if (!agent) return null;
+  agent.theme = theme;
+  await writeAgents(data);
+  return agent;
+}
+
 export async function deactivateAgent(id: string): Promise<Agent | null> {
   const data = await ensureAgents();
   const agent = data.agents.find((a) => a.id === id);

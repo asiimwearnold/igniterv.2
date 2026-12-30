@@ -6,6 +6,11 @@ import type { CarRecord } from "@/lib/types";
 import { formatRate } from "@/lib/pricing";
 import InspectionFields, { buildInspectionFromForm } from "./InspectionFields";
 import ExcelImport from "@/components/shell/ExcelImport";
+import BottomSheet from "@/components/shell/BottomSheet";
+import KpiStrip from "./ui/KpiStrip";
+import ListState from "./ui/ListState";
+import PageHead from "./ui/PageHead";
+import Panel from "./ui/Panel";
 
 type EditingCar = Partial<CarRecord> & { id: string };
 
@@ -20,6 +25,10 @@ export default function CarsPanel() {
   const [msg, setMsg] = useState("");
   const [msgType, setMsgType] = useState<"ok" | "err">("ok");
   const [query, setQuery] = useState("");
+  const [stockFilter, setStockFilter] = useState<"all" | "available" | "rental">("all");
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/dashboard/cars");
@@ -29,15 +38,26 @@ export default function CarsPanel() {
   useEffect(() => {
     let active = true;
     fetch("/api/dashboard/cars")
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data: CarRecord[]) => {
-        if (active) setCars(data);
+      .then((res) => {
+        if (!res.ok) throw new Error("Could not load inventory.");
+        return res.json() as Promise<CarRecord[]>;
       })
-      .catch(() => {});
+      .then((data) => {
+        if (active) {
+          setCars(Array.isArray(data) ? data : []);
+          setLoadError(null);
+        }
+      })
+      .catch((e: unknown) => {
+        if (active) setLoadError(e instanceof Error ? e.message : "Could not load inventory.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   function addNew() {
     setEditing({
@@ -156,48 +176,89 @@ export default function CarsPanel() {
     }
   }
 
+  const isRental = (car: CarRecord) => car.listingMode === "rent" || car.listingMode === "sale_and_rent";
+  const availableCount = cars.filter((c) => c.available !== false).length;
+  const rentalCount = cars.filter(isRental).length;
+  const q = query.trim().toLowerCase();
+  const filteredCars = cars.filter((car) => {
+    if (stockFilter === "available" && car.available === false) return false;
+    if (stockFilter === "rental" && !isRental(car)) return false;
+    return !q || `${car.name} ${car.subtitle}`.toLowerCase().includes(q);
+  });
+  const filtersActive = Boolean(q) || stockFilter !== "all";
+
   return (
     <>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-          gap: "1rem",
-          flexWrap: "wrap",
-        }}
-      >
-        <div className="dashboard-page-title">
-          <h2>Vehicle Inventory</h2>
-          <p>Manage listings: sale &amp; rental pricing, photos, specs and video</p>
-        </div>
-        <button type="button" className="btn-primary" onClick={addNew}>
-          + Add vehicle
-        </button>
-        <ExcelImport
-          endpoint="/api/dashboard/cars/import"
-          templateUrl="/templates/fleet-cars.xlsx"
-          label="Import fleet (Excel)"
-          onDone={load}
-        />
-      </div>
+      <PageHead
+        title="Inventory"
+        sub="Manage listings: sale & rental pricing, photos, specs and video"
+        actions={
+          <>
+            <ExcelImport
+              endpoint="/api/dashboard/cars/import"
+              templateUrl="/templates/fleet-cars.xlsx"
+              label="Import fleet (Excel)"
+              onDone={load}
+            />
+            <button type="button" className="btn-primary" onClick={addNew}>
+              + Add vehicle
+            </button>
+          </>
+        }
+      />
 
-      {msg && (
+      <KpiStrip
+        label="Filter inventory"
+        items={[
+          { key: "all", label: "All listings", value: loading ? "â€”" : cars.length, active: stockFilter === "all", onSelect: () => setStockFilter("all") },
+          { key: "available", label: "Available", value: loading ? "â€”" : availableCount, active: stockFilter === "available", onSelect: () => setStockFilter("available") },
+          { key: "rental", label: "Rentable", value: loading ? "â€”" : rentalCount, active: stockFilter === "rental", onSelect: () => setStockFilter("rental") },
+        ]}
+      />
+
+      {msg && !editing && (
         <p className={msgType === "ok" ? "dashboard-msg" : "dashboard-error"} style={{ marginBottom: "1rem" }}>
           {msg}
         </p>
       )}
 
-      {/* Edit drawer */}
-      {editing && (
-        <div className="cars-edit-drawer">
-          <div className="cars-edit-drawer__header">
-            <h3>{editing.name ? `Editing: ${editing.name}` : "New vehicle"}</h3>
-            <button type="button" className="dashboard-logout" onClick={() => setEditing(null)}>
+      {/* Edit drawer: desktop side panel, phone bottom sheet */}
+      <BottomSheet
+        variant="drawer"
+        open={editing !== null}
+        onClose={() => setEditing(null)}
+        title={editing?.name ? `Editing: ${editing.name}` : "New vehicle"}
+        footer={
+          <>
+            <button
+              type="button"
+              className="sheet-foot__btn sheet-foot__btn--ghost"
+              onClick={() => setEditing(null)}
+            >
               Cancel
             </button>
-          </div>
-          <form onSubmit={handleSaveEdit} className="cars-edit-form">
+            <button
+              type="submit"
+              form="car-edit-form"
+              className="btn-primary sheet-foot__btn"
+              disabled={saving}
+            >
+              {saving ? "Savingâ€¦" : "Save changes"}
+            </button>
+          </>
+        }
+      >
+        {editing && (
+          <form id="car-edit-form" onSubmit={handleSaveEdit} className="cars-edit-form">
+            {msg && (
+              <p
+                className={msgType === "ok" ? "dashboard-msg" : "dashboard-error"}
+                role="alert"
+                style={{ marginBottom: "0.85rem" }}
+              >
+                {msg}
+              </p>
+            )}
             <div className="cars-edit-grid">
               <label className="cars-edit-field">
                 <span>Name</span>
@@ -205,7 +266,7 @@ export default function CarsPanel() {
               </label>
               <label className="cars-edit-field">
                 <span>Subtitle</span>
-                <input name="subtitle" defaultValue={editing.subtitle} placeholder="e.g. 2024 · Petrol · Automatic" />
+                <input name="subtitle" defaultValue={editing.subtitle} placeholder="e.g. 2024 Â· Petrol Â· Automatic" />
               </label>
               <label className="cars-edit-field">
                 <span>Condition</span>
@@ -278,7 +339,7 @@ export default function CarsPanel() {
                 <input
                   name="imageUrl"
                   defaultValue={editing.imageUrl ?? DEFAULT_CAR_IMAGE}
-                  placeholder="https://… or /uploads/cars/…"
+                  placeholder="https://â€¦ or /uploads/cars/â€¦"
                 />
               </label>
               <InspectionFields key={editing.id} inspection={editing.inspection} />
@@ -304,7 +365,7 @@ export default function CarsPanel() {
               </label>
               <label className="cars-edit-field cars-edit-field--full">
                 <span>Description</span>
-                <textarea name="description" rows={4} defaultValue={editing.description} placeholder="Marketing description shown in the car detail modal…" />
+                <textarea name="description" rows={4} defaultValue={editing.description} placeholder="Marketing description shown in the car detail modalâ€¦" />
               </label>
               <label className="cars-edit-field cars-edit-field--full">
                 <span>Highlights (one per line)</span>
@@ -330,35 +391,69 @@ export default function CarsPanel() {
                 </select>
               </label>
             </div>
-            <div style={{ display: "flex", gap: "0.75rem", marginTop: "1rem" }}>
-              <button type="submit" className="btn-primary" disabled={saving}>
-                {saving ? "Saving…" : "Save changes"}
-              </button>
-              <button type="button" className="dashboard-logout" onClick={() => setEditing(null)}>
-                Cancel
-              </button>
-            </div>
           </form>
-        </div>
-      )}
+        )}
+      </BottomSheet>
 
-      <div className="dashboard-search">
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search inventory by name, model…"
-          aria-label="Search inventory"
-        />
-      </div>
-
-      <div className="cars-admin-grid">
-        {cars
-          .filter((car) => {
-            const q = query.trim().toLowerCase();
-            return !q || `${car.name} ${car.subtitle}`.toLowerCase().includes(q);
-          })
-          .map((car) => (
+      <Panel
+        title="Vehicles"
+        meta={loading ? "Loadingâ€¦" : `${filteredCars.length} shown`}
+        actions={
+          <input
+            className="status-select"
+            style={{ minWidth: 190 }}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search name or modelâ€¦"
+            aria-label="Search inventory"
+          />
+        }
+      >
+        {loading ? (
+          <ListState kind="loading" rows={3} />
+        ) : loadError ? (
+          <ListState
+            kind="error"
+            message={loadError}
+            onRetry={() => {
+              setLoading(true);
+              setLoadError(null);
+              setReloadKey((k) => k + 1);
+            }}
+          />
+        ) : cars.length === 0 ? (
+          <ListState
+            kind="empty"
+            message="No vehicles in inventory yet."
+            action={
+              <button type="button" className="btn-primary" onClick={addNew}>
+                + Add vehicle
+              </button>
+            }
+          />
+        ) : filteredCars.length === 0 ? (
+          <ListState
+            kind="empty"
+            message="No vehicles match these filters."
+            action={
+              filtersActive ? (
+                <button
+                  type="button"
+                  className="dash-linkbtn"
+                  onClick={() => {
+                    setQuery("");
+                    setStockFilter("all");
+                  }}
+                >
+                  Clear filters
+                </button>
+              ) : undefined
+            }
+          />
+        ) : (
+          <div className="cars-admin-grid" style={{ padding: "0.75rem" }}>
+            {filteredCars.map((car) => (
           <article key={car.id} className="cars-admin-card">
             <div className="cars-admin-card__img">
               <Image
@@ -383,11 +478,11 @@ export default function CarsPanel() {
                 </p>
               ) : null}
               {car.videoUrl && (
-                <p className="cars-admin-meta cars-admin-meta--video">▶ Video linked</p>
+                <p className="cars-admin-meta cars-admin-meta--video">â–¶ Video linked</p>
               )}
               <div className="cars-admin-actions">
                 <label className="upload-btn">
-                  {uploading === car.id ? "Uploading…" : "Upload photo"}
+                  {uploading === car.id ? "Uploadingâ€¦" : "Upload photo"}
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
@@ -402,7 +497,10 @@ export default function CarsPanel() {
                 <button
                   type="button"
                   className="upload-btn"
-                  onClick={() => setEditing(car)}
+                  onClick={() => {
+                    setMsg("");
+                    setEditing(car);
+                  }}
                 >
                   Edit details
                 </button>
@@ -416,8 +514,10 @@ export default function CarsPanel() {
               </div>
             </div>
           </article>
-        ))}
-      </div>
+            ))}
+          </div>
+        )}
+      </Panel>
     </>
   );
 }
