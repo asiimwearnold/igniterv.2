@@ -3,7 +3,8 @@
 Status: review for the owner. Branch: `design/turnaround` (off `master` `ffbfc62`).
 Nothing in `src/` has changed yet; this document and the harness are the whole of step one.
 
-Companion documents: `IGNITE_TURNAROUND_PROMPT.md` (the phases), `SKILL.md` (the design rules),
+Companion documents: `IGNITE_TURNAROUND_PROMPT.md` (the phases), `SKILL.md` (the design rules,
+§10 the owner direction), `docs/row-pattern.md` (the dashboard row spec),
 `docs/owner-facts.md` (the owner facts the prompt asks for, as a fill-in file).
 
 ## 1. How to see a change before it becomes the design
@@ -98,29 +99,91 @@ work is to add the named tokens once in `globals.css` (`--fog: #9A9A9F`, `--flag
 failing greys **file by file as each phase touches that file** — no stylesheet rewrite, per the
 prompt's own rule.
 
-### 3.3 What the home page becomes
+### 3.3 What the home page becomes (owner direction, 30 Dec)
 
-Today (`src/app/page.tsx`) home is eight sections and two car strips. After Phase 1 removes the
-testimonials and unproven claims and Phase 3 caps featured at four, the page should read:
+Today (`src/app/page.tsx`) home is eight sections, including a full inventory browser
+(`InventorySection.tsx`, 390 lines: search box, condition/category/budget filters, drawer, grid,
+"Show N more", `CarModal`) beside a marketplace that already does all of that better. The owner's
+direction (§6): **home sells with images, not with a second marketplace.**
+
+Code facts checked on 30 Dec:
+
+- The hero is **already one static photo** (`HomeHero.tsx:79`); there is no slideshow in `src/`.
+  `LandingHighlights.tsx` is imported by nothing and is the only file that mentions a slideshow.
+  Decision 2 in §4 is therefore closed, not open.
+- `InventorySection` is imported by `page.tsx` only. The `igniterv:search` event it dispatches is
+  consumed inside the same file, so deleting the component breaks no listener.
+- Cars carry no `brand` field; the make has to come from the name ("Toyota RAV4") or from an
+  explicit override. `MarketplaceBrowser` has an equipment make filter (`eqmake`) and a `q`
+  search, but **no make filter for cars** — "see all Toyotas" needs one added.
+- The live store (`GET /api/cars`, Postgres backend) holds **4 cars: Toyota 3, Subaru 1**, each
+  with three photos in `public/uploads/seed/`. The three "Smoke Import Car" records exist only in
+  the gitignored local `data/cars.json` the running app no longer serves — no filtering needed in
+  product code.
+
+The page becomes:
 
 ```
 nav
-HERO        one real photo (4:3, under 150 KB) | "Cars, rentals and parts in Kampala"
-            [Browse cars] [WhatsApp us]                         <- the memorable element
-TRUST LINE  {stock} cars · Mon–Sat 8am–6pm · reply the same working day   (once, not twice)
-FEATURED    4 vehicles, the marketplace card, the whole card is the link
-SERVICES    Beyond the Showroom — 4 cards (unchanged)
-PROCESS     How it works — buying a car only, 3 steps
-CONTACT     visit / call / WhatsApp
+HERO          one real photo | "Buy, Rent or Sell Your Next Ride"   (unchanged, static)
+TRUST LINE    {stock} cars · Mon–Sat 8am–6pm · reply the same working day   (once)
+BRANDS        image section with a vertical brand rail — see wireframe below
+MARKETPLACE   MarketplaceStrip: the six ways in (buy, rent, parts, mechanics, host, sell)
+SERVICES      Beyond the Showroom — 4 cards (unchanged)
+PROCESS       How it works — buying a car only, 3 steps
+CONTACT       visit / call / WhatsApp
 ```
 
-- `MarketplaceStrip` folds into `InventorySection`; `TrustBar` folds into the trust line.
-- The auto-playing slideshow goes: it is the heaviest thing on the first screen (Phase 5's
-  150 KB image budget) and `SKILL.md` §6 would require a visible pause and a reduced-motion stop.
-  One static hero photo carries the same story. **Confirm before Phase 3.**
-- Phone never sees this page (the server redirects to `/marketplace`), so phone work is the
-  marketplace: search and chips first, then the grid, price on the card, "Price on request" when
-  there is none.
+`Testimonials` and the unproven `SITE_STATS` numbers still leave in Phase 1 (§2). `TrustBar`
+folds into the trust line. `MarketplaceStrip` stays unless the owner says otherwise: it is the
+route into the other five businesses, not a duplicate of the browser.
+
+The brand section:
+
+```
+DESKTOP ≥1024
+┌────────────────────────────────────────────────────────────┐
+│  Shop by brand                            All 7 cars →     │
+│  ┌───────────┐  ┌───────────────────────────────────────┐  │
+│  │ Toyota 3  │  │                                       │  │
+│  │ Subaru 1  │  │   photo 4:3, lazy, under 150 KB       │  │
+│  │ Nissan    │  │                                       │  │
+│  │ Mercedes  │  └───────────────────────────────────────┘  │
+│  │    ▾      │  Toyota RAV4 · UGX 85,000,000   ● ○ ○       │
+│  └───────────┘  See all Toyotas →                          │
+└────────────────────────────────────────────────────────────┘
+
+PHONE 360 (the server redirect sends phones to /marketplace; this is what a
+narrow browser window and a future home-for-phones see)
+┌──────────────────────┐
+│ Shop by brand        │
+│ ┌─────┐ ┌──────────┐ │
+│ │Toyota │  photo   │ │
+│ │Subaru │ 4:3      │ │
+│ │  ▾    │──────────│ │
+│ └─────┘ RAV4 · 85M  │
+│          ● ○ ○       │
+└──────────────────────┘
+```
+
+- **Rail**: vertical, 96px column, 44px+ buttons with the brand name and its count, its own scroll
+  with snap so a long brand list never pushes the photo. Active button uses the chosen action
+  colour (§3.1) with the dark label. `role="tablist" aria-orientation="vertical"`, ArrowUp/Down,
+  Home/End, `aria-selected`.
+- **Stage**: that brand's cars, one large photo, caption (name · price), pager dots when a brand
+  has several, **no auto-advance** (`SKILL.md` §6). A photo opens the listing page, not
+  `CarModal`. "See all N Toyotas →" goes to `/marketplace?make=Toyota`.
+- **Brands**: `src/lib/brand.ts` exports `carBrand(car)` (`car.brand ?? name.split(" ")[0]`) and a
+  display order; `brand?: string` joins `CarRecord` for explicit overrides. Only brands with at
+  least one available car appear, and the section hides itself entirely when there are none.
+- **States**: skeleton rail + stage while loading; "Photo coming soon" placeholder when a car has
+  no photo. Two brands must look deliberate, not like a list that failed to load.
+- **Deletions in the same wave**: `InventorySection.tsx` and only those `inv-*` / `inventory-*`
+  rules proven unused afterwards (`.car-card`, `.car-card--premium` are shared with the
+  marketplace grid and stay).
+- **Phone never sees this page** (the server redirects `/` → `/marketplace`), so the phone work
+  that matters remains the marketplace: search and chips first, then the grid, price on the card,
+  "Price on request" when there is none.
 
 ### 3.4 Trust facts get one home
 
@@ -169,13 +232,13 @@ change. If the API would have to change, stop and ask.
 
 ## 4. Open decisions for the owner
 
-| # | decision | options | blocks |
+| # | decision | options | state |
 | --- | --- | --- | --- |
-| 1 | action colour | A today / B Fire fill + dark label / C `#C23808` fill | Phase 2 |
-| 2 | hero slideshow | drop for one static photo (recommended) / keep with pause control | Phase 3 |
-| 3 | gauge band | keep in the staff shell (recommended) / Today only | Phase 3A |
-| 4 | accessibility gate | add `@axe-core/cli` devDependency / hand-rolled `check-a11y.mjs` | Phase 2 done-when |
-| 5 | owner facts | fill `docs/owner-facts.md` now / hide every unproven claim until they arrive | Phase 1 |
+| 1 | action colour | A today / B Fire fill + dark label / C `#C23808` fill | **open**, blocks Phase 2 and the brand rail's active colour |
+| 2 | hero slideshow | — | **closed 30 Dec**: the hero is already one static photo (`HomeHero.tsx:79`); no slideshow exists |
+| 3 | gauge band | keep in the staff shell (recommended) / Today only | **open**, blocks Phase 3A |
+| 4 | accessibility gate | add `@axe-core/cli` devDependency / hand-rolled `check-a11y.mjs` | **open**, blocks the Phase 2 done-when |
+| 5 | owner facts | fill `docs/owner-facts.md` now / hide every unproven claim until they arrive | **open**, blocks Phase 1 |
 
 ## 5. Branch and order of work
 
@@ -183,13 +246,39 @@ change. If the API would have to change, stop and ask.
 main             0c23f41   untouched until the owner merges
 master           ffbfc62   untouched by design work
  └─ design/turnaround            integration branch, this review + harness
-     ├─ turnaround/phase-1       one phase per branch, merged after its sheet is accepted
-     ├─ turnaround/phase-2
+     ├─ turnaround/direction      owner direction recorded (SKILL.md §10, this §6, docs/row-pattern.md)
+     ├─ turnaround/home-brands    the brand showcase replaces the home inventory grid
+     ├─ turnaround/row-pattern    shared dashboard row pattern, signed-in compare shots
+     ├─ turnaround/phase-1        trust: testimonials, unproven claims, failing greys
+     ├─ turnaround/phase-2        forms and readability (needs decision 1 and 4)
      └─ …
 ```
 
-Phase 0 is done: baseline shots, the action-colour sheet and this review. Phase 1 starts once
-decisions 1–5 have an answer (1 and 5 matter first; 2–4 can wait for their phase). Each phase
-ends with `npm run design:compare -- --label phase-N --against before` and a one-page report, and
+Phase 0 is done: baseline shots, the action-colour sheet and this review. The owner's order of
+work (30 Dec) is **direction → home brand showcase → dashboard rows → compare-sheet diff
+tooling**, with the phases of `IGNITE_TURNAROUND_PROMPT.md` continuing from there. Each branch
+ends with `npm run design:compare -- --label <branch> --against before` and a one-page report, and
 `master` / `main` only change when the owner merges them.
+
+## 6. Owner direction (30 Dec)
+
+Recorded verbatim in intent, and made standing: the same words are in `SKILL.md` §10 so every
+session reads them before touching UI.
+
+> "I want a modern clean UI, best for mobile use and desktop/browser. For example, since we have
+> an almost reliable marketplace, our inventory section on Home should instead turn into an image
+> section: a highlight vertical-scroll button that selects a car brand. When you log into the
+> dashboards, especially in areas where rows have been used, you can refer online, into templates:
+> check out some of the best row designs."
+
+What that means for the code:
+
+1. **Modern, clean, phone-first and desktop-equal.** New UI is judged at 360, 390, 768, 1024 and
+   1440px on the compare sheet, not on one width.
+2. **Home shows images, not a second marketplace.** The home inventory grid becomes a brand image
+   section with a vertical rail (`§3.3` for the wireframe and the data facts).
+3. **Dashboard rows follow one shared pattern**, written out in `docs/row-pattern.md` with the
+   references (IBM Carbon data table, Linear, Stripe) and the phone card shape.
+4. **The marketplace bears the phone traffic** — the server redirects a phone at `/` there — so
+   the marketplace, not home, is where phone work counts most.
 

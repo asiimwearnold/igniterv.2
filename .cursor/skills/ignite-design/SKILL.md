@@ -58,3 +58,23 @@ Plain, sentence case, active voice. A button says what happens ("Approve listing
 3. Check at 360×800 and 390×844 with touch input. Take screenshots and critique them. Remove one decoration before finishing.
 4. Run `npm run typecheck`, `npm run lint`, `npm run build` and the smoke scripts. Report what you tested and what you could not.
 5. Update `scripts/smoke-mobile.mjs` and `scripts/smoke-roles.mjs` when screens or access change.
+
+## 10. Owner direction (standing, 30 Dec 2026)
+The owner's bar for the turnaround. It holds on every branch, not only in the phase that
+introduced it.
+- **Modern, clean, and right on both phone and desktop.** 360 and 390px first, desktop equal
+  second: never accept a screen that works at one width and reads badly at the other. Judge new
+  UI on the compare sheet at 360, 390, 768, 1024 and 1440px.
+- **Home sells with images, not with a second marketplace.** The browser lives on
+  `/marketplace`. On home the inventory grid gives way to an image section: a prominent vertical
+  rail of brand buttons selects a brand, and that brand's real photos carry the section. A photo
+  opens its listing; "see all" hands over to the marketplace filtered by brand.
+- **Dashboard rows must look like the best list rows on the web**, not a spreadsheet in a dark
+  theme. One shared pattern, specified in `docs/row-pattern.md`: identity first, one status, one
+  primary action, everything else behind `⋯`, right-aligned tabular numbers, 48px rows, real
+  phone cards instead of label/value stacks. Reference points: the IBM Carbon data table
+  (persistent overflow menu, inline icons only when a row has fewer than three actions,
+  skeletons not spinners), Linear's issue list, Stripe's dashboard tables.
+- **Fewer things, done better.** §2's one memorable element per screen still rules: three
+  polished surfaces beat ten rough ones.
+
