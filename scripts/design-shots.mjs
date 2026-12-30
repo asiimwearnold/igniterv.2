@@ -329,14 +329,32 @@ const DESKTOP_UA =
 
 const SETTLE = `(() => {
   const imgs = [...document.images];
-  return document.readyState === "complete" && document.fonts.status === "loaded" && imgs.every((i) => i.complete);
+  // An image that failed, or a lazy one that has started but not finished, is
+  // not settled: complete alone is true for a broken image and for one whose
+  // load has not begun (currentSrc empty), so check the natural size too.
+  return document.readyState === "complete" && document.fonts.status === "loaded"
+    && imgs.every((i) => i.complete && (!i.currentSrc || i.naturalWidth > 0));
 })()`;
 
-/** Stop auto-playing motion and dismiss the install sheet so shots are stable. */
+/**
+ * Freeze motion before the first paint. Injecting the style on load instead
+ * restyles the whole document a moment later and Chrome's headless rasteriser
+ * then drops a large photo from the next frames (a listing's main image went
+ * missing, about 300 KB short, for a second or more). Applied at document
+ * start there is no late restyle at all.
+ */
+const FREEZE_STYLE = `(() => {
+  const add = () => {
+    const s = document.createElement("style");
+    s.textContent = "*,*::before,*::after{animation:none !important;transition:none !important;}";
+    (document.head || document.documentElement).appendChild(s);
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add, { once: true });
+  else add();
+})()`;
+
+/** Stop video and dismiss the install sheet so shots are stable. */
 const PREFREEZE = `(() => {
-  const s = document.createElement("style");
-  s.textContent = "*,*::before,*::after{animation:none !important;transition:none !important;}";
-  document.head.appendChild(s);
   document.querySelector(".install-sheet__later")?.click();
   for (const v of document.querySelectorAll("video")) v.pause();
   return true;
@@ -431,6 +449,8 @@ async function shots() {
     await send("Network.enable");
     await send("Network.setCacheDisabled", { cacheDisabled: true });
     await send("Network.setBypassServiceWorker", { bypass: true });
+    // The freeze style goes in before the first paint of every navigation.
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: FREEZE_STYLE });
     for (const width of WIDTHS) {
       const phone = width < 600;
       await send("Emulation.setDeviceMetricsOverride", {
@@ -447,6 +467,15 @@ async function shots() {
 
       for (const [slug, path] of routes) {
         await send("Page.navigate", { url: BASE + path });
+        // Page.navigate resolves before the new document commits, so waiting
+        // for SETTLE straight away can pass against the *previous* page and
+        // catch this one half-painted (a listing photo missing). Wait for the
+        // URL to be this route first: "/" may land on /marketplace on a phone.
+        for (let i = 0; i < 120; i++) {
+          await sleep(100);
+          const at = await evaluate("location.pathname + location.search");
+          if (at === path || (path === "/" && typeof at === "string" && at.startsWith("/marketplace"))) break;
+        }
         let settled = false;
         for (let i = 0; i < 60; i++) {
           await sleep(250);
@@ -456,23 +485,41 @@ async function shots() {
           }
         }
         await evaluate(PREFREEZE);
-        await sleep(250);
+        // The freeze style and the install-sheet dismissal can trigger layout
+        // and late image work; settle once more before the capture.
+        for (let i = 0; i < 15; i++) {
+          await sleep(200);
+          if (await evaluate(SETTLE)) break;
+        }
 
         const metrics = await send("Page.getLayoutMetrics");
         const size = metrics.result?.cssContentSize ?? metrics.result?.contentSize ?? { width, height: 900 };
         const height = Math.min(Math.ceil(size.height), MAX_HEIGHT);
-        const shot = await send("Page.captureScreenshot", {
-          format: "png",
-          captureBeyondViewport: true,
-          clip: { x: 0, y: 0, width: Math.ceil(size.width), height, scale: 1 },
-        });
-        const data = shot.result?.data;
-        if (!data) {
+        const clip = { x: 0, y: 0, width: Math.ceil(size.width), height, scale: 1 };
+        // Chrome's headless rasteriser drops a large photo for a moment after
+        // the freeze style lands: the <img> is loaded and visible, the PNG
+        // just lacks it (about 300 KB short, seen on a listing photo) and it
+        // comes back a second later. Capture until two in a row agree on size
+        // and keep the largest, so a dropped frame never becomes the shot.
+        const captureOnce = async () => {
+          const r = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip });
+          return r.result?.data ? Buffer.from(r.result.data, "base64") : null;
+        };
+        await sleep(700);
+        let bytes = await captureOnce();
+        for (let attempt = 0; attempt < 4 && bytes; attempt++) {
+          await sleep(400);
+          const again = await captureOnce();
+          if (!again) break;
+          const stable = Math.abs(again.length - bytes.length) <= Math.max(4000, bytes.length * 0.01);
+          if (again.length > bytes.length) bytes = again;
+          if (stable) break;
+        }
+        if (!bytes) {
           console.log(`  FAIL  ${path} @ ${width}px: no image data`);
           continue;
         }
         const file = `${slug}-${width}.png`;
-        const bytes = Buffer.from(data, "base64");
         writeFileSync(join(dir, file), bytes);
         const landed = await evaluate("location.pathname + location.search");
         taken.push({ slug, path, finalUrl: landed, width, file, height, bytes: bytes.length, settled });
