@@ -112,3 +112,5 @@ Android TWA asset links. See the runbook for the full checklist.
 - [`docs/trip-telemetry.md`](docs/trip-telemetry.md): rental GPS telemetry + end-of-trip cost (Traccar / simulated)
 - [`docs/in-app-calling.md`](docs/in-app-calling.md): in-app calling (WebRTC, TURN, push)
 - [`docs/android-app-plan.md`](docs/android-app-plan.md): Android TWA plan
+- [`docs/ui-improvement-cadence.md`](docs/ui-improvement-cadence.md): the four UI lanes (shape,
+  interaction, phone scroll, web and desktop) and the 90-day UI improvement cycle

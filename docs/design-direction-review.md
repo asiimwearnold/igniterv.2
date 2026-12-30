@@ -4,7 +4,8 @@ Status: review for the owner. Branch: `design/turnaround` (off `master` `ffbfc62
 Nothing in `src/` has changed yet; this document and the harness are the whole of step one.
 
 Companion documents: `IGNITE_TURNAROUND_PROMPT.md` (the phases), `SKILL.md` (the design rules),
-`docs/owner-facts.md` (the owner facts the prompt asks for, as a fill-in file).
+`docs/owner-facts.md` (the owner facts the prompt asks for, as a fill-in file),
+`docs/ui-improvement-cadence.md` (the four UI lanes and the 90-day cycle).
 
 ## 1. How to see a change before it becomes the design
 

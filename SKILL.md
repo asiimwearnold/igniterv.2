@@ -58,3 +58,4 @@ Plain, sentence case, active voice. A button says what happens ("Approve listing
 3. Check at 360×800 and 390×844 with touch input. Take screenshots and critique them. Remove one decoration before finishing.
 4. Run `npm run typecheck`, `npm run lint`, `npm run build` and the smoke scripts. Report what you tested and what you could not.
 5. Update `scripts/smoke-mobile.mjs` and `scripts/smoke-roles.mjs` when screens or access change.
+6. Report every UI pass against the four lanes — shape, interaction, phone scroll, web and desktop — each with a number or `not touched, because …`. Lanes, gates and the 90-day cycle: `docs/ui-improvement-cadence.md`.
