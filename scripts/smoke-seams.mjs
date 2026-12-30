@@ -107,7 +107,21 @@ const expectedJobs = [
   "outbox:drain",
 ];
 check("job registry declares the M2 jobs", expectedJobs.every((n) => jobs.includes(`"${n}"`)));
-check("no job is enabled yet (phase S is behaviour-neutral)", !/enabled:\s*true/.test(jobs));
+
+// Phase M2 enables four jobs; the later phases stay off until their entity exists.
+const enabledBlock = jobs.match(/export const ENABLED_JOB_NAMES[\s\S]*?\];/)?.[0] ?? "";
+const enabledJobs = [...enabledBlock.matchAll(/"([a-z]+:[a-z-]+)"/g)].map((m) => m[1]);
+check(
+  "M2 jobs are enabled and later-phase jobs are not",
+  ["expire:payments", "expire:bookings", "payouts:due", "sla:escalate"].every((n) => enabledJobs.includes(n)) &&
+    !["expire:reservations", "alerts:saved-search", "outbox:drain"].some((n) => enabledJobs.includes(n)),
+  enabledJobs.join(", "),
+);
+check(
+  "every enabled job has a runner registered",
+  enabledJobs.length > 0 && enabledJobs.every((n) => jobs.includes(`"${n}": `)),
+  `${enabledJobs.length} enabled`,
+);
 
 const workerRoute = read("src/app/api/worker/run/route.ts");
 check(

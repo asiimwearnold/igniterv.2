@@ -28,6 +28,7 @@
     "smoke:imports": "node scripts/smoke-imports.mjs",
     "smoke:seams": "node scripts/smoke-seams.mjs",
     "smoke:comms": "node scripts/smoke-comms.mjs",
+    "smoke:worker": "node scripts/smoke-worker.mjs",
     "worker": "node --env-file-if-exists=.env.local scripts/worker.mjs",
     "templates:build": "node scripts/build-import-templates.mjs",
     "gauge:art": "node scripts/generate-gauge-art.mjs",
