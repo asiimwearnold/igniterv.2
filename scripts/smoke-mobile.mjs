@@ -83,7 +83,6 @@ const TARGETS = [
   [".hero-phone", 0, 36],
   [".hero-whatsapp-link", 0, 36],
   [".inv-pill", 0, 36],
-  [".inv-filter-toggle", 0, 36],
   [".dashboard-logout", 0, 36],
   [".notif__trigger", 40, 40],
   [".filter-btn", 0, 36],

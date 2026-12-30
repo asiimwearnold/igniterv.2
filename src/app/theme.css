@@ -127,7 +127,6 @@ html {
   color: var(--fire);
 }
 
-
 .btn-whatsapp {
   display: inline-flex;
   align-items: center;
@@ -315,21 +314,6 @@ html {
   font-weight: 600;
 }
 
-/* Car cards premium */
-.car-card--premium {
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-.car-card--premium:hover {
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(232, 68, 10, 0.15);
-}
-
-.car-img--photo {
-  height: 220px;
-  padding: 0;
-}
-
 .car-img__photo {
   object-fit: cover;
   transition: transform 0.4s ease;
@@ -480,6 +464,7 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .fade-in {
     animation: none;
   }
@@ -528,6 +513,7 @@ html {
 }
 
 @media (max-width: 600px) {
+
   .whatsapp-float__label {
     display: none;
   }
@@ -737,56 +723,6 @@ html {
 }
 
 /* ─────────────────────────────────────────────
-   CARS SECTION: improved
-───────────────────────────────────────────── */
-.cars-section__header {
-  display: flex;
-  align-items: baseline;
-  gap: 1rem;
-  margin-bottom: 2rem;
-}
-
-.cars-count {
-  font-size: 0.82rem;
-  color: var(--mid);
-  font-weight: 500;
-}
-
-.car-badge--featured {
-  top: 12px;
-  left: 12px;
-  right: auto;
-  background: rgba(14, 14, 14, 0.85);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(232, 68, 10, 0.4);
-  color: var(--fire);
-}
-
-.car-action-primary {
-  display: block;
-  text-align: center;
-  text-decoration: none;
-  padding: 0.65rem 1rem;
-  font-size: 0.88rem;
-}
-
-.cars-empty {
-  text-align: center;
-  padding: 4rem 2rem;
-  color: var(--mid);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.25rem;
-}
-
-.cars-show-more {
-  display: flex;
-  justify-content: center;
-  margin-top: 2rem;
-}
-
-/* ─────────────────────────────────────────────
    SCHOOL SECTION: form card
 ───────────────────────────────────────────── */
 .school-form-col {
@@ -939,6 +875,7 @@ html {
 }
 
 @media (max-width: 768px) {
+
   .mobile-cta-bar {
     display: flex;
   }
@@ -995,17 +932,10 @@ html {
 }
 
 @media (max-width: 700px) {
+
   .contact-form-heading {
     display: block;
   }
-}
-
-.car-badge--sold-overlay {
-  top: 12px;
-  left: 12px;
-  right: auto;
-  background: #333;
-  color: #aaa;
 }
 
 /* ═══════════════════════════════════════════════
@@ -1042,31 +972,6 @@ html {
   to   { opacity: 1; transform: scale(1) translateY(0); }
 }
 
-.car-modal__close {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  z-index: 10;
-  background: rgba(14, 14, 14, 0.85);
-  backdrop-filter: blur(6px);
-  border: 1px solid #333;
-  color: #aaa;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  font-size: 1rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 0.15s, border-color 0.15s;
-}
-
-.car-modal__close:hover {
-  color: #fff;
-  border-color: #555;
-}
-
 /* ── Layout ── */
 .car-modal__layout {
   display: grid;
@@ -1075,6 +980,7 @@ html {
 }
 
 @media (max-width: 760px) {
+
   .car-modal__layout {
     grid-template-columns: 1fr;
   }
@@ -1090,6 +996,7 @@ html {
 }
 
 @media (max-width: 760px) {
+
   .car-modal__gallery {
     border-right: none;
     border-bottom: 1px solid #1e1e1e;
@@ -1104,11 +1011,6 @@ html {
   overflow: hidden;
   background: #0a0a0a;
   outline: none;
-}
-
-.car-modal__img {
-  object-fit: cover;
-  transition: transform 0.4s ease;
 }
 
 .car-modal__main-img:hover .car-modal__img {
@@ -1150,57 +1052,8 @@ html {
 .car-modal__arrow--prev { left: 10px; }
 .car-modal__arrow--next { right: 10px; }
 
-.car-modal__img-counter {
-  position: absolute;
-  bottom: 10px;
-  right: 10px;
-  background: rgba(14, 14, 14, 0.75);
-  color: #ccc;
-  font-size: 0.72rem;
-  padding: 3px 8px;
-  border-radius: 3px;
-}
-
-/* Thumbnails */
-.car-modal__thumbs {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.car-modal__thumb {
-  position: relative;
-  width: 72px;
-  height: 52px;
-  border-radius: 6px;
-  overflow: hidden;
-  border: 2px solid transparent;
-  cursor: pointer;
-  background: #0a0a0a;
-  flex-shrink: 0;
-  transition: border-color 0.15s;
-}
-
 .car-modal__thumb.active {
   border-color: var(--fire);
-}
-
-.car-modal__thumb-img {
-  object-fit: cover;
-}
-
-.car-modal__thumb--video {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  background: #1a1a1a;
-  color: var(--fire);
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .car-modal__play-icon {
@@ -1238,6 +1091,7 @@ html {
 }
 
 @media (max-width: 760px) {
+
   .car-modal__info {
     padding: 1.25rem;
   }
@@ -1285,40 +1139,9 @@ html {
   border-radius: 20px;
 }
 
-/* Tabs */
-.car-modal__tabs {
-  display: flex;
-  border-bottom: 1px solid #222;
-  gap: 0;
-}
-
-.car-modal__tab {
-  background: transparent;
-  border: none;
-  border-bottom: 2px solid transparent;
-  color: var(--mid);
-  padding: 0.6rem 1rem;
-  font-family: var(--font-dm), "DM Sans", sans-serif;
-  font-size: 0.85rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
-  margin-bottom: -1px;
-}
-
-.car-modal__tab:hover {
-  color: var(--off-white);
-}
-
 .car-modal__tab.active {
   color: var(--fire);
   border-bottom-color: var(--fire);
-}
-
-/* Tab content */
-.car-modal__tab-content {
-  flex: 1;
-  min-height: 0;
 }
 
 /* Overview */
@@ -1426,6 +1249,7 @@ html {
 }
 
 @media (max-width: 480px) {
+
   .car-modal__form-row {
     grid-template-columns: 1fr;
   }

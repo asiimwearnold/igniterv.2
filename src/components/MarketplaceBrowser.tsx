@@ -20,6 +20,7 @@ import type {
 import { equipmentCategoryLabels } from "@/lib/types";
 import { formatRate } from "@/lib/pricing";
 import { listingHref } from "@/lib/slug";
+import { carBrand } from "@/lib/brand";
 import { equipmentFitment } from "@/lib/equipment";
 import { joinMeta, trimSpecs } from "@/lib/card-meta";
 import SidebarExplore from "./SidebarExplore";
@@ -59,6 +60,8 @@ type MarketplaceListing = {
   categoryLabel: string;
   imageUrl: string;
   specs: string[];
+  /** Car make (Toyota, Subaru…), from `carBrand`. Absent on equipment. */
+  make?: string;
   mileage?: string;
   featured?: boolean;
   available: boolean;
@@ -186,6 +189,7 @@ function toListing(car: CarRecord): MarketplaceListing {
     categoryLabel: CAR_LABELS[car.category] ?? car.category,
     imageUrl: car.imageUrl,
     specs: car.specs,
+    make: carBrand(car),
     mileage: car.mileage,
     featured: car.featured,
     available: car.available !== false,
@@ -310,6 +314,8 @@ export default function MarketplaceBrowser({
   const [categories, setCategories] = useState<string[]>(
     initialCategory ? [initialCategory] : [],
   );
+  /** Car makes (Toyota, Subaru…); the home brand rail links in with ?make=. */
+  const [makes, setMakes] = useState<string[]>([]);
   const [rentFilter, setRentFilter] = useState<"all" | "sale" | "rent">("all");
   const [budgets, setBudgets] = useState<string[]>([]);
   const [inspectedOnly, setInspectedOnly] = useState(false);
@@ -392,6 +398,7 @@ export default function MarketplaceBrowser({
       const kind = params.get("kind");
       const mode = params.get("mode");
       const cat = params.get("cat");
+      const make = params.get("make");
       const cond = params.get("cond");
       const rent = params.get("rent");
       const bud = params.get("budget");
@@ -407,6 +414,7 @@ export default function MarketplaceBrowser({
         else if (mode === "rent" || mode === "buy") setView(mode);
       }
       if (cat) setCategories(cat.split(",").filter(Boolean));
+      if (make) setMakes(make.split(",").filter(Boolean));
       if (cond) {
         const list = cond
           .split(",")
@@ -458,6 +466,7 @@ export default function MarketplaceBrowser({
       else params.set("mode", view);
     }
     if (categories.length > 0) params.set("cat", categories.join(","));
+    if (makes.length > 0) params.set("make", makes.join(","));
     if (conditions.length > 0) params.set("cond", conditions.join(","));
     if ((view === "equipment" || view === "all") && rentFilter !== "all") {
       params.set("rent", rentFilter);
@@ -479,6 +488,7 @@ export default function MarketplaceBrowser({
     search,
     conditions,
     categories,
+    makes,
     rentFilter,
     budgets,
     inspectedOnly,
@@ -586,6 +596,7 @@ export default function MarketplaceBrowser({
   function switchView(next: MarketplaceView) {
     setView(next);
     setCategories([]);
+    setMakes([]);
     setConditions([]);
     setBudgets([]);
     setInspectedOnly(false);
@@ -688,6 +699,16 @@ export default function MarketplaceBrowser({
 
     result = result.filter((l) => matchesSearch(l, search));
 
+    // Car make: cars by their make, parts by the make they fit, so a brand
+    // picked on home narrows both shelves in the "all" view.
+    if (makes.length > 0) {
+      result = result.filter((l) =>
+        l.kind === "car"
+          ? Boolean(l.make && makes.includes(l.make))
+          : Boolean(l.fitmentMake && makes.includes(l.fitmentMake)),
+      );
+    }
+
     if (view === "equipment") {
       if (eqTypes.length > 0) {
         result = result.filter(
@@ -728,6 +749,7 @@ export default function MarketplaceBrowser({
     rentFilter,
     inspectedOnly,
     search,
+    makes,
     eqTypes,
     eqMakes,
     eqModels,
@@ -757,6 +779,17 @@ export default function MarketplaceBrowser({
     }),
     [base],
   );
+
+  /** Car makes among the cars that pass the other filters, busiest first. */
+  const makeOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const l of base) {
+      if (l.kind === "car" && l.make) counts.set(l.make, (counts.get(l.make) ?? 0) + 1);
+    }
+    return [...counts.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([key, count]) => ({ key, label: key, count }));
+  }, [base]);
 
   const budgetOptions =
     view === "equipment" ? EQUIPMENT_BUDGET_BANDS : BUDGET_BANDS;
@@ -869,6 +902,13 @@ export default function MarketplaceBrowser({
         clear: () => setCategories((prev) => prev.filter((k) => k !== key)),
       });
     }
+    for (const key of makes) {
+      chips.push({
+        id: `make:${key}`,
+        label: `Make: ${key}`,
+        clear: () => setMakes((prev) => prev.filter((k) => k !== key)),
+      });
+    }
     for (const c of conditions) {
       chips.push({
         id: `cond:${c}`,
@@ -942,6 +982,7 @@ export default function MarketplaceBrowser({
     return chips;
   }, [
     categories,
+    makes,
     conditions,
     budgets,
     rentFilter,
@@ -1004,6 +1045,25 @@ export default function MarketplaceBrowser({
             ))}
           </div>
         </details>
+
+        {view !== "equipment" && makeOptions.length > 0 && (
+          <details className="mp-filter" {...openFor(makes.length > 0)}>
+            <summary>Make</summary>
+            <div className="mp-filter__list">
+              {makeOptions.map((opt) => (
+                <label key={opt.key} className="mp-check">
+                  <input
+                    type="checkbox"
+                    checked={makes.includes(opt.key)}
+                    onChange={() => setMakes((prev) => toggleIn(prev, opt.key))}
+                  />
+                  <span className="mp-check__label">{opt.label}</span>
+                  <span className="mp-check__count">{opt.count}</span>
+                </label>
+              ))}
+            </div>
+          </details>
+        )}
 
         {view === "equipment" && (
           <>
@@ -1231,6 +1291,7 @@ export default function MarketplaceBrowser({
     setSearch("");
     setConditions([]);
     setCategories([]);
+    setMakes([]);
     setBudgets([]);
     setInspectedOnly(false);
     setRentFilter("all");

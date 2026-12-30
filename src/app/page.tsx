@@ -2,7 +2,7 @@ import SiteLayout from "@/components/SiteLayout";
 import HomeHero from "@/components/HomeHero";
 import TrustBar from "@/components/TrustBar";
 import MarketplaceStrip from "@/components/MarketplaceStrip";
-import InventorySection from "@/components/InventorySection";
+import BrandShowcase from "@/components/BrandShowcase";
 import HomeServiceStrip from "@/components/HomeServiceStrip";
 import ProcessSection from "@/components/ProcessSection";
 import Testimonials from "@/components/Testimonials";
@@ -25,7 +25,7 @@ export default async function HomePage() {
       <HomeHero />
       <TrustBar />
       <MarketplaceStrip />
-      <InventorySection initialCars={cars} />
+      <BrandShowcase initialCars={cars} />
       <HomeServiceStrip />
       <ProcessSection />
       <Testimonials />

@@ -263,21 +263,6 @@
   background: rgba(232, 68, 10, 0.06);
 }
 
-/* Inventory toolbar sticky + elevated when scrolled */
-.inventory-toolbar {
-  position: sticky;
-  top: var(--nav-height);
-  z-index: 40;
-  background: linear-gradient(180deg, rgba(14,14,14,0.92), rgba(14,14,14,0.86));
-  padding: 0.75rem 0 1rem;
-  transition: box-shadow 0.18s, backdrop-filter 0.18s;
-  backdrop-filter: blur(6px);
-}
-
-.inventory-toolbar:has(.inventory-search:focus) {
-  box-shadow: 0 8px 30px rgba(0,0,0,0.45);
-}
-
 /* make pills and quick filters more tappable and visible */
 .home-hero__pill,
 .inv-pill,
@@ -474,12 +459,14 @@
 }
 
 @media (max-width: 1060px) {
+
   .landing-highlights__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 720px) {
+
   .home-hero__feature-list {
     grid-template-columns: 1fr;
   }
@@ -514,155 +501,11 @@
 }
 
 @media (max-width: 480px) {
+
   .home-search { flex-direction: column; }
   .home-search__selects { flex-direction: column; }
   .home-search__btn { width: 100%; padding: 0.7rem; }
   .home-hero__bottom { flex-direction: column; align-items: flex-start; gap: 1rem; }
-}
-
-/* ═══════════════════════════════════════════════════════
-   INVENTORY SECTION
-═══════════════════════════════════════════════════════ */
-.inventory-section {
-  padding: 2.5rem 2.5rem 5rem;
-  max-width: 1400px;
-  margin: 0 auto;
-}
-
-.inventory-heading {
-  display: flex;
-  align-items: baseline;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.inventory-heading h2 {
-  font-family: var(--font-bebas), "Bebas Neue", sans-serif;
-  font-size: clamp(28px, 3.5vw, 42px);
-  letter-spacing: 0.03em;
-}
-
-.inventory-count {
-  font-size: 0.82rem;
-  color: var(--mid);
-  font-weight: 500;
-}
-
-/* ── Toolbar ── */
-.inventory-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: nowrap;
-  gap: 0.75rem;
-  margin-bottom: 2rem;
-  padding-bottom: 1.25rem;
-  border-bottom: 1px solid #1e1e1e;
-  overflow-x: auto;
-}
-
-.inv-filter-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0.4rem 0.9rem;
-  border-radius: 8px;
-  background: transparent;
-  border: 1px solid #2a2a2a;
-  color: var(--mid);
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.inv-filter-toggle:hover { border-color: #555; color: var(--off-white); }
-
-/* Drawer styles */
-.inventory-filters-drawer {
-  position: fixed;
-  inset: 0;
-  z-index: 120;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-
-.inventory-filters-drawer__panel {
-  width: 100%;
-  max-width: 760px;
-  background: #0f0f0f;
-  border-top-left-radius: 12px;
-  border-top-right-radius: 12px;
-  padding: 1rem 1rem 1.5rem;
-  box-shadow: 0 -8px 40px rgba(0,0,0,0.6);
-}
-
-.inventory-filters-drawer__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.75rem;
-}
-
-.inv-filter-close { background: transparent; border: none; color: var(--mid); font-size: 1.1rem; cursor: pointer; }
-
-.inventory-filters-drawer__body { padding-bottom: 0.5rem; }
-
-.inventory-filters-drawer__backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); }
-
-.inventory-toolbar__left {
-  display: flex;
-  align-items: center;
-  flex-wrap: nowrap;
-  gap: 0.75rem;
-  min-width: 0;
-  overflow-x: auto;
-  padding-bottom: 0.35rem;
-}
-
-.inventory-toolbar__left > * {
-  flex-shrink: 0;
-}
-
-.inventory-toolbar__left::-webkit-scrollbar {
-  height: 6px;
-}
-
-.inventory-toolbar__left::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.12);
-  border-radius: 999px;
-}
-
-.inventory-toolbar__right {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-shrink: 0;
-  margin-left: auto;
-  min-width: 190px;
-}
-
-.inventory-search-wrap {
-  position: relative;
-  flex: 1 1 440px;
-  min-width: 260px;
-}
-
-.inventory-search {
-  background: #161616;
-  border: 1px solid #2a2a2a;
-  color: var(--off-white);
-  padding: 0.58rem 0.85rem;
-  border-radius: 8px;
-  font-size: 0.95rem;
-  width: 100%;
-  transition: border-color 0.2s, box-shadow 0.2s;
-  font-family: var(--font-dm), "DM Sans", sans-serif;
-}
-
-.inventory-search:focus {
-  border-color: var(--fire);
-  box-shadow: 0 0 0 3px rgba(232, 68, 10, 0.1);
-  outline: none;
 }
 
 .inventory-pills {
@@ -715,56 +558,9 @@
 
 .inv-clear-btn:hover { color: var(--fire); border-color: var(--fire); }
 
-/* ── Inventory grid ── */
-.inventory-grid {
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-}
-
-/* ── Skeleton loading ── */
-.inventory-loading { padding: 0.5rem 0; }
-
-.inventory-skeleton-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 1.5rem;
-}
-
-.skeleton-card {
-  height: 380px;
-  border-radius: 12px;
-  background: linear-gradient(90deg, #161616 25%, #1e1e1e 50%, #161616 75%);
-  background-size: 200% 100%;
-  animation: skeleton-shimmer 1.5s ease-in-out infinite;
-}
-
 @keyframes skeleton-shimmer {
   0%   { background-position: 200% 0; }
   100% { background-position: -200% 0; }
-}
-
-/* ── Car card improvements ── */
-.car-card--premium {
-  background: rgba(22, 22, 22, 0.6);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.05) !important;
-  border-radius: 16px;
-  overflow: hidden;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), 
-              border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), 
-              box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
-}
-
-.car-card--premium:hover {
-  transform: translateY(-6px);
-  border-color: rgba(232, 68, 10, 0.45) !important;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5), 0 0 20px rgba(232, 68, 10, 0.12) !important;
-}
-
-.car-img--photo {
-  height: 220px;
-  position: relative;
-  overflow: hidden;
 }
 
 .car-img__photo {
@@ -774,146 +570,6 @@
 
 .car-card--premium:hover .car-img__photo {
   transform: scale(1.08) rotate(-0.5deg);
-}
-
-.car-info {
-  padding: 1.5rem 1.4rem 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.car-info__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.2rem;
-}
-
-.car-name {
-  font-family: var(--font-bebas), "Bebas Neue", sans-serif;
-  font-size: 1.5rem;
-  letter-spacing: 0.03em;
-  color: var(--off-white);
-  min-width: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-}
-
-.car-price {
-  font-family: var(--font-bebas), "Bebas Neue", sans-serif;
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  color: #ff6633 !important;
-}
-
-.car-sub {
-  font-size: 0.82rem;
-  color: #888;
-  margin-bottom: 0.5rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.car-specs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0.25rem 0 0.75rem;
-}
-
-.car-spec-pill {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  color: #c0c0c0;
-  font-size: 0.72rem;
-  padding: 3px 10px;
-  border-radius: 30px;
-  white-space: nowrap;
-  transition: all 0.2s ease;
-}
-
-.car-card--premium:hover .car-spec-pill {
-  border-color: rgba(232, 68, 10, 0.2);
-  color: var(--off-white);
-}
-
-.car-card__link {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  color: inherit;
-  text-decoration: none;
-}
-
-.car-card--premium .car-badge {
-  left: 12px;
-  right: auto;
-}
-
-.car-card__quick {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  background: rgba(14, 14, 14, 0.84);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #fff;
-  z-index: 3;
-  cursor: pointer;
-}
-
-.car-card__quick:hover {
-  border-color: var(--fire);
-  color: #fff;
-}
-
-.car-card__link .car-action-primary {
-  width: 100%;
-  margin-top: auto;
-}
-
-.car-action-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, var(--fire) 0%, #ff5d22 100%);
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 0.82rem;
-  padding: 0.75rem 0.5rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-decoration: none;
-}
-
-.car-action-primary:hover {
-  filter: brightness(1.08);
-  box-shadow: 0 4px 12px rgba(232, 68, 10, 0.35);
-}
-
-@media (max-width: 600px) {
-  .inventory-section { padding: 1.5rem 1rem 3rem; }
-  .inventory-toolbar { flex-direction: column; }
-  .inventory-toolbar__right { width: 100%; }
-  .inventory-search { width: 100%; }
-  .inventory-search:focus { width: 100%; }
-  .inventory-heading { margin-bottom: 1rem; }
-  .inv-filter-toggle { display: inline-flex; }
-  .inventory-quick-pills { display: none; }
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -1187,6 +843,7 @@
 .mobile-cta-bar--visible { transform: translateY(0); }
 
 @media (max-width: 768px) {
+
   .mobile-cta-bar { display: flex; }
   .whatsapp-float { bottom: 80px; }
 }
@@ -1264,6 +921,7 @@
 }
 
 @media (max-width: 600px) {
+
   .inner-page__hero { padding: 3rem 1.25rem 2.5rem; }
   .inner-page__body { padding: 2.5rem 1.25rem; }
 }
@@ -1369,6 +1027,7 @@
 }
 
 @media (max-width: 860px) {
+
   .school-layout { grid-template-columns: 1fr; gap: 2.5rem; }
 }
 
@@ -1490,6 +1149,7 @@
 }
 
 @media (max-width: 860px) {
+
   .license-layout { grid-template-columns: 1fr; gap: 2.5rem; }
 }
 
@@ -1681,6 +1341,7 @@
 }
 
 @media (max-width: 860px) {
+
   .contact-layout { grid-template-columns: 1fr; gap: 2rem; }
 }
 
@@ -1812,59 +1473,14 @@
   background-clip: text;
 }
 
-/* ── Section title improvements ── */
-.inventory-heading h2 {
-  background: linear-gradient(135deg, #f5f2ed 60%, rgba(245, 242, 237, 0.6));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
 /* ── Inventory card image height ── */
 .car-img.car-img--photo {
   height: 200px;
 }
 
-/* ── Car card: subtle inner glow on hover ── */
-.car-card--premium {
-  transition: border-color 0.2s, transform 0.22s, box-shadow 0.22s;
-}
-
-.car-card--premium:hover {
-  border-color: rgba(232, 68, 10, 0.3);
-  transform: translateY(-4px);
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(232, 68, 10, 0.12);
-}
-
-/* ── spec pill improvement ── */
-.car-spec-pill {
-  font-size: 0.72rem;
-  letter-spacing: 0.03em;
-  border-radius: 4px;
-}
-
-/* ── Car price gradient ── */
-.car-price {
-  background: linear-gradient(90deg, #e8440a, #ff6b35);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  font-weight: 700;
-}
-
-/* ── Inventory search ── */
-.inventory-search {
-  letter-spacing: 0.01em;
-}
-
 /* ── Pill active with glow ── */
 .inv-pill.active {
   box-shadow: 0 2px 8px rgba(232, 68, 10, 0.25);
-}
-
-/* ── Car modal image fade ── */
-.car-modal__img {
-  transition: transform 0.4s ease, opacity 0.2s ease;
 }
 
 /* ── Service cards border-top accent ── */
@@ -2024,13 +1640,6 @@
   flex-shrink: 0;
 }
 
-/* ── Car modal close hover ── */
-.car-modal__close:hover {
-  background: rgba(232, 68, 10, 0.15);
-  border-color: rgba(232, 68, 10, 0.3);
-  color: var(--fire);
-}
-
 /* ── Smooth car modal animation ── */
 @keyframes modal-in {
   from { opacity: 0; transform: scale(0.96) translateY(8px); }
@@ -2085,18 +1694,6 @@ textarea:hover:not(:focus) {
 .contact-quick-link {
   letter-spacing: 0.02em;
   transition: all 0.15s;
-}
-
-/* ── Inventory count live label ── */
-.inventory-count {
-  letter-spacing: 0.02em;
-  font-size: 0.8rem;
-  background: rgba(232, 68, 10, 0.08);
-  border: 1px solid rgba(232, 68, 10, 0.15);
-  color: var(--fire);
-  padding: 0.2rem 0.6rem;
-  border-radius: 20px;
-  line-height: 1.6;
 }
 
 /* ── Inner page title gradient ── */
@@ -2181,8 +1778,337 @@ textarea:hover:not(:focus) {
 }
 
 @media (max-width: 768px) {
+
   .legal-card {
     padding: 1rem;
     gap: 1.2rem;
   }
 }
+
+/* ═══════════════════════════════════════════════════════
+   HOME BRAND SHOWCASE  (BrandShowcase.tsx)
+   The image section that replaced the home inventory grid: a vertical rail of
+   brand buttons selects a brand, the stage shows that brand's photos.
+   ═══════════════════════════════════════════════════════ */
+.brand-section {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 4rem 2.5rem 5rem;
+}
+
+.brand-section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.brand-section__head h2 {
+  font-family: var(--font-bebas), "Bebas Neue", sans-serif;
+  font-size: clamp(28px, 3.5vw, 42px);
+  letter-spacing: 0.03em;
+  line-height: 1;
+  margin: 0;
+}
+
+.brand-section__all {
+  color: var(--mid);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand-section__all:hover {
+  color: var(--off-white);
+}
+
+.brand-section__body {
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* ── Rail: vertical brand buttons, its own scroll ── */
+.brand-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 420px;
+  overflow-y: auto;
+  scroll-snap-type: y proximity;
+  padding-right: 0.25rem;
+  scrollbar-width: thin;
+  scrollbar-color: #2a2a2a transparent;
+}
+
+.brand-rail__btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0.6rem 0.9rem;
+  scroll-snap-align: start;
+  background: var(--card-bg);
+  border: 1px solid #242424;
+  border-left: 3px solid transparent;
+  border-radius: 10px;
+  color: var(--off-white);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s, color 0.18s;
+}
+
+.brand-rail__btn:hover {
+  background: #1c1c1c;
+  border-color: #333;
+}
+
+.brand-rail__btn:focus-visible {
+  outline: 2px solid var(--fire);
+  outline-offset: 2px;
+}
+
+/* Active brand: the action fill and its label come from the two tokens in
+   globals.css, so the action-colour decision moves this in one edit. */
+.brand-rail__btn.is-active {
+  background: var(--action-fill);
+  border-color: var(--action-fill);
+  color: var(--action-ink);
+}
+
+.brand-rail__count {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--mid);
+}
+
+.brand-rail__btn.is-active .brand-rail__count {
+  color: var(--action-ink);
+  opacity: 0.75;
+}
+
+/* ── Stage: the brand's photo, caption and pager ── */
+.brand-stage {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.brand-stage__figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.brand-stage__photo-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.brand-stage__photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  /* A wide stage stops growing at 520px tall and keeps its full width; the
+     photo covers the frame. Without width: 100% the ratio would shrink the
+     width to match the clamped height and leave a gap on the right. */
+  max-height: 520px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #141414;
+  border: 1px solid #1f1f1f;
+}
+
+.brand-stage__img {
+  object-fit: cover;
+}
+
+.brand-stage__placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mid);
+  font-size: 0.9rem;
+}
+
+.brand-stage__caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.brand-stage__name {
+  color: var(--off-white);
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.brand-stage__name:hover {
+  color: var(--fire);
+}
+
+.brand-stage__price {
+  font-family: var(--font-bebas), "Bebas Neue", sans-serif;
+  font-size: clamp(22px, 2.2vw, 30px);
+  letter-spacing: 0.02em;
+  color: var(--off-white);
+}
+
+.brand-stage__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* Pager dots: a 44px tall hit area around a 10px dot. */
+.brand-stage__dots {
+  display: flex;
+  margin-left: -0.5rem;
+}
+
+.brand-stage__dot {
+  position: relative;
+  width: 28px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.brand-stage__dot::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: #2f2f2f;
+  transition: background 0.18s;
+}
+
+.brand-stage__dot.is-active::before {
+  background: var(--fire);
+}
+
+.brand-stage__dot:focus-visible {
+  outline: 2px solid var(--fire);
+  outline-offset: -8px;
+  border-radius: 10px;
+}
+
+.brand-stage__seeall {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--fire);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.brand-stage__seeall:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── Loading skeleton (same 48px buttons and 4:3 stage, so nothing jumps) ── */
+.brand-rail__ghost {
+  height: 48px;
+  border-radius: 10px;
+  background: var(--card-bg);
+  border: 1px solid #1f1f1f;
+  animation: brand-pulse 1.2s ease-in-out infinite;
+}
+
+.brand-stage--skeleton {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 520px;
+  border-radius: 14px;
+  background: var(--card-bg);
+  border: 1px solid #1f1f1f;
+  animation: brand-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes brand-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .brand-rail__ghost,
+  .brand-stage--skeleton {
+    animation: none;
+  }
+
+  .brand-rail__btn,
+  .brand-stage__dot::before {
+    transition: none;
+  }
+}
+
+/* ── Narrow windows and tablets: a slim rail stays beside the photo ── */
+@media (max-width: 768px) {
+  .brand-section {
+    padding: 2.5rem 1.25rem 3.5rem;
+  }
+
+  .brand-section__body {
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .brand-rail {
+    max-height: 300px;
+  }
+
+  .brand-rail__btn {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.1rem;
+    min-height: 56px;
+    padding: 0.5rem 0.6rem;
+    font-size: 0.92rem;
+    line-height: 1.15;
+  }
+
+  .brand-rail__count {
+    font-size: 0.75rem;
+  }
+
+  .brand-stage__name {
+    font-size: 1rem;
+  }
+
+  .brand-stage__caption {
+    gap: 0.35rem;
+  }
+}
+

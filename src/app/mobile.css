@@ -228,6 +228,7 @@ body {
 }
 
 @media (max-width: 768px) {
+
   :root {
     --tabbar-h: 62px;
     --appbar-h: 56px;
@@ -1162,25 +1163,6 @@ body {
   .inventory-select {
     min-height: 40px;
   }
-
-  .inventory-toolbar__left {
-    flex-wrap: wrap;
-    overflow-x: visible;
-    padding-right: 0;
-    padding-bottom: 0;
-    gap: 0.5rem;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-
-  .inventory-search-wrap {
-    flex: 1 1 100%;
-    width: 100%;
-  }
-
-  .inventory-search-wrap .inventory-search {
-    width: 100%;
-  }
 }
 
 @keyframes app-fade-in {
@@ -1211,6 +1193,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .app-main,
   .nav-drawer,
   .nav-drawer-backdrop,
@@ -1827,6 +1810,7 @@ html.has-actionbar .toaster {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   html[data-nav] .site-nav,
   html[data-nav] .app-main,
   .sheet-panel,
@@ -2183,6 +2167,7 @@ html.has-actionbar .toaster {
 }
 
 @media (max-width: 768px) {
+
   /* The website sell page is replaced by the step flow on phones. */
   .sell-page-desktop {
     display: none;
@@ -2344,6 +2329,7 @@ html.has-actionbar .toaster {
   }
 }
 @media (max-width: 768px) {
+
   /* Removable active-filter chips */
   .mp-afchips {
     display: flex;
@@ -2471,6 +2457,7 @@ html.has-actionbar .toaster {
   }
 }
 @media (max-width: 768px) {
+
   /* Phone filter sheet: sort group + facet rows + pinned footer */
   .mp-sortgroup {
     display: flex;
@@ -2747,6 +2734,7 @@ html.has-actionbar .toaster {
   }
 }
 @media (max-width: 768px) {
+
   /* WhatsApp / call row */
   .listing-contact {
     display: grid;
@@ -3099,6 +3087,7 @@ html.has-actionbar .toaster {
   }
 }
 @media (max-width: 768px) {
+
   .acct-panel .garage-card__side .btn-primary {
     min-height: 40px;
     padding: 0.5rem 0.9rem;
@@ -3338,6 +3327,7 @@ html.has-actionbar .toaster {
 }
 
 @media (max-width: 768px) {
+
   /* The auth screens are full-screen: no site footer below the form. */
   body:has(.auth-phone) .footer-premium {
     display: none;

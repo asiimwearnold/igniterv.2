@@ -7,6 +7,13 @@
   --card-bg: #161616;
   --font-bebas: var(--font-bebas-neue);
   --font-dm: var(--font-dm-sans);
+  /* Action fill and the label that sits on it, in one place while the
+     action-colour decision is open (docs/design-direction-review.md §3.1).
+     Provisional: option B, Fire fill with the dark label (4.84:1). Option A
+     is --action-ink: #fff (3.99:1); option C is --action-fill: #c23808 and
+     --action-ink: #fff (5.44:1). */
+  --action-fill: var(--fire);
+  --action-ink: #0e0e0e;
   --nav-height: 64px; /* updated dynamically by Nav.tsx */
 }
 
@@ -301,18 +308,6 @@ body {
   color: #ff6633;
 }
 
-.cars-section {
-  padding: 5rem 2.5rem;
-  border-top: 1px solid #181818;
-}
-
-.cars-section h2 {
-  font-family: var(--font-bebas), "Bebas Neue", sans-serif;
-  font-size: clamp(38px, 5vw, 64px);
-  letter-spacing: 0.02em;
-  margin-bottom: 2rem;
-}
-
 .filter-bar {
   display: flex;
   gap: 0.75rem;
@@ -344,27 +339,6 @@ body {
   color: white;
 }
 
-.cars-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 1.5rem;
-}
-
-.car-card {
-  background: var(--card-bg);
-  border: 1px solid #1e1e1e;
-  border-radius: 12px;
-  overflow: hidden;
-  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
-  cursor: pointer;
-}
-
-.car-card:hover {
-  border-color: rgba(232, 68, 10, 0.25);
-  transform: translateY(-3px);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
-}
-
 .car-img {
   height: 220px;
   background: #1a1a1a;
@@ -376,53 +350,8 @@ body {
   overflow: hidden;
 }
 
-.car-badge {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  background: var(--fire);
-  color: white;
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 3px 10px;
-  border-radius: 3px;
-}
-
 .car-badge.used {
   background: #444;
-}
-
-.car-info {
-  padding: 1.25rem;
-}
-
-.car-name {
-  font-family: var(--font-bebas), "Bebas Neue", sans-serif;
-  font-size: 1.35rem;
-  letter-spacing: 0.04em;
-  margin-bottom: 4px;
-}
-
-.car-sub {
-  font-size: 0.8rem;
-  color: var(--mid);
-  margin-bottom: 1rem;
-}
-
-.car-price {
-  font-weight: 600;
-  font-size: 1.1rem;
-  color: var(--fire);
-  margin-bottom: 0.6rem;
-}
-
-.car-specs {
-  display: flex;
-  gap: 1rem;
-  font-size: 0.75rem;
-  color: var(--mid);
 }
 
 .school-section {
@@ -435,6 +364,7 @@ body {
 }
 
 @media (max-width: 700px) {
+
   .school-section {
     grid-template-columns: 1fr;
   }
@@ -513,6 +443,7 @@ body {
 }
 
 @media (max-width: 700px) {
+
   .contact-section {
     grid-template-columns: 1fr;
   }
@@ -565,6 +496,7 @@ body {
 }
 
 @media (max-width: 500px) {
+
   .form-row {
     grid-template-columns: 1fr;
   }
@@ -668,6 +600,7 @@ footer p {
 }
 
 @media (max-width: 1120px) and (min-width: 769px) {
+
   .site-nav {
     padding: 1rem 1.25rem;
   }
@@ -837,6 +770,7 @@ footer p {
 }
 
 @media (max-width: 768px) {
+
   /* Scoped to beat `.site-nav ul { display: flex }` (0,1,1) higher up. */
   .site-nav .nav-desktop {
     display: none;
@@ -882,6 +816,7 @@ footer p {
 }
 
 @media (max-width: 600px) {
+
   .hero-stats {
     flex-wrap: wrap;
     gap: 2rem;
@@ -891,7 +826,6 @@ footer p {
 /* ═══════════════════════════════════════════════════════
    GLOBAL ADDITIONS: UI/UX improvements
 ═══════════════════════════════════════════════════════ */
-
 
 /* ── Improved nav active link ── */
 .site-nav ul li a.nav-link--active,
@@ -971,6 +905,7 @@ input, select, textarea {
 }
 
 @media (max-width: 560px) {
+
   .footer-premium__grid {
     grid-template-columns: 1fr;
   }
@@ -992,12 +927,6 @@ input, select, textarea {
 /* ── Inventory search clear transition ── */
 .inv-clear-btn {
   transition: color 0.15s, border-color 0.15s, background 0.15s;
-}
-
-/* ── Better car card focus ── */
-.car-card:focus-visible {
-  outline: 2px solid var(--fire);
-  outline-offset: 2px;
 }
 
 /* ── Improved stat card ── */
@@ -1113,13 +1042,6 @@ textarea::placeholder {
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(232, 68, 10, 0.08);
 }
 
-
-/* ── Inventory section sticky toolbar scroll shadow ── */
-.inventory-toolbar {
-  box-shadow: none;
-  transition: box-shadow 0.2s;
-}
-
 /* ── hss-card hover improvement ── */
 .hss-card {
   transition: border-color 0.2s, transform 0.2s, background 0.2s, box-shadow 0.2s;
@@ -1220,18 +1142,6 @@ textarea::placeholder {
   }
 }
 
-/* ── Improved car modal thumbnails ── */
-.car-modal__thumb:hover {
-  border-color: rgba(232, 68, 10, 0.5);
-  transform: scale(1.03);
-  transition: border-color 0.15s, transform 0.15s;
-}
-
-/* ── Loading skeleton improvement ── */
-.skeleton-card {
-  border-radius: 12px;
-}
-
 /* ── Dashboard login card improvement ── */
 .dashboard-login-card {
   box-shadow: 0 32px 80px rgba(0, 0, 0, 0.5);
@@ -1312,11 +1222,6 @@ textarea::placeholder {
   color: var(--off-white);
 }
 
-/* ── Cars grid improvement ── */
-.cars-grid {
-  gap: 1.25rem;
-}
-
 /* ── Hero bottom stats border improvement ── */
 .hero-stats {
   border-top: 1px solid #222;
@@ -1326,21 +1231,6 @@ textarea::placeholder {
 .pkg-price {
   color: var(--fire);
   font-family: var(--font-bebas), "Bebas Neue", sans-serif;
-}
-
-/* ── Inventory empty state improvement ── */
-.cars-empty {
-  background: #161616;
-  border: 1px solid #1e1e1e;
-  border-radius: 12px;
-  padding: 4rem 2rem;
-  color: var(--mid);
-  margin: 1rem 0;
-}
-
-.cars-empty p {
-  font-size: 1rem;
-  margin-bottom: 1.25rem;
 }
 
 /* ── Better scrollbar ── */

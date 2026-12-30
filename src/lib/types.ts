@@ -89,6 +89,8 @@ export type CarRecord = {
   mileage?: string;           // e.g. "45,000 km"
   year?: number;
   color?: string;
+  /** Make for the brand rail and the marketplace make filter. Omitted = first word of `name`. */
+  brand?: string;
   featured?: boolean;
   available?: boolean;        // false = sold / reserved
   listingMode?: ListingMode;  // sale, rent, or both (defaults to sale)

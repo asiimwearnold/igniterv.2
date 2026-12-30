@@ -257,8 +257,9 @@ master           ffbfc62   untouched by design work
 Phase 0 is done: baseline shots, the action-colour sheet and this review. The owner's order of
 work (30 Dec) is **direction → home brand showcase → dashboard rows → compare-sheet diff
 tooling**, with the phases of `IGNITE_TURNAROUND_PROMPT.md` continuing from there. Each branch
-ends with `npm run design:compare -- --label <branch> --against before` and a one-page report, and
-`master` / `main` only change when the owner merges them.
+ends with `npm run design:compare -- --label <branch> --against before` and a one-page report in
+`docs/phase-reports/` (`home-brands.md` is the first), and `master` / `main` only change when the
+owner merges them.
 
 ## 6. Owner direction (30 Dec)
 
