@@ -5,7 +5,8 @@ Nothing in `src/` has changed yet; this document and the harness are the whole o
 
 Companion documents: `IGNITE_TURNAROUND_PROMPT.md` (the phases), `SKILL.md` (the design rules,
 §10 the owner direction), `docs/row-pattern.md` (the dashboard row spec),
-`docs/owner-facts.md` (the owner facts the prompt asks for, as a fill-in file).
+`docs/owner-facts.md` (the owner facts the prompt asks for, as a fill-in file),
+`docs/ui-improvement-cadence.md` (the four UI lanes and the 90-day cycle).
 
 ## 1. How to see a change before it becomes the design
 
@@ -234,7 +235,7 @@ change. If the API would have to change, stop and ask.
 
 | # | decision | options | state |
 | --- | --- | --- | --- |
-| 1 | action colour | A today / B Fire fill + dark label / C `#C23808` fill | **open**, blocks Phase 2 and the brand rail's active colour |
+| 1 | action colour | A today / B Fire fill + dark label / C `#C23808` fill | **closed 30 Dec for the merge**: no answer arrived, so **B** ships (Fire fill, `#0e0e0e` label, 4.84:1) with the brand rail on it. Flipping to A or C is one line in `globals.css` (`--action-fill` / `--action-ink`) |
 | 2 | hero slideshow | — | **closed 30 Dec**: the hero is already one static photo (`HomeHero.tsx:79`); no slideshow exists |
 | 3 | gauge band | keep in the staff shell (recommended) / Today only | **open**, blocks Phase 3A |
 | 4 | accessibility gate | add `@axe-core/cli` devDependency / hand-rolled `check-a11y.mjs` | **open**, blocks the Phase 2 done-when |
@@ -247,6 +248,7 @@ main             0c23f41   untouched until the owner merges
 master           ffbfc62   untouched by design work
  └─ design/turnaround            integration branch, this review + harness
      ├─ turnaround/direction      owner direction recorded (SKILL.md §10, this §6, docs/row-pattern.md)
+     ├─ turnaround/ui-cadence     the four UI lanes and the 90-day cycle (docs/ui-improvement-cadence.md)
      ├─ turnaround/home-brands    the brand showcase replaces the home inventory grid
      ├─ turnaround/row-pattern    shared dashboard row pattern, signed-in compare shots
      ├─ turnaround/phase-1        trust: testimonials, unproven claims, failing greys

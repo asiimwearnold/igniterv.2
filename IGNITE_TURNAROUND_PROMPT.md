@@ -167,3 +167,6 @@ Only after the owner approves the Phase 6 report. P0 and P1 first, one role per 
 2. Commands run, with pass or fail.
 3. Before and after screenshots.
 4. What you could not verify, and any owner fact still missing.
+5. The four UI lanes — shape, interaction, phone scroll, web and desktop — each with a number, or
+   `not touched, because …`. A phase that only changed colour and layout says so in those words.
+   Lanes, gates and the 90-day cycle: `docs/ui-improvement-cadence.md`.
