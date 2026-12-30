@@ -14,6 +14,7 @@ import { getLicenseApplications, getSubmissions } from "@/lib/store";
 import { getEnrollmentsByCustomer } from "@/lib/enrollments-store";
 import { getSellRequests } from "@/lib/sell-store";
 import { getHostApplications } from "@/lib/host-store";
+import { listCustomerNotifications } from "@/lib/customer-notifications-store";
 import { belongsToCustomer } from "@/lib/customer-link";
 import { listTrips } from "@/lib/telemetry-store";
 import { listingHref } from "@/lib/slug";
@@ -112,6 +113,8 @@ export async function GET() {
 
     // A partner account created while signed in as this customer (reseller link).
     const linkedProvider = await getProviderByCustomerId(customer.id).catch(() => null);
+    const { notifications, unread: notificationsUnread } =
+      await listCustomerNotifications(customer.id);
 
     return NextResponse.json({
       customer: toPublicCustomer(customer),
@@ -136,6 +139,8 @@ export async function GET() {
       hostApplications,
       payments: payments.map(toPublicPayment),
       trips: tripFlags,
+      notifications,
+      notificationsUnread,
     });
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Error";

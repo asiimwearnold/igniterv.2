@@ -991,3 +991,23 @@ export type AuditEntry = {
   entityId: string;
   meta?: Record<string, string>;
 };
+
+// ── Customer notifications (events → the account "Updates" tab) ──
+
+/**
+ * One row in a customer's notification list. Written by the comms subscriber
+ * when a domain event fires (`src/lib/comms`), never by a route directly, so a
+ * new flow gets notifications by emitting its event.
+ */
+export type CustomerNotification = {
+  id: string;
+  customerId: string;
+  /** Event type that produced it, e.g. "order.confirmed". */
+  kind: string;
+  title: string;
+  body: string;
+  /** Deep link inside the account, e.g. "/account?tab=orders". */
+  href?: string;
+  readAt?: string;
+  createdAt: string;
+};

@@ -48,12 +48,17 @@ export const EVENT_TYPES = [
 
 export type EventType = (typeof EVENT_TYPES)[number];
 
+/** Aggregates a customer can be notified about. */
+export type CustomerEntityType = "order" | "booking" | "job" | "listing" | "host";
+
 export type PlatformEvent = {
   type: EventType;
   /** ISO timestamp of the transition (passed in so tests are deterministic). */
   at: string;
   /** The record the event is about (order id, booking id, listing id, ...). */
   entityId: string;
+  /** Which store `entityId` lives in; needed to resolve the recipient. */
+  entityType?: CustomerEntityType;
   /** Staff member or actor id that caused the transition, when there is one. */
   actorId?: string;
   /** Free-form facts for templates and audit lines (amount, reason, ...). */

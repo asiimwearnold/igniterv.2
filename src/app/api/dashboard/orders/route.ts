@@ -9,6 +9,7 @@ import { applyPaymentEvent } from "@/lib/payments-service";
 import { ensurePayoutsForCompletedOrder } from "@/lib/payouts-store";
 import { revalidateListingCaches } from "@/lib/revalidate";
 import { syncTicket, ticketStatusForOrder } from "@/lib/tickets";
+import { publishStatusChange } from "@/lib/comms/status-events";
 import { orderStatusSchema } from "@/lib/validation";
 
 export async function GET() {
@@ -47,6 +48,15 @@ export async function PATCH(request: Request) {
       `Order status: ${updated.status}`,
     );
     await logAudit(agent, `order.${updated.status}`, "order", updated.id);
+
+    // Customer-facing event (M1): the subscriber writes the account row and email.
+    await publishStatusChange({
+      entityType: "order",
+      entityId: updated.id,
+      from: existing.status,
+      to: updated.status,
+      actorId: agent.id,
+    });
 
     let result = updated;
 

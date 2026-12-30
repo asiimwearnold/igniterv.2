@@ -5,6 +5,7 @@ import { logAudit } from "@/lib/audit";
 import { deleteCar, getCarById, upsertCar } from "@/lib/cars-store";
 import { deleteEquipment, getEquipmentById, upsertEquipment } from "@/lib/equipment-store";
 import { syncTicket } from "@/lib/tickets";
+import { publishStatusChange } from "@/lib/comms/status-events";
 import {
   buildInspection,
   evaluateInspection,
@@ -90,6 +91,13 @@ export async function PATCH(request: Request) {
       await logAudit(agent, "sell_request.unpublish", "sell_request", req.id, {
         publishedId: req.publishedId,
       });
+      await publishStatusChange({
+        entityType: "listing",
+        entityId: req.id,
+        from: req.status,
+        to: "unpublished",
+        actorId: agent.id,
+      });
       revalidateListingCaches();
       return NextResponse.json({ request: updated });
     }
@@ -147,6 +155,14 @@ export async function PATCH(request: Request) {
         req.id,
         parsed.data.note ? { note: parsed.data.note } : undefined,
       );
+      await publishStatusChange({
+        entityType: "listing",
+        entityId: req.id,
+        from: req.status,
+        to: "rejected",
+        actorId: agent.id,
+        meta: parsed.data.note ? { note: parsed.data.note } : undefined,
+      });
       return NextResponse.json({ request: updated });
     }
 
@@ -311,6 +327,13 @@ export async function PATCH(request: Request) {
     await logAudit(agent, "sell_request.publish", "sell_request", req.id, {
       publishedId,
       ...(evaluation ? { score: String(evaluation.score) } : {}),
+    });
+    await publishStatusChange({
+      entityType: "listing",
+      entityId: req.id,
+      from: req.status,
+      to: "published",
+      actorId: agent.id,
     });
     revalidateListingCaches();
     return NextResponse.json({ request: updated, publishedId, evaluation });

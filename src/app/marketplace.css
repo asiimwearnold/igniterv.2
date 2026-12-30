@@ -1897,6 +1897,24 @@
   margin: 0.35rem 0 0;
 }
 
+/* Customer "Updates" tab (phase M1): unread marker + the mark-all-read row. */
+.garage-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.garage-panel__head p {
+  font-size: 0.78rem;
+  color: var(--mid);
+}
+
+.garage-card--unread {
+  border-left: 3px solid var(--fire);
+}
+
 .garage-card__full {
   flex: 1 1 100%;
 }

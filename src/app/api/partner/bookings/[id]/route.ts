@@ -5,6 +5,7 @@ import {
   respondMechanicBooking,
 } from "@/lib/mechanics-store";
 import { requireProvider } from "@/lib/provider-auth";
+import { publishCustomerEvent } from "@/lib/comms/subscribers";
 import { mechanicBookingRespondSchema } from "@/lib/validation";
 
 /** POST: this mechanic accepts (confirm) or declines (decline) a request. */
@@ -35,6 +36,14 @@ export async function POST(
       status,
       quotedPrice: parsed.data.quotedPrice,
       partnerNote: parsed.data.note,
+    });
+    // The status alone cannot tell accept from decline for the customer, so the
+    // partner action names the event explicitly (M1).
+    await publishCustomerEvent({
+      type: parsed.data.action === "confirm" ? "job.accepted" : "job.declined",
+      entityType: "job",
+      entityId: id,
+      meta: { via: "partner" },
     });
     return NextResponse.json({ booking: updated });
   } catch (e) {

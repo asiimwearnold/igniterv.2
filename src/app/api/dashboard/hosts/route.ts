@@ -3,6 +3,7 @@ import { requirePermission } from "@/lib/auth";
 import { apiError } from "@/lib/api";
 import { logAudit } from "@/lib/audit";
 import { syncTicket } from "@/lib/tickets";
+import { publishStatusChange } from "@/lib/comms/status-events";
 import { upsertCar } from "@/lib/cars-store";
 import {
   deleteHostApplication,
@@ -73,6 +74,14 @@ export async function PATCH(request: Request) {
         app.id,
         parsed.data.note ? { note: parsed.data.note } : undefined,
       );
+      await publishStatusChange({
+        entityType: "host",
+        entityId: app.id,
+        from: app.status,
+        to: "rejected",
+        actorId: agent.id,
+        meta: parsed.data.note ? { note: parsed.data.note } : undefined,
+      });
       return NextResponse.json({ application: updated });
     }
 
@@ -153,6 +162,13 @@ export async function PATCH(request: Request) {
     await logAudit(agent, "host.approve", "host_application", app.id, {
       publishedListingId,
       score: String(inspection.score),
+    });
+    await publishStatusChange({
+      entityType: "host",
+      entityId: app.id,
+      from: app.status,
+      to: "approved",
+      actorId: agent.id,
     });
     return NextResponse.json({
       application: updated,
