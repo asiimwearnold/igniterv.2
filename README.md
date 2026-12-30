@@ -66,6 +66,7 @@ npm run seed:test-accounts     # password for every @test.igniterv.co.ug account
 | `dev` / `dev:https` | Next dev server (HTTPS for phone testing on the LAN) |
 | `build` / `start` | Production build / single-instance server |
 | `typecheck`, `lint` | `tsc --noEmit`, ESLint |
+| `test:unit` | Node test runner over the pure seams (`tests/unit`: transitions, permissions, workload, pricing) |
 | `seed:test-accounts` | Seed/reset QA accounts + demo records (`--clean` removes them) |
 | `reset-password` | Reset a staff password (`npm run reset-password -- email [pw]`) |
 | `backup` | Copy `data/` + `uploads/` to `backups/<timestamp>/` |
@@ -84,8 +85,9 @@ npm run seed:test-accounts     # password for every @test.igniterv.co.ug account
 | `migrate-json-to-db` | Copy `data/*.json` into the Postgres `documents` table |
 
 Smoke scripts run against a running server (`SMOKE_BASE`, default
-`http://localhost:3011`). CI (`.github/workflows/ci.yml`) builds, seeds and runs
-all 19 suites plus `pwa:check` on every push.
+`http://localhost:3011`). CI (`.github/workflows/ci.yml`) runs the unit tests,
+builds, seeds, starts the server and runs all 19 smoke suites plus `pwa:check`
+on every push. `smoke:worker` and `npm run worker` need `WORKER_SECRET`.
 
 ## Environment
 
