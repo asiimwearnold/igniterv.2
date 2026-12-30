@@ -62,6 +62,8 @@ jobs:
         run: npm run smoke:imports
       - name: Seam checks (events, transitions, access, worker)
         run: npm run smoke:seams
+      - name: Smoke - customer notifications (status changes reach the account)
+        run: npm run smoke:comms
       - name: Smoke - mechanics, accounts, equipment and workload band
         run: |
           npm run smoke:mechanics
