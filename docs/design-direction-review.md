@@ -244,24 +244,32 @@ change. If the API would have to change, stop and ask.
 ## 5. Branch and order of work
 
 ```
-main             0c23f41   untouched until the owner merges
-master           ffbfc62   untouched by design work
+main             0c23f41   updated by PR from master only (PRs #1–#12 so far)
+master           897a746   direction + home-brands + ui-cadence merged, 30 Dec
  └─ design/turnaround            integration branch, this review + harness
-     ├─ turnaround/direction      owner direction recorded (SKILL.md §10, this §6, docs/row-pattern.md)
-     ├─ turnaround/ui-cadence     the four UI lanes and the 90-day cycle (docs/ui-improvement-cadence.md)
-     ├─ turnaround/home-brands    the brand showcase replaces the home inventory grid
-     ├─ turnaround/row-pattern    shared dashboard row pattern, signed-in compare shots
+     ├─ turnaround/direction      365b71d merged · owner direction (SKILL.md §10, §6, docs/row-pattern.md)
+     ├─ turnaround/ui-cadence     f444b11 merged · the four UI lanes and the 90-day cycle
+     ├─ turnaround/home-brands    5a9ec35 merged · the brand showcase replaces the home inventory grid
+     ├─ turnaround/row-pattern    next · shared dashboard row pattern, signed-in compare shots
      ├─ turnaround/phase-1        trust: testimonials, unproven claims, failing greys
-     ├─ turnaround/phase-2        forms and readability (needs decision 1 and 4)
+     ├─ turnaround/phase-2        forms and readability (needs decisions 4 and 5)
      └─ …
 ```
+
+How a branch reaches main, standing:
+
+```
+turnaround/<work>  --ff or rebase-->  design/turnaround  --ff-only-->  master  --PR-->  main
+```
+
+Never push to `main`; never force-push `master` or `main`; every branch ends with its report in
+`docs/phase-reports/` and, if it touches code, a green CI run on the PR to `main`.
 
 Phase 0 is done: baseline shots, the action-colour sheet and this review. The owner's order of
 work (30 Dec) is **direction → home brand showcase → dashboard rows → compare-sheet diff
 tooling**, with the phases of `IGNITE_TURNAROUND_PROMPT.md` continuing from there. Each branch
 ends with `npm run design:compare -- --label <branch> --against before` and a one-page report in
-`docs/phase-reports/` (`home-brands.md` is the first), and `master` / `main` only change when the
-owner merges them.
+`docs/phase-reports/` (`home-brands.md` is the first).
 
 ## 6. Owner direction (30 Dec)
 
