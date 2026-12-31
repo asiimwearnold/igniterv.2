@@ -85,6 +85,32 @@ and 1440 are stable. Worth a look when a phase touches the listing page.
   (`turnaround/row-pattern`) touches the dashboards and will run `smoke:roles`, `smoke:mobile`,
   `smoke:desktop` and `smoke:comms`.
 
+## Pre-merge checks (30 Dec, `design/turnaround` at `f444b11`)
+
+CI-equivalent run on the integrated branch, production build on port 3011:
+
+- `npm run typecheck`, `npm run lint`, `npm run test:unit`, `npm run build`: clean.
+- Passed: `smoke:sidebar`, `smoke:compare`, `smoke:pwa`, `smoke:desktop`, `smoke:roles` 181/181,
+  `smoke:comms` 24/24, `smoke:payments`, `smoke:reseller`, `smoke:stock`, `smoke:trip` 9/9,
+  `smoke:competitions` 5/5, `smoke:imports` 14/14, `smoke:mechanics` 28/28, `smoke:equipment`
+  68/68, `smoke:band` 0 failing on the rerun, `pwa:check`.
+- `smoke:mobile` **362/368**: the six failures are all the customer account hub (rows empty, deep
+  link to School, buyer Orders badge). Nothing in this branch touches that screen and no
+  `.acct-*` rule was pruned. The same suite against a `master` (`ffbfc62`) build gives the
+  identical 362/368 with the same six lines, so it is a local data state, not this branch.
+  Cause: the app runs against the hosted Postgres (`DATABASE_URL` in `.env.local`) while
+  `seed:test-accounts` writes `data/*.json`; CI has no `DATABASE_URL` and seeds JSON fresh.
+- `smoke:accounts` **15/19**: four 409s because the smoke's own customer
+  (`acct-smoke-solo@test.igniterv.co.ug`) already exists in that database from an earlier run.
+- `smoke:band` failed once on an earlier stored theme (`stored=subaru`), then 0 failing on the
+  rerun: state left by a previous run, not code.
+- `smoke:seams`: all 15 seam checks pass, then Node aborts at exit on
+  `!(handle->flags & UV_HANDLE_CLOSING)` (`src\win\async.c:76`) — a Windows Node teardown crash,
+  reproduced twice; the checks themselves are green.
+- Not run: `smoke:worker` (needs `WORKER_SECRET`, unset locally).
+
+The PR's CI is the authoritative run for the four items above: it seeds its own JSON data.
+
 ## Open, deliberately
 
 - Decision 1 (action colour) still open: the rail uses `--action-fill: var(--fire)` with
